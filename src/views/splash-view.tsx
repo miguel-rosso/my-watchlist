@@ -1,13 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { EASE_BEZIER, fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-// Branded splash (~2s): a gold-rimmed diamond mark with a gradient core springs in,
-// the wordmark fades up, then the whole thing fades out and calls onDone.
+// Branded splash (~2s): a gold-rimmed diamond outline + a smaller glowing gradient core
+// spring in, the wordmark fades up, then the whole thing fades out and calls onDone.
 export function SplashView({ onDone }: { onDone: () => void }) {
   const colors = useThemeColors();
   const enter = useSharedValue(0);
@@ -26,33 +26,41 @@ export function SplashView({ onDone }: { onDone: () => void }) {
 
   return (
     <Animated.View
-      style={[{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }, container]}
+      style={[{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24, backgroundColor: colors.background }, container]}
     >
+      {/* mark: a 48px gold diamond outline with a 21px glowing gradient core */}
       <Animated.View style={mark}>
         <View
           style={{
-            width: 64,
-            height: 64,
-            borderRadius: 18,
+            width: 48,
+            height: 48,
+            borderRadius: 13,
             borderWidth: 1.5,
             borderColor: colors.primary,
             transform: [{ rotate: '45deg' }],
             alignItems: 'center',
             justifyContent: 'center',
-            overflow: 'hidden',
           }}
         >
           <LinearGradient
-            colors={[colors.goldLight, colors.primary]}
+            colors={['#ecd49a', colors.primary]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={{ width: 30, height: 30, borderRadius: 9 }}
+            style={{
+              width: 21,
+              height: 21,
+              borderRadius: 6,
+              ...Platform.select({
+                ios: { shadowColor: colors.primary, shadowOpacity: 0.55, shadowRadius: 13, shadowOffset: { width: 0, height: 0 } },
+                android: { elevation: 6 },
+              }),
+            }}
           />
         </View>
       </Animated.View>
 
-      <Animated.View style={[{ marginTop: 28 }, word]}>
-        <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 28, color: colors.onSurface, letterSpacing: -0.4 }}>
+      <Animated.View style={word}>
+        <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 26, color: colors.onSurface, letterSpacing: -0.26 }}>
           MyWatchlist<Text style={{ color: colors.primary }}>.</Text>
         </Text>
       </Animated.View>

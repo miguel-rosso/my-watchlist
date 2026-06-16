@@ -1,19 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { ScanFace } from 'lucide-react-native';
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PressableScale } from '@/components/ui/pressable-scale';
-import { useLoginViewModel } from '@/viewmodels/use-login-view-model';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
+import { useLoginViewModel } from '@/viewmodels/use-login-view-model';
 
 export function LoginView() {
   const { t, email, setEmail, password, setPassword, authing, submit, faceId } = useLoginViewModel();
@@ -23,60 +17,45 @@ export function LoginView() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <View style={{ flex: 1, justifyContent: 'space-between', paddingHorizontal: 30, paddingVertical: 24 }}>
-            {/* Brand */}
-            <View style={{ alignItems: 'flex-start', marginTop: 28 }}>
-              <View
-                style={{
-                  width: 68,
-                  height: 68,
-                  borderRadius: 20,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  overflow: 'hidden',
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                }}
-              >
-                <LinearGradient
-                  colors={[colors.surfaceContainer, colors.surface]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-                />
-                <View
-                  style={{
-                    width: 26,
-                    height: 26,
-                    borderRadius: 8,
-                    borderWidth: 1.5,
-                    borderColor: colors.primary,
-                    transform: [{ rotate: '45deg' }],
-                  }}
-                />
-              </View>
-              <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 28, color: colors.onSurface, marginTop: 22, letterSpacing: -0.4 }}>
+          <View style={{ flex: 1, justifyContent: 'space-between', paddingTop: 30, paddingHorizontal: 30, paddingBottom: 36 }}>
+            <View style={{ height: 8 }} />
+
+            {/* Brand — centered logo mark + wordmark + tagline */}
+            <View style={{ alignItems: 'center' }}>
+              <LogoMark />
+              <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 28, color: colors.onSurface, letterSpacing: -0.42, marginTop: 18, textAlign: 'center' }}>
                 MyWatchlist<Text style={{ color: colors.primary }}>.</Text>
               </Text>
-              <Text style={{ fontFamily: fonts.manrope.medium, fontSize: 14.5, color: colors.onSurfaceMuted, marginTop: 8 }}>
+              <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 14, color: colors.onSurfaceMuted, marginTop: 8, textAlign: 'center' }}>
                 {t.tagline}
               </Text>
             </View>
 
-            {/* Fields */}
-            <View style={{ gap: 16 }}>
-              <Field label={t.email} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
-              <Field label={t.password} value={password} onChangeText={setPassword} secureTextEntry />
-            </View>
+            {/* Form */}
+            <View>
+              <Field label={t.email} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholder="you@email.com" />
+              <View style={{ marginTop: 14 }}>
+                <Field label={t.password} value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••" />
+              </View>
 
-            {/* Actions */}
-            <View style={{ gap: 12 }}>
-              <PressableScale onPress={submit} disabled={authing} style={{ borderRadius: 14, overflow: 'hidden' }}>
+              <PressableScale
+                onPress={submit}
+                disabled={authing}
+                style={{
+                  marginTop: 22,
+                  borderRadius: 14,
+                  ...Platform.select({
+                    ios: { shadowColor: colors.primary, shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 0, height: 8 } },
+                    android: { elevation: 6 },
+                  }),
+                }}
+              >
+                {/* gold gradient is vertical (180deg #e0c285 -> gold) */}
                 <LinearGradient
                   colors={[colors.goldLight, colors.primary]}
                   start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={{ height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: 14 }}
+                  end={{ x: 0, y: 1 }}
+                  style={{ height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}
                 >
                   {authing ? (
                     <ActivityIndicator color={colors.onPrimary} />
@@ -89,21 +68,24 @@ export function LoginView() {
               <PressableScale
                 onPress={faceId}
                 style={{
-                  height: 52,
+                  marginTop: 12,
+                  height: 50,
                   borderRadius: 14,
                   borderWidth: 1,
                   borderColor: colors.border,
+                  flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  gap: 9,
                 }}
               >
-                <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 15, color: colors.onSurfaceMuted }}>{t.faceId}</Text>
+                <ScanFace size={19} color={colors.onSurfaceMuted} strokeWidth={1.6} />
+                <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 14.5, color: colors.onSurfaceMuted }}>{t.faceId}</Text>
               </PressableScale>
-
-              <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 12.5, color: colors.onSurfaceFaint, textAlign: 'center', marginTop: 4 }}>
-                {t.demo}
-              </Text>
             </View>
+
+            {/* Demo hint */}
+            <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 12, color: colors.onSurfaceFaint, textAlign: 'center' }}>{t.demo}</Text>
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -111,40 +93,74 @@ export function LoginView() {
   );
 }
 
-// Labelled input with a gold focus border + glow ring (the prototype's :focus state).
-function Field({
-  label,
-  ...input
-}: { label: string } & React.ComponentProps<typeof TextInput>) {
+// 68px rounded-square brand mark: dark gradient field, a gold diamond outline (32) and a
+// smaller gradient core (13). Outer wrapper carries the drop shadow; inner clips the fill.
+function LogoMark() {
+  const colors = useThemeColors();
+  return (
+    <View
+      style={{
+        borderRadius: 20,
+        ...Platform.select({
+          ios: { shadowColor: '#000', shadowOpacity: 0.7, shadowRadius: 22, shadowOffset: { width: 0, height: 8 } },
+          android: { elevation: 10 },
+        }),
+      }}
+    >
+      <View style={{ width: 68, height: 68, borderRadius: 20, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+        <LinearGradient colors={['#1b1f26', '#0c0e12']} start={{ x: 0, y: 0 }} end={{ x: 0.34, y: 1 }} style={StyleSheet.absoluteFill} />
+        {/* inset top highlight (box-shadow inset 0 1px 0 rgba(255,255,255,0.06)) */}
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.06)' }} />
+        <View
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: 9,
+            borderWidth: 1.5,
+            borderColor: colors.primary,
+            transform: [{ rotate: '45deg' }],
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <LinearGradient colors={['#ecd49a', colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 13, height: 13, borderRadius: 4 }} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+// Labelled input with a gold focus border + flat 3px primary-container ring (the
+// prototype's :focus box-shadow 0 0 0 3px goldsoft).
+function Field({ label, ...input }: { label: string } & React.ComponentProps<typeof TextInput>) {
   const colors = useThemeColors();
   const [focused, setFocused] = useState(false);
   return (
-    <View style={{ gap: 8 }}>
-      <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 11, letterSpacing: 0.77, color: colors.onSurfaceMuted }}>{label}</Text>
-      <View
-        style={{
-          height: 54,
-          borderRadius: 14,
-          backgroundColor: colors.surface,
-          borderWidth: focused ? 1.5 : 1,
-          borderColor: focused ? colors.primary : colors.border,
-          paddingHorizontal: 16,
-          justifyContent: 'center',
-          ...(focused
-            ? Platform.select({
-                ios: { shadowColor: colors.primary, shadowOpacity: 0.4, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
-                android: {},
-              })
-            : null),
-        }}
-      >
-        <TextInput
-          {...input}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          placeholderTextColor={colors.onSurfaceDim}
-          style={{ fontFamily: fonts.grotesk.regular, fontSize: 16, color: colors.onSurface }}
-        />
+    <View style={{ gap: 5 }}>
+      <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 11, letterSpacing: 0.77, color: colors.onSurfaceFaint, paddingLeft: 2 }}>{label}</Text>
+      <View style={{ position: 'relative' }}>
+        {focused ? (
+          <View pointerEvents="none" style={{ position: 'absolute', top: -3, left: -3, right: -3, bottom: -3, borderRadius: 17, backgroundColor: colors.primaryContainer }} />
+        ) : null}
+        <View
+          style={{
+            height: 54,
+            borderRadius: 14,
+            backgroundColor: colors.surface,
+            borderWidth: 1,
+            borderColor: focused ? colors.primary : colors.border,
+            paddingHorizontal: 16,
+            justifyContent: 'center',
+          }}
+        >
+          <TextInput
+            {...input}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            placeholderTextColor={colors.onSurfaceDim}
+            style={{ fontFamily: fonts.manrope.regular, fontSize: 16, color: colors.onSurface }}
+          />
+        </View>
       </View>
     </View>
   );
