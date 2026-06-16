@@ -45,14 +45,13 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
   const colors = useThemeColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const tickerTop = insets.top + 30;
 
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => scrollY.set(e.contentOffset.y));
 
   const collapsedStyle = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.get(), [COLLAPSE, COLLAPSE + 46], [0, 1], Extrapolation.CLAMP),
-    transform: [{ translateY: interpolate(scrollY.get(), [COLLAPSE, COLLAPSE + 46], [-8, 0], Extrapolation.CLAMP) }],
+    transform: [{ translateY: interpolate(scrollY.get(), [COLLAPSE, COLLAPSE + 46], [-14, 0], Extrapolation.CLAMP) }],
   }));
   const greetingStyle = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.get(), [0, 64], [1, 0], Extrapolation.CLAMP) }));
 
@@ -60,7 +59,7 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={{ position: 'absolute', top: insets.top, left: 0, right: 0, height: 280 }} pointerEvents="none">
+      <View style={{ position: 'absolute', top: insets.top + 30, left: 0, right: 0, height: 280 }} pointerEvents="none">
         <HeaderGlow color={sentiment} />
       </View>
 
@@ -68,11 +67,20 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: tickerTop + 6, paddingHorizontal: 22, paddingBottom: layout.listBottomPad }}
+        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: layout.listBottomPad }}
         refreshControl={
-          <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.primary} colors={[colors.primary]} progressViewOffset={tickerTop} />
+          <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.primary} colors={[colors.primary]} progressViewOffset={insets.top + 30} />
         }
       >
+        {/* Ticker bar lives in the content flow so it scrolls away; the collapsed header
+            then takes over with its own mini ticker — avoiding a permanently doubled ticker. */}
+        <GlassBar blur={12} style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
+          <View style={{ height: 30, justifyContent: 'center' }}>
+            <Ticker items={vm.instruments} locale={vm.locale} />
+          </View>
+        </GlassBar>
+
+        <View style={{ paddingHorizontal: 22 }}>
         <Animated.View style={greetingStyle}>
           <GreetingBlock t={vm.t} locale={vm.locale} theme={vm.theme} onToggleTheme={vm.toggleTheme} onProfile={() => router.push('/profile')} />
         </Animated.View>
@@ -127,18 +135,10 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
         <View style={{ marginTop: 28 }}>
           <NewsList title={vm.t.marketNews} count={3} />
         </View>
+        </View>
       </Animated.ScrollView>
 
-      {/* Always-on ticker bar */}
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }} pointerEvents="none">
-        <GlassBar blur={12} style={{ paddingTop: insets.top, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
-          <View style={{ height: 30, justifyContent: 'center' }}>
-            <Ticker items={vm.instruments} locale={vm.locale} />
-          </View>
-        </GlassBar>
-      </View>
-
-      {/* Collapsed header — fades in over the ticker bar on scroll */}
+      {/* Collapsed header — fades in (with its own mini ticker) as the in-flow ticker scrolls away */}
       <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0 }, collapsedStyle]} pointerEvents="none">
         <CollapsedHeader t={vm.t} avg={vm.summary.avg} up={vm.summary.up} items={vm.instruments} locale={vm.locale} insetsTop={insets.top} />
       </Animated.View>

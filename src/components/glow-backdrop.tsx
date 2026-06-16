@@ -21,8 +21,10 @@ export function GlowBlob({ color, size = 210 }: { color: string; size?: number }
     <Svg width={size} height={size} pointerEvents="none">
       <Defs>
         <RadialGradient id={id} cx="50%" cy="50%" r="50%">
-          <Stop offset="0%" stopColor={color} stopOpacity={1} />
-          <Stop offset="70%" stopColor={color} stopOpacity={0} />
+          {/* Gradual falloff to fake the prototype's filter:blur softness (no hard edge). */}
+          <Stop offset="0%" stopColor={color} stopOpacity={0.9} />
+          <Stop offset="55%" stopColor={color} stopOpacity={0.32} />
+          <Stop offset="100%" stopColor={color} stopOpacity={0} />
         </RadialGradient>
       </Defs>
       <Rect x="0" y="0" width={size} height={size} fill={`url(#${id})`} />

@@ -80,6 +80,9 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
   // Scrub: a horizontal pan over the chart maps x → series index. failOffsetY lets a
   // vertical drag scroll instead; onStart (not onBegin) so it only scrubs after intent.
   const chartW = width - 44;
+  // Match the prototype's height:auto: keep the 320×186 viewBox aspect ratio so the
+  // chart never stretches.
+  const chartHeight = Math.round((chartW * 186) / 320);
   // The chart insets its line by p=8 in a 320-wide viewBox, so the data spans
   // 8/320..312/320 of the rendered width — normalise the gesture x to that inner range.
   const CHART_INSET = 8 / 320;
@@ -123,9 +126,6 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
           </View>
 
           <View style={{ marginTop: 16, alignItems: 'flex-start' }}>
-            <View style={{ position: 'absolute', top: -30, left: -40 }} pointerEvents="none">
-              <GlowBlob color={up ? 'rgba(62,207,142,0.32)' : 'rgba(240,97,109,0.32)'} size={180} />
-            </View>
             <Odometer
               value={fmtNum(displayPrice, instrument.dp, vm.locale)}
               color={priceColor}
@@ -163,13 +163,16 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
           </View>
         ) : null}
 
-        {/* Chart */}
+        {/* Chart (with the soft sentiment glow behind it, like the prototype) */}
         <GestureDetector gesture={pan}>
-          <View style={{ marginTop: 8, height: 200 }} collapsable={false}>
+          <View style={{ marginTop: 8, height: chartHeight }} collapsable={false}>
+            <View style={{ position: 'absolute', left: 0, right: 0, top: chartHeight * 0.1, alignItems: 'center', opacity: 0.5 }} pointerEvents="none">
+              <GlowBlob color={vm.up ? 'rgba(62,207,142,0.4)' : 'rgba(240,97,109,0.4)'} size={Math.round(chartW * 0.62)} />
+            </View>
             {vm.chartType === 'line' ? (
-              <DetailChart series={vm.series} up={vm.up} height={200} scrubIdx={scrubIdx} animateKey={`${instrument.id}:${vm.range}`} />
+              <DetailChart series={vm.series} up={vm.up} height={chartHeight} scrubIdx={scrubIdx} animateKey={`${instrument.id}:${vm.range}`} />
             ) : (
-              <CandleChart series={vm.series} height={200} scrubIdx={scrubIdx} />
+              <CandleChart series={vm.series} height={chartHeight} scrubIdx={scrubIdx} />
             )}
           </View>
         </GestureDetector>
