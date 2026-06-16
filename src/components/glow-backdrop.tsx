@@ -46,7 +46,7 @@ function Breathing({
   useEffect(() => {
     p.set(withDelay(delay, withRepeat(withTiming(1, { duration: period, easing: Easing.inOut(Easing.ease) }), -1, true)));
   }, [period, delay, p]);
-  const anim = useAnimatedStyle(() => ({ transform: [{ scale: 1 + p.get() * 0.16 }], opacity: 0.72 + p.get() * 0.28 }));
+  const anim = useAnimatedStyle(() => ({ transform: [{ scale: 1 + p.get() * 0.16 }], opacity: 0.6 + p.get() * 0.28 }));
   return (
     <Animated.View style={[style, anim]} pointerEvents="none">
       {children}
@@ -59,10 +59,10 @@ export function HeaderGlow({ color }: { color: string }) {
   return (
     <View style={{ position: 'absolute', top: -60, left: -50, right: -50, height: 340, overflow: 'hidden' }} pointerEvents="none">
       <Breathing period={7000} style={{ position: 'absolute', top: -30, left: '2%' }}>
-        <GlowBlob color={color} size={320} opacity={0.3} />
+        <GlowBlob color={color} size={320} opacity={0.16} />
       </Breathing>
       <Breathing period={9000} delay={1200} style={{ position: 'absolute', top: 0, right: '0%' }}>
-        <GlowBlob color={color} size={280} opacity={0.24} />
+        <GlowBlob color={color} size={280} opacity={0.12} />
       </Breathing>
     </View>
   );

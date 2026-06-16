@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { interp, type Strings } from '@/i18n/strings';
 import { fonts, radius } from '@/theme/tokens';
@@ -10,9 +10,9 @@ import { fmtPct } from '@/utils/format';
 import { LiveDot } from './live-dot';
 import { useCountUp } from './use-count-up';
 
-// WATCHLIST · 24H AVG card: gradient + inset highlight + slow shimmer sweep, a
-// LIVE/RECONNECTING dot, the big avg % (counts up on open then tracks live), a gold
-// gainers/total progress bar, and the gaining/declining counts.
+// WATCHLIST · 24H AVG card: surface2→surface gradient + inset highlight + a slow
+// highlight sweep, a LIVE/RECONNECTING dot, the big avg % (counts up on open then
+// tracks live), a gold gainers/total progress bar, and the gaining/declining counts.
 export function SummaryCard({
   avg,
   gainers,
@@ -33,8 +33,7 @@ export function SummaryCard({
   const colors = useThemeColors();
   const avgColor = up ? colors.success : colors.error;
 
-  // Count up from 0 once on open, then show the live value. useState's lazy init
-  // captures the mount-time avg (reading a ref during render isn't allowed).
+  // Count up from 0 once on open, then show the live value.
   const [initial] = useState(avg);
   const counted = useCountUp(initial, 760);
   const [done, setDone] = useState(false);
@@ -51,22 +50,33 @@ export function SummaryCard({
   }, [target, progress]);
   const barStyle = useAnimatedStyle(() => ({ width: `${progress.get() * 100}%` }));
 
+  // Highlight sweep: a 55%-wide band crosses once in the first 55% of the cycle (the
+  // prototype's shimmer keyframe: translateX −130% → 340%), then holds off-screen.
+  const cardW = useSharedValue(0);
   const sweep = useSharedValue(0);
   useEffect(() => {
-    // Prototype: shimmer 7s ease-in-out — a slow periodic sweep across the card.
-    sweep.set(withRepeat(withTiming(1, { duration: 7000, easing: Easing.inOut(Easing.ease) }), -1, false));
+    sweep.set(withRepeat(withTiming(1, { duration: 7000, easing: Easing.linear }), -1, false));
   }, [sweep]);
-  const sweepStyle = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(sweep.get(), [0, 1], [-280, 280]) }] }));
+  const sweepStyle = useAnimatedStyle(() => {
+    const w = cardW.get() || 320;
+    const p = Math.min(1, sweep.get() / 0.55);
+    return { transform: [{ translateX: -w * 1.3 + p * (w * 4.7) }] };
+  });
 
   return (
-    <View style={{ borderRadius: radius.card, overflow: 'hidden', marginTop: 6 }}>
-      <LinearGradient colors={[colors.surfaceContainer, colors.surface]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
+    <View
+      onLayout={(e) => cardW.set(e.nativeEvent.layout.width)}
+      style={{ borderRadius: radius.card, overflow: 'hidden', marginTop: 6, borderWidth: 1, borderColor: colors.border }}
+    >
+      <LinearGradient colors={[colors.surfaceContainer, colors.surface]} start={{ x: 0, y: 0 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
+      {/* inset top highlight */}
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.05)' }} />
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, sweepStyle]}>
+      {/* sweep band */}
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '55%' }, sweepStyle]}>
         <LinearGradient
-          colors={['transparent', 'rgba(255,255,255,0.045)', 'transparent']}
+          colors={['transparent', 'rgba(255,255,255,0.07)', 'transparent']}
           start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
+          end={{ x: 1, y: 0.2 }}
           style={StyleSheet.absoluteFill}
         />
       </Animated.View>
@@ -87,7 +97,7 @@ export function SummaryCard({
         </Text>
         <Text style={{ fontFamily: fonts.manrope.medium, fontSize: 13, color: colors.onSurfaceFaint }}>{interp(t.across, n)}</Text>
 
-        <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.surfaceContainerHigh, overflow: 'hidden', marginTop: 4 }}>
+        <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(0,0,0,0.35)', overflow: 'hidden', marginTop: 4 }}>
           <Animated.View style={[{ height: '100%', borderRadius: 3 }, barStyle]}>
             <LinearGradient colors={[colors.goldLight, colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} />
           </Animated.View>

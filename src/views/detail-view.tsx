@@ -167,7 +167,7 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
         <GestureDetector gesture={pan}>
           <View style={{ marginTop: 8, height: chartHeight }} collapsable={false}>
             <View style={{ position: 'absolute', left: 0, right: 0, top: chartHeight * 0.12, alignItems: 'center' }} pointerEvents="none">
-              <GlowBlob color={vm.up ? '#3ecf8e' : '#f0616d'} size={Math.round(chartW * 0.95)} height={Math.round(chartHeight * 0.85)} opacity={0.3} />
+              <GlowBlob color={vm.up ? '#3ecf8e' : '#f0616d'} size={Math.round(chartW * 0.95)} height={Math.round(chartHeight * 0.85)} opacity={0.16} />
             </View>
             {vm.chartType === 'line' ? (
               <DetailChart series={vm.series} up={vm.up} height={chartHeight} scrubIdx={scrubIdx} animateKey={`${instrument.id}:${vm.range}`} />
