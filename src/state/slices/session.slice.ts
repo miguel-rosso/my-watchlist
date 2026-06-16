@@ -41,7 +41,7 @@ export const createSessionSlice: SliceCreator = (set, get) => ({
         (s) => ({
           session: { ...s.session, screen: 'login' },
           market: { ...s.market, status: 'idle', conn: 'live' },
-          ui: { ...s.ui, detailId: null, peekId: null, alertSheet: null, toast: null },
+          ui: { ...s.ui, peekId: null, alertSheet: null, toast: null },
         }),
         false,
         'session/signOut',

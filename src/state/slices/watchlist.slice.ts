@@ -31,7 +31,9 @@ type SliceCreator = StateCreator<
 
 export const watchlistInitialState: Pick<WatchlistSlice, 'watchlist'> = {
   watchlist: {
-    ids: ['btc', 'eth', 'aapl', 'nvda', 'tsla', 'sol', 'eurusd', 'msft', 'xau', 'googl'],
+    // Seeded already in the default sort (% change ↓) so the highlighted pill matches
+    // the initial row order on first launch (rows render in `ids` order; setSort reorders).
+    ids: ['nvda', 'btc', 'eth', 'aapl', 'xau', 'msft', 'eurusd', 'googl', 'tsla', 'sol'],
     sort: 'change',
     sortDir: 'desc',
   },

@@ -38,6 +38,9 @@ export function AlertSheet() {
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - open.get()) * SHEET_H + dragY.get() }] }));
 
   const pan = Gesture.Pan()
+    // Only claim a downward drag; let horizontal moves / taps reach the input + buttons.
+    .activeOffsetY([8, 9999])
+    .failOffsetX([-12, 12])
     .onUpdate((e) => dragY.set(Math.max(0, e.translationY)))
     .onEnd(() => {
       if (dragY.get() > DISMISS) runOnJS(closeAlertSheet)();
@@ -73,7 +76,9 @@ function SheetBody({ id }: { id: string }) {
   const [text, setText] = useState(() => (alert?.price ?? current).toFixed(dp));
 
   if (!instrument) return null;
-  const value = parseFloat(text) || 0;
+  const parsed = parseFloat(text);
+  const value = Number.isFinite(parsed) ? parsed : 0;
+  const valid = value > 0; // don't let an empty/invalid field save a $0 alert
   const step = Math.max(Math.pow(10, -dp), current * 0.005);
   const bump = (dir: 1 | -1) => setText(Math.max(0, value + dir * step).toFixed(dp));
 
@@ -123,7 +128,10 @@ function SheetBody({ id }: { id: string }) {
       </View>
 
       <PressableScale
-        onPress={() => setAlert(id, value)}
+        onPress={() => {
+          if (valid) setAlert(id, value);
+        }}
+        disabled={!valid}
         style={{ height: 52, borderRadius: 14, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginTop: 18 }}
       >
         <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 15, color: colors.onPrimary }}>{t.setAlert}</Text>

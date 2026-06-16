@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Bell, CandlestickChart, ChevronLeft, LineChart, Star } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -67,7 +67,9 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
 
   const scrubbing = scrubIdx != null && scrubIdx >= 0 && scrubIdx < vm.series.length;
   const displayPrice = scrubbing ? vm.series[scrubIdx as number] : introDone ? instrument.price : counted;
-  const displayPct = scrubbing ? ((vm.series[scrubIdx as number] - instrument.base) / instrument.base) * 100 : vm.chg;
+  // While scrubbing, show change relative to the chart's own start (range-appropriate);
+  // the headline (non-scrub) change stays vs the 24h base.
+  const displayPct = scrubbing ? ((vm.series[scrubIdx as number] - vm.series[0]) / vm.series[0]) * 100 : vm.chg;
   const up = displayPct >= 0;
   const priceColor = vm.flashDir && !scrubbing ? (vm.flashDir === 'up' ? colors.success : colors.error) : colors.onSurface;
   const dateLabel = scrubbing ? scrubLabel(vm.range, scrubIdx as number, vm.series.length, vm.locale) : null;
@@ -78,7 +80,13 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
   // Scrub: a horizontal pan over the chart maps x → series index. failOffsetY lets a
   // vertical drag scroll instead; onStart (not onBegin) so it only scrubs after intent.
   const chartW = width - 44;
-  const onScrub = (x: number) => setScrubIdx(scrubIndex(x / chartW, vm.series.length));
+  // The chart insets its line by p=8 in a 320-wide viewBox, so the data spans
+  // 8/320..312/320 of the rendered width — normalise the gesture x to that inner range.
+  const CHART_INSET = 8 / 320;
+  const onScrub = (x: number) => {
+    const f = (x / chartW - CHART_INSET) / (1 - 2 * CHART_INSET);
+    setScrubIdx(scrubIndex(f, vm.series.length));
+  };
   const pan = Gesture.Pan()
     .activeOffsetX([-6, 6])
     .failOffsetY([-12, 12])
@@ -89,7 +97,7 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView
+      <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
@@ -190,7 +198,7 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
         <View style={{ marginTop: 26 }}>
           <NewsList title={vm.t.latestNews} count={2} />
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       {/* Sticky top bar */}
       <GlassBar blur={20} style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: insets.top, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
