@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import type { ReactNode } from 'react';
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/state/hooks/use-settings';
 import { useThemeColors } from '@/theme/use-theme-colors';
@@ -38,8 +38,10 @@ export function GlassBar({ blur = 18, solid = false, className, style, children 
       <BlurView
         intensity={intensity}
         tint={theme === 'dark' ? 'dark' : 'light'}
-        // Android needs the experimental method for a real blur; iOS blurs natively.
-        experimentalBlurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
+        // iOS blurs natively. On Android the real blur (`dimezisBlurView`) now requires a
+        // `blurTarget` ref to a <BlurTargetView> wrapping the content; without it expo-blur
+        // already falls back to 'none'. We lean on the semi-opaque `bar` fill below on
+        // Android (its blur is weak/muddy anyway), so we keep blurMethod at its 'none' default.
         style={StyleSheet.absoluteFill}
       />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bar }]} pointerEvents="none" />
