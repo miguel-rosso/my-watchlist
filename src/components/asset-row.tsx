@@ -27,6 +27,7 @@ export function AssetRow({
   chgSize = 12,
   flashPrice = true,
   priceMarginRight = 0,
+  priceMinWidth = 60,
 }: {
   item: DecoratedInstrument;
   locale: string;
@@ -38,6 +39,7 @@ export function AssetRow({
   /** search rows show a static price (no green/red tick flash). */
   flashPrice?: boolean;
   priceMarginRight?: number;
+  priceMinWidth?: number;
 }) {
   const colors = useThemeColors();
   const flash = useFlashDir(item.id);
@@ -60,7 +62,7 @@ export function AssetRow({
 
       {showSparkline ? <Sparkline data={item.spark} color={col} /> : null}
 
-      <View style={{ alignItems: 'flex-end', minWidth: 64, marginRight: priceMarginRight }}>
+      <View style={{ alignItems: 'flex-end', minWidth: priceMinWidth, marginRight: priceMarginRight }}>
         {/* Plain text price (not the rolling Odometer): the row repaints on every 5s
             tick, and ~70 Text nodes + 7 shared values per Odometer × all rows was a
             dominant cost. The flash color keeps the live up/down feel; the rolling
@@ -68,7 +70,7 @@ export function AssetRow({
         <Text style={{ fontFamily: fonts.grotesk.semibold, fontSize: priceSize, color: priceColor, fontVariant: ['tabular-nums'] }}>
           {fmtPrice({ price: item.price, dp: item.dp }, locale)}
         </Text>
-        <Text style={{ fontFamily: fonts.grotesk.semibold, fontSize: chgSize, color: col, fontVariant: ['tabular-nums'] }}>
+        <Text style={{ fontFamily: fonts.grotesk.semibold, fontSize: chgSize, color: col, fontVariant: ['tabular-nums'], marginTop: 2 }}>
           {fmtPct(item.chg)}
         </Text>
       </View>
@@ -82,8 +84,8 @@ export function AssetRow({
 export function StarButton({ active, onPress }: { active: boolean; onPress: () => void }) {
   const colors = useThemeColors();
   return (
-    <PressableScale onPress={onPress} scaleAmount={0.18} style={{ padding: 6 }} hitSlop={6}>
-      <Star size={20} color={active ? colors.primary : colors.onSurfaceFaint} fill={active ? colors.primary : 'transparent'} strokeWidth={1.8} />
+    <PressableScale onPress={onPress} scaleAmount={0.18} style={{ padding: 5 }} hitSlop={6}>
+      <Star size={19} color={active ? colors.primary : colors.onSurfaceFaint} fill={active ? colors.primary : 'transparent'} strokeWidth={1.5} />
     </PressableScale>
   );
 }
