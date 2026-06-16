@@ -55,7 +55,7 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
   }));
   const greetingStyle = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.get(), [0, 64], [1, 0], Extrapolation.CLAMP) }));
 
-  const sentiment = vm.summary.up ? 'rgba(62,207,142,0.5)' : 'rgba(240,97,109,0.5)';
+  const sentiment = vm.summary.up ? '#3ecf8e' : '#f0616d';
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>

@@ -166,8 +166,8 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
         {/* Chart (with the soft sentiment glow behind it, like the prototype) */}
         <GestureDetector gesture={pan}>
           <View style={{ marginTop: 8, height: chartHeight }} collapsable={false}>
-            <View style={{ position: 'absolute', left: 0, right: 0, top: chartHeight * 0.1, alignItems: 'center', opacity: 0.5 }} pointerEvents="none">
-              <GlowBlob color={vm.up ? 'rgba(62,207,142,0.4)' : 'rgba(240,97,109,0.4)'} size={Math.round(chartW * 0.62)} />
+            <View style={{ position: 'absolute', left: 0, right: 0, top: chartHeight * 0.12, alignItems: 'center' }} pointerEvents="none">
+              <GlowBlob color={vm.up ? '#3ecf8e' : '#f0616d'} size={Math.round(chartW * 0.95)} height={Math.round(chartHeight * 0.85)} opacity={0.3} />
             </View>
             {vm.chartType === 'line' ? (
               <DetailChart series={vm.series} up={vm.up} height={chartHeight} scrubIdx={scrubIdx} animateKey={`${instrument.id}:${vm.range}`} />
