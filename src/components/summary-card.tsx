@@ -7,12 +7,13 @@ import { interp, type Strings } from '@/i18n/strings';
 import { fonts, radius } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { fmtPct } from '@/utils/format';
+import { GlowBlob } from './glow-backdrop';
 import { LiveDot } from './live-dot';
 import { useCountUp } from './use-count-up';
 
-// WATCHLIST · 24H AVG card: surface2→surface gradient + inset highlight + a slow
-// highlight sweep, a LIVE/RECONNECTING dot, the big avg % (counts up on open then
-// tracks live), a gold gainers/total progress bar, and the gaining/declining counts.
+// WATCHLIST · 24H AVG card — rebuilt 1:1 from the prototype markup (158deg
+// surface2→surface gradient, top-left radial highlight, 55% shimmer; the avg % and
+// "across N" share one baseline row; gaining=gold / declining=faint, edge-to-edge).
 export function SummaryCard({
   avg,
   gainers,
@@ -50,8 +51,7 @@ export function SummaryCard({
   }, [target, progress]);
   const barStyle = useAnimatedStyle(() => ({ width: `${progress.get() * 100}%` }));
 
-  // Highlight sweep: a 55%-wide band crosses once in the first 55% of the cycle (the
-  // prototype's shimmer keyframe: translateX −130% → 340%), then holds off-screen.
+  // 55%-wide highlight that crosses once (translateX −130%→340%) then holds off-screen.
   const cardW = useSharedValue(0);
   const sweep = useSharedValue(0);
   useEffect(() => {
@@ -66,12 +66,17 @@ export function SummaryCard({
   return (
     <View
       onLayout={(e) => cardW.set(e.nativeEvent.layout.width)}
-      style={{ borderRadius: radius.card, overflow: 'hidden', marginTop: 6, borderWidth: 1, borderColor: colors.border }}
+      style={{ borderRadius: radius.card, overflow: 'hidden', marginTop: 14, borderWidth: 1, borderColor: colors.border }}
     >
-      <LinearGradient colors={[colors.surfaceContainer, colors.surface]} start={{ x: 0, y: 0 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
-      {/* inset top highlight */}
+      {/* 158deg surface2→surface gradient (the prototype's exact card background) */}
+      <LinearGradient colors={[colors.surfaceContainer, colors.surface]} start={{ x: 0, y: 0 }} end={{ x: 0.42, y: 1 }} style={StyleSheet.absoluteFill} />
+      {/* very subtle top-left radial highlight (white at 0% 0%) */}
+      <View style={{ position: 'absolute', top: -170, left: -170 }} pointerEvents="none">
+        <GlowBlob color="#ffffff" size={330} opacity={0.05} />
+      </View>
+      {/* inset top highlight (box-shadow: inset 0 1px 0 rgba(255,255,255,0.05)) */}
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.05)' }} />
-      {/* sweep band */}
+      {/* shimmer sweep band */}
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '55%' }, sweepStyle]}>
         <LinearGradient
           colors={['transparent', 'rgba(255,255,255,0.07)', 'transparent']}
@@ -81,35 +86,37 @@ export function SummaryCard({
         />
       </Animated.View>
 
-      <View style={{ padding: 18, gap: 9 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 11, letterSpacing: 0.6, color: colors.onSurfaceMuted }}>{t.avgLabel}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <LiveDot live={live} />
-            <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 10, letterSpacing: 0.6, color: live ? colors.success : colors.warning }}>
+      <View style={{ padding: 18 }}>
+        {/* label + connection */}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 11, letterSpacing: 0.88, color: colors.onSurfaceFaint }}>{t.avgLabel}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            <LiveDot live={live} size={6} />
+            <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 10, letterSpacing: 0.8, color: live ? colors.success : colors.warning }}>
               {live ? t.live : t.recon}
             </Text>
           </View>
         </View>
 
-        <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 34, letterSpacing: -0.68, color: avgColor, fontVariant: ['tabular-nums'] }}>
-          {fmtPct(shownAvg)}
-        </Text>
-        <Text style={{ fontFamily: fonts.manrope.medium, fontSize: 13, color: colors.onSurfaceFaint }}>{interp(t.across, n)}</Text>
+        {/* big avg % + "across N" on one baseline row */}
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, marginTop: 9 }}>
+          <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 34, letterSpacing: -0.68, color: avgColor, fontVariant: ['tabular-nums'] }}>
+            {fmtPct(shownAvg)}
+          </Text>
+          <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 13, color: colors.onSurfaceMuted }}>{interp(t.across, n)}</Text>
+        </View>
 
-        <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(0,0,0,0.35)', overflow: 'hidden', marginTop: 4 }}>
-          <Animated.View style={[{ height: '100%', borderRadius: 3 }, barStyle]}>
+        {/* gainers/total progress bar */}
+        <View style={{ height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: 'rgba(0,0,0,0.35)', marginTop: 15 }}>
+          <Animated.View style={[{ height: '100%' }, barStyle]}>
             <LinearGradient colors={[colors.goldLight, colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} />
           </Animated.View>
         </View>
 
-        <View style={{ flexDirection: 'row', gap: 16, marginTop: 2 }}>
-          <Text style={{ fontFamily: fonts.grotesk.semibold, fontSize: 12.5, color: colors.success, fontVariant: ['tabular-nums'] }}>
-            {interp(t.gaining, gainers)}
-          </Text>
-          <Text style={{ fontFamily: fonts.grotesk.semibold, fontSize: 12.5, color: colors.error, fontVariant: ['tabular-nums'] }}>
-            {interp(t.declining, decliners)}
-          </Text>
+        {/* gaining (gold) / declining (faint), spread to the edges */}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 9 }}>
+          <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 12, color: colors.primary }}>{interp(t.gaining, gainers)}</Text>
+          <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 12, color: colors.onSurfaceFaint }}>{interp(t.declining, decliners)}</Text>
         </View>
       </View>
     </View>
