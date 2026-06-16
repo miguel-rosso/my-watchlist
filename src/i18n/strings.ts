@@ -22,6 +22,10 @@ export interface Strings {
   gaining: string;
   declining: string;
   sort: string;
+  reorder: string;
+  custom: string;
+  done: string;
+  dragHint: string;
   sChange: string;
   sPrice: string;
   sName: string;
@@ -110,6 +114,10 @@ export const T: Record<Lang, Strings> = {
     gaining: '{n} gaining',
     declining: '{n} declining',
     sort: 'Sort',
+    reorder: 'Reorder',
+    custom: 'Custom',
+    done: 'Done',
+    dragHint: 'Hold and drag a row to reorder',
     sChange: '% Change',
     sPrice: 'Price',
     sName: 'Name',
@@ -196,6 +204,10 @@ export const T: Record<Lang, Strings> = {
     gaining: '{n} suben',
     declining: '{n} bajan',
     sort: 'Orden',
+    reorder: 'Reordenar',
+    custom: 'Custom',
+    done: 'Listo',
+    dragHint: 'Mantén pulsada y arrastra una fila para reordenar',
     sChange: '% Camb.',
     sPrice: 'Precio',
     sName: 'Nombre',

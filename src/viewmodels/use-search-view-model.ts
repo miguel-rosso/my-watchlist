@@ -16,7 +16,7 @@ export function useSearchViewModel() {
   const cat = useCat();
   const searchView = useSearchView();
   const { t, locale } = useStrings();
-  const { setQuery, setCat, setSearchView } = useUiActions();
+  const { setQuery, setCat, setSearchView, openPeek } = useUiActions();
   const { toggleWatch } = useWatchlistActions();
 
   const q = query.trim().toLowerCase();
@@ -59,5 +59,6 @@ export function useSearchViewModel() {
     setCat,
     setSearchView,
     toggleWatch,
+    openPeek,
   };
 }

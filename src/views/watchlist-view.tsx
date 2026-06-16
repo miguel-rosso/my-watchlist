@@ -1,18 +1,24 @@
-import { useRouter } from 'expo-router';
-import { ChevronDown, Compass, Moon, Sun } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { Platform, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { ChevronDown, Compass, GripVertical, Moon, Sun } from 'lucide-react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Gesture } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
   FadeInDown,
   interpolate,
-  runOnJS,
-  useAnimatedReaction,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
+import ReorderableList, {
+  reorderItems,
+  useReorderableDrag,
+  type ReorderableListReorderEvent,
+} from 'react-native-reorderable-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AssetRow, StarButton } from '@/components/asset-row';
@@ -51,30 +57,62 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => scrollY.set(e.contentOffset.y));
 
-  // Only mount the collapsed header's mini-ticker near/after the collapse point. Before
-  // that it's invisible (opacity 0) but would otherwise re-map every instrument twice on
-  // each 5s tick AND run a permanent marquee loop. Mounting ~40px early keeps the
-  // cross-fade seamless. (Wins the per-tick reconciliation of an invisible doubled ticker.)
-  const [collapsed, setCollapsed] = useState(false);
-  useAnimatedReaction(
-    () => scrollY.get() >= COLLAPSE - 40,
-    (now, prev) => {
-      if (now !== prev) runOnJS(setCollapsed)(now);
-    },
+  // "Custom" (manual) order mode. Drag-to-reorder is ONLY available here — selected via
+  // the gold Custom pill. In this mode swipe + tap are off and a grip handle is shown.
+  const [reorderMode, setReorderMode] = useState(false);
+
+  // The EDIT mode must never persist across screens: leaving the tab (blur) always exits
+  // it, so returning shows the normal list (the manual ORDER itself lives in the store and
+  // is preserved — only the live drag/edit affordance is reset).
+  useFocusEffect(useCallback(() => () => setReorderMode(false), []));
+
+  // The library drives reordering with a list-level pan. It is ENABLED ONLY in reorder
+  // mode: in normal mode an always-on reorder pan (and the long-press that started a drag)
+  // could call setScrollEnabled(false) and never re-enable it, freezing the scroll. Gating
+  // it means normal mode is a plain scroll list. The pan is vertical-only / fails on
+  // horizontal so it never competes with the row's horizontal swipe while in reorder mode.
+  const reorderPan = useMemo(
+    () => Gesture.Pan().enabled(reorderMode).activeOffsetY([-12, 12]).failOffsetX([-18, 18]),
+    [reorderMode],
   );
 
+  const onReorder = ({ from, to }: ReorderableListReorderEvent) => {
+    const next = reorderItems(vm.rows, from, to);
+    vm.reorder(next.map((r) => r.id));
+  };
+
+  // Tapping the Custom pill enters/leaves manual order: entering marks the order manual
+  // (sort = null) and turns drag on; tapping again turns drag off (order stays custom).
+  const onCustom = () => {
+    selectHaptic();
+    if (vm.sort !== null) vm.reorder(vm.rows.map((r) => r.id));
+    setReorderMode((v) => !v);
+  };
+  // Picking a sort field always exits Custom/drag mode.
+  const handleSort = (k: SortKey) => {
+    setReorderMode(false);
+    vm.setSort(k);
+  };
+
+  // The collapsed header's mini-ticker is PRE-MOUNTED (it used to mount lazily near the
+  // collapse point). That lazy mount fired on frame 1-2 of a drag FROM THE TOP — creating
+  // a doubled ~108-Text marquee + allocating its hardware texture on a single frame, a
+  // cost Android can't absorb but iOS can (the "first-frame scroll-start" hitch). Pre-
+  // mounting moves that one-time work to screen mount (behind the splash); at rest the
+  // collapsed wrapper is opacity 0, so there's no visual or scroll cost.
+
+  // The collapsed bar fades in in TWO stages so there is no gap where the ticker vanishes:
+  // its mini-ticker comes in EARLY (right as the in-flow ticker scrolls off), the title +
+  // pill come in LATER (once the greeting has faded), matching the prototype's collapse.
   const collapsedStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.get(), [COLLAPSE, COLLAPSE + 46], [0, 1], Extrapolation.CLAMP),
-    transform: [{ translateY: interpolate(scrollY.get(), [COLLAPSE, COLLAPSE + 46], [-14, 0], Extrapolation.CLAMP) }],
+    opacity: interpolate(scrollY.get(), [16, 48], [0, 1], Extrapolation.CLAMP),
+    transform: [{ translateY: interpolate(scrollY.get(), [16, 48], [-14, 0], Extrapolation.CLAMP) }],
   }));
   const greetingStyle = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.get(), [0, 64], [1, 0], Extrapolation.CLAMP) }));
 
   const sentiment = vm.summary.up ? '#3ecf8e' : '#f0616d';
 
-  // Gate the staggered entrance to the initial mount only: with virtualization, rows
-  // mount lazily on scroll, and an ungated `entering` would re-fire FadeInDown as each
-  // row scrolls into view (a flicker the prototype never shows). The first screenful
-  // (mounted before introDone flips) animates exactly as before.
+  // Gate the staggered entrance to the initial mount only (rows mount lazily on scroll).
   const [introDone, setIntroDone] = useState(false);
   useEffect(() => {
     const id = setTimeout(() => setIntroDone(true), 720);
@@ -103,7 +141,7 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
           live={vm.conn === 'live'}
           t={vm.t}
         />
-        <SortRow sort={vm.sort} sortDir={vm.sortDir} t={vm.t} onSort={vm.setSort} />
+        <SortRow sort={vm.sort} sortDir={vm.sortDir} t={vm.t} onSort={handleSort} reorderMode={reorderMode} onCustom={onCustom} />
         <View style={{ height: 6 }} />
       </View>
     </View>
@@ -111,26 +149,27 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={{ position: 'absolute', top: insets.top + 30, left: 0, right: 0, height: 280 }} pointerEvents="none">
+      {/* overflow:hidden clips the breathing glow so it can never bleed ABOVE the ticker
+          into the status-bar strip — from the ticker up the header reads as one opaque
+          colour (the prototype keeps the glow strictly behind the greeting/summary). */}
+      <View style={{ position: 'absolute', top: insets.top + 30, left: 0, right: 0, height: 280, overflow: 'hidden' }} pointerEvents="none">
         <HeaderGlow color={sentiment} />
       </View>
 
-      <Animated.FlatList
+      <ReorderableList
         data={vm.rows}
         keyExtractor={(row: DecoratedInstrument) => row.id}
+        onReorder={onReorder}
         onScroll={onScroll}
-        scrollEventThrottle={16}
+        panGesture={reorderPan}
+        dragEnabled={reorderMode}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: insets.top, paddingBottom: layout.listBottomPad }}
-        // Virtualization windowing. removeClippedSubviews is THE Android scroll
-        // optimization (detaches off-screen rows from the native hierarchy → far lighter
-        // composite, esp. at scroll start). Android only: on iOS it can blank cells and
-        // iOS already scrolls fine. The entrance is gated by `introDone`, so on-screen
-        // rows are never clipped mid-animation.
         initialNumToRender={8}
         maxToRenderPerBatch={6}
         windowSize={5}
-        removeClippedSubviews={Platform.OS === 'android'}
+        // The lifted (dragged) row gets a soft drop shadow on top of the default scale.
+        cellAnimations={{ shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 12 }}
         ListHeaderComponent={header}
         ListFooterComponent={
           <View style={{ paddingHorizontal: 22, marginTop: 28 }}>
@@ -143,44 +182,114 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
           </View>
         }
         renderItem={({ item: row, index: i }: { item: DecoratedInstrument; index: number }) => (
-          <View style={{ paddingHorizontal: 22 }}>
-            {/* floatUp: staggered entrance (40ms step), matching the prototype. */}
-            <Animated.View entering={!introDone && i < 14 ? FadeInDown.duration(480).delay(i * 40) : undefined}>
-              <SwipeRow
-                onTap={() => router.push({ pathname: '/detail', params: { id: row.id } })}
-                onFavorite={() => vm.toggleFav(row.id)}
-                onRemove={() => vm.removeWatch(row.id)}
-                onLongPress={() => {
-                  selectHaptic();
-                  vm.openPeek(row.id);
-                }}
-              >
-                <AssetRow
-                  item={row}
-                  locale={vm.locale}
-                  trailing={
-                    <StarButton
-                      active={row.isFav}
-                      onPress={() => {
-                        selectHaptic();
-                        vm.toggleFav(row.id);
-                      }}
-                    />
-                  }
-                />
-              </SwipeRow>
-            </Animated.View>
-          </View>
+          <Animated.View entering={!introDone && i < 14 ? FadeInDown.duration(480).delay(i * 40) : undefined}>
+            <WatchlistRow
+              row={row}
+              locale={vm.locale}
+              reorderMode={reorderMode}
+              onOpen={() => router.push({ pathname: '/detail', params: { id: row.id } })}
+              onPeek={() => {
+                selectHaptic();
+                vm.openPeek(row.id);
+              }}
+              onFavorite={() => vm.toggleFav(row.id)}
+              onRemove={() => vm.removeWatch(row.id)}
+            />
+          </Animated.View>
         )}
         refreshControl={
           <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.primary} colors={[colors.primary]} progressViewOffset={insets.top + 30} />
         }
       />
 
-      {/* Collapsed header — fades in (with its own mini ticker) as the in-flow ticker scrolls away */}
+      {/* Collapsed header — its mini ticker fades in early, its title/pill later */}
       <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0 }, collapsedStyle]} pointerEvents="none">
-        <CollapsedHeader t={vm.t} avg={vm.summary.avg} up={vm.summary.up} items={vm.instruments} locale={vm.locale} insetsTop={insets.top} mounted={collapsed} />
+        <CollapsedHeader
+          t={vm.t}
+          avg={vm.summary.avg}
+          up={vm.summary.up}
+          items={vm.instruments}
+          locale={vm.locale}
+          insetsTop={insets.top}
+          mounted
+          scrollY={scrollY}
+        />
       </Animated.View>
+    </View>
+  );
+}
+
+// One watchlist row. Lives inside the ReorderableList's renderItem so it can read the
+// per-cell drag handle via useReorderableDrag. Normal: swipe + tap + avatar-peek + star.
+// Reorder mode: swipe/tap off, a grip handle shown, long-press (or grip) picks it up.
+function WatchlistRow({
+  row,
+  locale,
+  reorderMode,
+  onOpen,
+  onPeek,
+  onFavorite,
+  onRemove,
+}: {
+  row: DecoratedInstrument;
+  locale: string;
+  reorderMode: boolean;
+  onOpen: () => void;
+  onPeek: () => void;
+  onFavorite: () => void;
+  onRemove: () => void;
+}) {
+  const colors = useThemeColors();
+  const drag = useReorderableDrag();
+
+  if (reorderMode) {
+    return (
+      <View style={{ paddingHorizontal: 22 }}>
+        <SwipeRow
+          onTap={onOpen}
+          onFavorite={onFavorite}
+          onRemove={onRemove}
+          onLongPress={() => {
+            selectHaptic();
+            drag();
+          }}
+          swipeEnabled={false}
+          tapEnabled={false}
+          longPressMs={140}
+        >
+          <AssetRow
+            item={row}
+            locale={locale}
+            trailing={
+              <View style={{ padding: 6 }}>
+                <GripVertical size={20} color={colors.onSurfaceFaint} strokeWidth={1.8} />
+              </View>
+            }
+          />
+        </SwipeRow>
+      </View>
+    );
+  }
+
+  // Normal mode: NO long-press drag (reorder is only reachable via the Custom pill).
+  return (
+    <View style={{ paddingHorizontal: 22 }}>
+      <SwipeRow onTap={onOpen} onFavorite={onFavorite} onRemove={onRemove}>
+        <AssetRow
+          item={row}
+          locale={locale}
+          onAvatarPress={onPeek}
+          trailing={
+            <StarButton
+              active={row.isFav}
+              onPress={() => {
+                selectHaptic();
+                onFavorite();
+              }}
+            />
+          }
+        />
+      </SwipeRow>
     </View>
   );
 }
@@ -237,7 +346,21 @@ function GreetingBlock({
   );
 }
 
-function SortRow({ sort, sortDir, t, onSort }: { sort: SortKey | null; sortDir: 'asc' | 'desc'; t: Strings; onSort: (k: SortKey) => void }) {
+function SortRow({
+  sort,
+  sortDir,
+  t,
+  onSort,
+  reorderMode,
+  onCustom,
+}: {
+  sort: SortKey | null;
+  sortDir: 'asc' | 'desc';
+  t: Strings;
+  onSort: (k: SortKey) => void;
+  reorderMode: boolean;
+  onCustom: () => void;
+}) {
   const colors = useThemeColors();
   const opts: { key: SortKey; label: string }[] = [
     { key: 'change', label: t.sChange },
@@ -245,34 +368,98 @@ function SortRow({ sort, sortDir, t, onSort }: { sort: SortKey | null; sortDir: 
     { key: 'name', label: t.sName },
   ];
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18 }}>
-      <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 12.5, color: colors.onSurfaceFaint, marginRight: 2 }}>{t.sort}</Text>
-      {opts.map((o) => {
-        const active = sort === o.key;
-        return (
+    <View style={{ marginTop: 18 }}>
+      {/* Horizontal scroll so the pills never overflow on narrow screens. */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center', paddingRight: 6 }}>
+        {/* Custom has 3 tiers: editing (just pressed) = full gold; selected-not-editing
+            (after Done, still the manual-order "tab") = subtle, like the other active pills
+            but gold-accented; unselected = neutral like the rest. */}
+        <CustomPill label={t.custom} selected={sort === null} editing={reorderMode} onPress={onCustom} />
+        {opts.map((o) => {
+          const active = sort === o.key;
+          return (
+            <PressableScale
+              key={o.key}
+              onPress={() => onSort(o.key)}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 4,
+                paddingVertical: 7,
+                paddingHorizontal: 12,
+                borderRadius: 10,
+                backgroundColor: active ? colors.surfaceContainer : 'transparent',
+                borderWidth: 1,
+                borderColor: active ? colors.border : 'transparent',
+              }}
+            >
+              <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 12.5, color: active ? colors.onSurface : colors.onSurfaceFaint }}>
+                {o.label}
+              </Text>
+              {active ? <SortChevron dir={sortDir} color={colors.onSurface} /> : null}
+            </PressableScale>
+          );
+        })}
+      </ScrollView>
+
+      {/* While editing: the drag hint + an explicit "Done" button so finishing is obvious
+          (the gold Custom pill also toggles off, but Done makes the exit discoverable). */}
+      {reorderMode ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 10, paddingHorizontal: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, minWidth: 0 }}>
+            <GripVertical size={13} color={colors.primary} strokeWidth={2} />
+            <Text numberOfLines={1} style={{ fontFamily: fonts.manrope.medium, fontSize: 12, color: colors.onSurfaceFaint }}>{t.dragHint}</Text>
+          </View>
           <PressableScale
-            key={o.key}
-            onPress={() => onSort(o.key)}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 4,
-              paddingVertical: 7,
-              paddingHorizontal: 12,
-              borderRadius: 10,
-              backgroundColor: active ? colors.surfaceContainer : 'transparent',
-              borderWidth: 1,
-              borderColor: active ? colors.border : 'transparent',
-            }}
+            onPress={onCustom}
+            style={{ paddingVertical: 6, paddingHorizontal: 15, borderRadius: 9, backgroundColor: colors.primary }}
           >
-            <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 12.5, color: active ? colors.onSurface : colors.onSurfaceFaint }}>
-              {o.label}
-            </Text>
-            {active ? <SortChevron dir={sortDir} color={colors.onSurface} /> : null}
+            <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 12, color: colors.onPrimary }}>{t.done}</Text>
           </PressableScale>
-        );
-      })}
+        </View>
+      ) : null}
     </View>
+  );
+}
+
+// The "Custom" pill — manual/drag order, in three tiers:
+//   • editing (just pressed, drag on)      → full gold gradient fill (the app's CTA gold)
+//   • selected, not editing (after Done)   → subtle: same neutral fill as the active sort
+//                                             pills, only gold-accented text/icon
+//   • unselected (a sort field is active)  → neutral, like the other inactive pills
+function CustomPill({ label, selected, editing, onPress }: { label: string; selected: boolean; editing: boolean; onPress: () => void }) {
+  const colors = useThemeColors();
+  // primaryStrong is the AA-legible gold for text/icons on a surface (vs the gradient's onPrimary).
+  const fg = editing ? colors.onPrimary : selected ? colors.primaryStrong : colors.onSurfaceFaint;
+  const inner = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 7, paddingHorizontal: 13 }}>
+      <GripVertical size={13} color={fg} strokeWidth={2.2} />
+      <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 12.5, color: fg }}>{label}</Text>
+    </View>
+  );
+
+  if (editing) {
+    return (
+      <PressableScale onPress={onPress} style={{ borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: colors.primary }}>
+        <LinearGradient colors={[colors.goldLight, colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+          {inner}
+        </LinearGradient>
+      </PressableScale>
+    );
+  }
+
+  return (
+    <PressableScale
+      onPress={onPress}
+      style={{
+        borderRadius: 10,
+        borderWidth: 1,
+        backgroundColor: selected ? colors.surfaceContainer : 'transparent',
+        borderColor: selected ? colors.border : 'transparent',
+      }}
+    >
+      {inner}
+    </PressableScale>
   );
 }
 
@@ -297,6 +484,7 @@ function CollapsedHeader({
   locale,
   insetsTop,
   mounted,
+  scrollY,
 }: {
   t: Strings;
   avg: number;
@@ -305,21 +493,29 @@ function CollapsedHeader({
   locale: string;
   insetsTop: number;
   mounted: boolean;
+  scrollY: SharedValue<number>;
 }) {
   const colors = useThemeColors();
+  // Title + pill fade in LATER than the mini-ticker (computed here to keep the animated
+  // style local — the ticker's own earlier fade lives on the parent's collapsed wrapper).
+  const titleStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.get(), [COLLAPSE, COLLAPSE + 46], [0, 1], Extrapolation.CLAMP),
+  }));
   return (
     <GlassBar solid style={{ paddingTop: insetsTop, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
       <View style={{ height: 30, justifyContent: 'center' }}>
         {mounted ? <Ticker items={items} locale={locale} compact /> : null}
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22, paddingVertical: 9 }}>
-        <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 17, color: colors.onSurface }}>{t.tWatchlist}</Text>
-        <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 9, backgroundColor: up ? colors.successContainer : colors.errorContainer }}>
-          <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 12.5, color: up ? colors.success : colors.error, fontVariant: ['tabular-nums'] }}>
-            {fmtPct(avg)}
-          </Text>
+      <Animated.View style={titleStyle}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22, paddingVertical: 9 }}>
+          <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 17, color: colors.onSurface }}>{t.tWatchlist}</Text>
+          <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 9, backgroundColor: up ? colors.successContainer : colors.errorContainer }}>
+            <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 12.5, color: up ? colors.success : colors.error, fontVariant: ['tabular-nums'] }}>
+              {fmtPct(avg)}
+            </Text>
+          </View>
         </View>
-      </View>
+      </Animated.View>
     </GlassBar>
   );
 }

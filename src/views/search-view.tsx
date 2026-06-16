@@ -59,6 +59,7 @@ export function SearchView() {
                   locale={vm.locale}
                   added={vm.isWatched(row.id)}
                   onOpen={() => router.push({ pathname: '/detail', params: { id: row.id } })}
+                  onPeek={() => vm.openPeek(row.id)}
                   onToggle={() => vm.toggleWatch(row.id)}
                   t={vm.t}
                 />
@@ -93,6 +94,7 @@ export function SearchView() {
                     locale={vm.locale}
                     added={vm.isWatched(row.id)}
                     onOpen={() => router.push({ pathname: '/detail', params: { id: row.id } })}
+                    onPeek={() => vm.openPeek(row.id)}
                     onToggle={() => vm.toggleWatch(row.id)}
                     t={vm.t}
                   />
@@ -181,6 +183,7 @@ function SearchRow({
   locale,
   added,
   onOpen,
+  onPeek,
   onToggle,
   t,
 }: {
@@ -188,6 +191,7 @@ function SearchRow({
   locale: string;
   added: boolean;
   onOpen: () => void;
+  onPeek: () => void;
   onToggle: () => void;
   t: Strings;
 }) {
@@ -202,6 +206,7 @@ function SearchRow({
         item={item}
         locale={locale}
         showSparkline={false}
+        onAvatarPress={onPeek}
         priceSize={14}
         chgSize={11.5}
         flashPrice={false}

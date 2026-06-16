@@ -1,6 +1,6 @@
 import { Star } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import type { DecoratedInstrument } from '@/models/domain/instrument';
 import { useFlashDir } from '@/state/hooks/use-market';
@@ -23,6 +23,7 @@ export function AssetRow({
   locale,
   showSparkline = true,
   trailing,
+  onAvatarPress,
   priceSize = 14.5,
   chgSize = 12,
   flashPrice = true,
@@ -33,6 +34,9 @@ export function AssetRow({
   locale: string;
   showSparkline?: boolean;
   trailing?: ReactNode;
+  /** Tapping the avatar circle opens the quick-preview (peek). Nested inside the row's
+   *  own press, RN responder negotiation lets the avatar win over the row tap. */
+  onAvatarPress?: () => void;
   /** price / change font sizes differ per screen (favorites 14.5/12, search 14/11.5). */
   priceSize?: number;
   chgSize?: number;
@@ -50,7 +54,13 @@ export function AssetRow({
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
-      <Avatar id={item.id} mono={monogram(item)} />
+      {onAvatarPress ? (
+        <Pressable onPress={onAvatarPress} hitSlop={6}>
+          <Avatar id={item.id} mono={monogram(item)} />
+        </Pressable>
+      ) : (
+        <Avatar id={item.id} mono={monogram(item)} />
+      )}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={{ fontFamily: fonts.manrope.semibold, fontSize: 15, color: colors.onSurface }}>
           {item.name}
