@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Check, ChevronLeft, ChevronRight, LogOut, Moon, Sun } from 'lucide-react-native';
-import { ScrollView, Text, View } from 'react-native';
+import { Check, ChevronLeft, ChevronRight, Moon, Star, Sun } from 'lucide-react-native';
+import type { ReactNode } from 'react';
+import { Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Rect } from 'react-native-svg';
 
@@ -12,7 +13,7 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 import { useProfileViewModel } from '@/viewmodels/use-profile-view-model';
 
 const NAME = 'Alex Morgan';
-const EMAIL = 'alex.morgan@mywatchlist.app';
+const EMAIL = 'alex@mywatchlist.app';
 
 export function ProfileView() {
   const vm = useProfileViewModel();
@@ -22,24 +23,27 @@ export function ProfileView() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
-      <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14 }}>
-        <PressableScale onPress={() => router.back()} style={{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center' }}>
-          <ChevronLeft size={24} color={colors.onSurface} strokeWidth={2} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 18, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
+        <PressableScale
+          onPress={() => router.back()}
+          style={{ width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}
+        >
+          <ChevronLeft size={20} color={colors.onSurface} strokeWidth={2} />
         </PressableScale>
-        <Text style={{ flex: 1, textAlign: 'center', fontFamily: fonts.grotesk.bold, fontSize: 16, color: colors.onSurface }}>{vm.t.profile}</Text>
-        <View style={{ width: 38 }} />
+        <Text style={{ fontFamily: fonts.grotesk.semibold, fontSize: 14, color: colors.onSurfaceMuted }}>{vm.t.profile}</Text>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 22, paddingBottom: insets.bottom + 30 }}>
         {/* Identity */}
-        <View style={{ alignItems: 'center', marginTop: 14, gap: 12 }}>
-          <ProfileAvatar size={84} />
-          <View style={{ alignItems: 'center', gap: 4 }}>
-            <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 22, color: colors.onSurface }}>{NAME}</Text>
-            <Text style={{ fontFamily: fonts.manrope.medium, fontSize: 13.5, color: colors.onSurfaceFaint }}>{EMAIL}</Text>
-          </View>
-          <View style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 9, backgroundColor: colors.primaryContainer }}>
-            <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 11.5, letterSpacing: 0.4, color: colors.primary }}>{vm.t.member}</Text>
+        <View style={{ alignItems: 'center', marginTop: 26 }}>
+          <ProfileAvatar size={84} elevated />
+          <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 20, color: colors.onSurface, marginTop: 14 }}>{NAME}</Text>
+          <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 13.5, color: colors.onSurfaceMuted, marginTop: 3 }}>{EMAIL}</Text>
+          <View
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 11, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 20, backgroundColor: colors.primaryContainer }}
+          >
+            <Star size={12} color={colors.primary} fill={colors.primary} strokeWidth={1.5} />
+            <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 11.5, color: colors.primary }}>{vm.t.member}</Text>
           </View>
         </View>
 
@@ -51,7 +55,7 @@ export function ProfileView() {
         </View>
 
         {/* Preferences */}
-        <SectionLabel text={vm.t.preferences} />
+        <SectionLabel text={vm.t.preferences} top={24} />
         <PressableScale
           onPress={vm.toggleTheme}
           scaleAmount={0.005}
@@ -74,20 +78,19 @@ export function ProfileView() {
             vm.signOut();
             router.back();
           }}
-          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 52, borderRadius: 14, borderWidth: 1, borderColor: colors.error, marginTop: 28 }}
+          style={{ alignItems: 'center', justifyContent: 'center', height: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.border, marginTop: 22 }}
         >
-          <LogOut size={18} color={colors.error} strokeWidth={1.8} />
-          <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 15, color: colors.error }}>{vm.t.signOut}</Text>
+          <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 15, color: colors.error }}>{vm.t.signOut}</Text>
         </PressableScale>
       </ScrollView>
     </View>
   );
 }
 
-function SectionLabel({ text }: { text: string }) {
+function SectionLabel({ text, top = 28 }: { text: string; top?: number }) {
   const colors = useThemeColors();
   return (
-    <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 12, letterSpacing: 0.72, color: colors.onSurfaceMuted, marginTop: 28, marginBottom: 10 }}>{text}</Text>
+    <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 11, letterSpacing: 0.66, color: colors.onSurfaceFaint, marginTop: top, marginBottom: 10 }}>{text}</Text>
   );
 }
 
@@ -123,9 +126,27 @@ function LanguageRow({
   );
 }
 
+// Rounded flag chip with the prototype's soft drop shadow (outer carries the shadow,
+// inner clips the SVG to the 4px radius).
+function FlagFrame({ children }: { children: ReactNode }) {
+  return (
+    <View
+      style={{
+        borderRadius: 4,
+        ...Platform.select({
+          ios: { shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 1.5, shadowOffset: { width: 0, height: 1 } },
+          android: { elevation: 2 },
+        }),
+      }}
+    >
+      <View style={{ width: 34, height: 23, borderRadius: 4, overflow: 'hidden' }}>{children}</View>
+    </View>
+  );
+}
+
 function FlagUS() {
   return (
-    <View style={{ width: 34, height: 23, borderRadius: 4, overflow: 'hidden' }}>
+    <FlagFrame>
       <Svg width={34} height={23} viewBox="0 0 30 20">
         <Rect width={30} height={20} fill="#ffffff" />
         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
@@ -133,17 +154,17 @@ function FlagUS() {
         ))}
         <Rect width={12.5} height={10.77} fill="#3c3b6e" />
       </Svg>
-    </View>
+    </FlagFrame>
   );
 }
 
 function FlagES() {
   return (
-    <View style={{ width: 34, height: 23, borderRadius: 4, overflow: 'hidden' }}>
+    <FlagFrame>
       <Svg width={34} height={23} viewBox="0 0 30 20">
         <Rect width={30} height={20} fill="#c60b1e" />
         <Rect y={5} width={30} height={10} fill="#ffc400" />
       </Svg>
-    </View>
+    </FlagFrame>
   );
 }
