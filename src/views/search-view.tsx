@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
-import { Check, LayoutGrid, List, Plus, Search as SearchIcon, X } from 'lucide-react-native';
-import { useEffect } from 'react';
+import { Check, List, Plus, Search as SearchIcon, TrendingUp, X } from 'lucide-react-native';
+import { useEffect, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import Svg, { Rect } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AssetRow } from '@/components/asset-row';
@@ -28,14 +29,15 @@ export function SearchView() {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: layout.listBottomPad }}
+        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 16, paddingBottom: layout.listBottomPad }}
       >
         <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 24, letterSpacing: -0.36, color: colors.onSurface }}>{vm.t.search}</Text>
 
         <SearchField value={vm.query} onChange={vm.setQuery} t={vm.t} />
 
-        <View style={{ marginTop: 14 }}>
+        <View style={{ marginTop: 13 }}>
           <Segmented
+            variant="category"
             options={[
               { key: 'all', label: vm.t.all },
               { key: 'crypto', label: vm.t.crypto },
@@ -67,11 +69,18 @@ export function SearchView() {
           )
         ) : (
           <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 24, marginBottom: 8 }}>
-              <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 12, letterSpacing: 0.72, color: colors.onSurfaceMuted }}>{vm.t.topMovers}</Text>
-              <View style={{ flexDirection: 'row', gap: 6 }}>
-                <ToggleIcon active={vm.searchView === 'list'} onPress={() => vm.setSearchView('list')} Icon={List} />
-                <ToggleIcon active={vm.searchView === 'map'} onPress={() => vm.setSearchView('map')} Icon={LayoutGrid} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, marginBottom: 4 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <TrendingUp size={14} color={colors.primary} strokeWidth={2} />
+                <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 12, letterSpacing: 0.72, color: colors.onSurfaceFaint }}>{vm.t.topMovers}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 3, padding: 3, borderRadius: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+                <ToggleButton active={vm.searchView === 'list'} onPress={() => vm.setSearchView('list')}>
+                  <List size={14} color={vm.searchView === 'list' ? colors.primary : colors.onSurfaceFaint} strokeWidth={2.2} />
+                </ToggleButton>
+                <ToggleButton active={vm.searchView === 'map'} onPress={() => vm.setSearchView('map')}>
+                  <GridGlyph size={14} color={vm.searchView === 'map' ? colors.primary : colors.onSurfaceFaint} />
+                </ToggleButton>
               </View>
             </View>
 
@@ -128,35 +137,42 @@ function SearchField({ value, onChange, t }: { value: string; onChange: (v: stri
         placeholderTextColor={colors.onSurfaceDim}
         autoCapitalize="none"
         autoCorrect={false}
-        style={{ flex: 1, fontFamily: fonts.grotesk.regular, fontSize: 15, color: colors.onSurface }}
+        style={{ flex: 1, fontFamily: fonts.manrope.regular, fontSize: 15.5, color: colors.onSurface }}
       />
       {value.length > 0 ? (
-        <Pressable onPress={() => onChange('')} hitSlop={8}>
-          <X size={18} color={colors.onSurfaceFaint} strokeWidth={2} />
+        <Pressable
+          onPress={() => onChange('')}
+          hitSlop={8}
+          style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceContainer }}
+        >
+          <X size={11} color={colors.onSurfaceMuted} strokeWidth={2.4} />
         </Pressable>
       ) : null}
     </View>
   );
 }
 
-function ToggleIcon({ active, onPress, Icon }: { active: boolean; onPress: () => void; Icon: typeof List }) {
+function ToggleButton({ active, onPress, children }: { active: boolean; onPress: () => void; children: ReactNode }) {
   const colors = useThemeColors();
   return (
     <PressableScale
       onPress={onPress}
-      style={{
-        width: 34,
-        height: 34,
-        borderRadius: 10,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: active ? colors.surfaceContainer : 'transparent',
-        borderWidth: 1,
-        borderColor: active ? colors.border : 'transparent',
-      }}
+      style={{ width: 30, height: 24, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.surfaceContainer : 'transparent' }}
     >
-      <Icon size={17} color={active ? colors.primary : colors.onSurfaceFaint} strokeWidth={1.8} />
+      {children}
     </PressableScale>
+  );
+}
+
+// Filled 4-square glyph for the map-view toggle (lucide LayoutGrid is stroke-only).
+function GridGlyph({ size = 14, color }: { size?: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Rect x={3} y={3} width={8.5} height={8.5} rx={1.5} fill={color} />
+      <Rect x={12.5} y={3} width={8.5} height={8.5} rx={1.5} fill={color} />
+      <Rect x={3} y={12.5} width={8.5} height={8.5} rx={1.5} fill={color} />
+      <Rect x={12.5} y={12.5} width={8.5} height={8.5} rx={1.5} fill={color} />
+    </Svg>
   );
 }
 
@@ -180,9 +196,18 @@ function SearchRow({
     <PressableScale
       onPress={onOpen}
       scaleAmount={0.015}
-      style={{ paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}
+      style={{ paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}
     >
-      <AssetRow item={item} locale={locale} showSparkline={false} trailing={<AddButton added={added} onPress={onToggle} t={t} />} />
+      <AssetRow
+        item={item}
+        locale={locale}
+        showSparkline={false}
+        priceSize={14}
+        chgSize={11.5}
+        flashPrice={false}
+        priceMarginRight={4}
+        trailing={<AddButton added={added} onPress={onToggle} t={t} />}
+      />
     </PressableScale>
   );
 }
@@ -207,10 +232,10 @@ function AddButton({ added, onPress, t }: { added: boolean; onPress: () => void;
           {
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 4,
+            gap: 6,
             paddingVertical: 7,
             paddingHorizontal: 13,
-            borderRadius: 10,
+            borderRadius: 11,
             borderWidth: 1,
             borderColor: added ? 'transparent' : colors.primary,
             backgroundColor: added ? colors.primaryContainer : 'transparent',
@@ -218,8 +243,14 @@ function AddButton({ added, onPress, t }: { added: boolean; onPress: () => void;
           anim,
         ]}
       >
-        {added ? <Check size={14} color={colors.primary} strokeWidth={2.4} /> : <Plus size={14} color={colors.primary} strokeWidth={2.4} />}
-        <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 12.5, color: colors.primary }}>{added ? t.added : t.add}</Text>
+        {added ? (
+          <Check size={13} color={colors.onSurfaceMuted} strokeWidth={2.8} />
+        ) : (
+          <Plus size={13} color={colors.primary} strokeWidth={2.6} />
+        )}
+        <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 12, letterSpacing: 0.24, color: added ? colors.onSurfaceMuted : colors.primary }}>
+          {added ? t.added : t.add}
+        </Text>
       </Animated.View>
     </Pressable>
   );
@@ -228,10 +259,10 @@ function AddButton({ added, onPress, t }: { added: boolean; onPress: () => void;
 function NoMatch({ t }: { t: Strings }) {
   const colors = useThemeColors();
   return (
-    <View style={{ alignItems: 'center', paddingVertical: 60, gap: 8 }}>
-      <SearchIcon size={30} color={colors.onSurfaceDim} strokeWidth={1.6} />
-      <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 17, color: colors.onSurface, marginTop: 4 }}>{t.noMatchT}</Text>
-      <Text style={{ fontFamily: fonts.manrope.medium, fontSize: 13.5, color: colors.onSurfaceFaint, textAlign: 'center', maxWidth: 260 }}>
+    <View style={{ alignItems: 'center', paddingVertical: 60, paddingHorizontal: 20, gap: 12 }}>
+      <SearchIcon size={42} color={colors.onSurfaceFaint} strokeWidth={1.4} />
+      <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 16, color: colors.onSurface }}>{t.noMatchT}</Text>
+      <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 13.5, color: colors.onSurfaceMuted, textAlign: 'center' }}>
         {t.noMatchS}
       </Text>
     </View>

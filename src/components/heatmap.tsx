@@ -33,7 +33,7 @@ export function Heatmap({
           onPress={() => onOpen(t.id)}
           style={[styles.tile, { width: widthFor(t.span), height: rowHeight, backgroundColor: t.bg }]}
         >
-          <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 14, color: t.fg }}>{t.mono}</Text>
+          <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 14, letterSpacing: 0.14, color: t.fg }}>{t.mono}</Text>
           <Text style={{ fontFamily: fonts.grotesk.semibold, fontSize: 12, color: t.sub ?? colors.onSurfaceMuted, fontVariant: ['tabular-nums'] }}>
             {t.chgFmt}
           </Text>
@@ -45,5 +45,6 @@ export function Heatmap({
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
-  tile: { borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 3, overflow: 'hidden' },
+  // borderWidth here fakes the prototype's box-shadow:inset 0 0 0 1px rgba(255,255,255,.05).
+  tile: { borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 3, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
 });

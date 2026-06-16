@@ -19,13 +19,27 @@ export function Segmented({
   options: Opt[];
   value: string;
   onChange: (k: string) => void;
-  variant?: 'pill' | 'range';
+  variant?: 'pill' | 'range' | 'category';
 }) {
   const colors = useThemeColors();
   return (
     <View style={[styles.row, variant === 'range' && { gap: 7 }]}>
       {options.map((o) => {
         const active = o.key === value;
+        if (variant === 'category') {
+          // Search filter pills: active = gold fill, inactive = surface with a visible border.
+          return (
+            <PressableScale
+              key={o.key}
+              onPress={() => onChange(o.key)}
+              style={[styles.pill, { backgroundColor: active ? colors.primary : colors.surface, borderColor: active ? colors.primary : colors.border }]}
+            >
+              <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 12.5, color: active ? colors.onPrimary : colors.onSurfaceMuted }}>
+                {o.label}
+              </Text>
+            </PressableScale>
+          );
+        }
         if (variant === 'range') {
           return (
             <PressableScale
