@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useStrings } from '@/i18n/use-strings';
 import type { DecoratedInstrument, Instrument } from '@/models/domain/instrument';
 import { useFavIds, useFavoritesActions } from '@/state/hooks/use-favorites';
-import { useFlash, useInstruments } from '@/state/hooks/use-market';
+import { useInstruments } from '@/state/hooks/use-market';
 import { useUiActions } from '@/state/hooks/use-ui';
 import { changePct } from '@/utils/format';
 
@@ -11,7 +11,6 @@ import { changePct } from '@/utils/format';
 export function useFavoritesViewModel() {
   const instruments = useInstruments();
   const favIds = useFavIds();
-  const flash = useFlash();
   const { t, locale } = useStrings();
   const { toggleFav, reorder } = useFavoritesActions();
   const { openPeek } = useUiActions();
@@ -25,9 +24,9 @@ export function useFavoritesViewModel() {
         .filter((x): x is Instrument => Boolean(x))
         .map((x) => {
           const chg = changePct(x);
-          return { ...x, chg, up: chg >= 0, isFav: true, flash: flash[x.id] };
+          return { ...x, chg, up: chg >= 0, isFav: true };
         }),
-    [favIds, byId, flash],
+    [favIds, byId],
   );
 
   return { t, locale, rows, toggleFav, reorder, openPeek };

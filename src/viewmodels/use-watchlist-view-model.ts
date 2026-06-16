@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useStrings } from '@/i18n/use-strings';
 import type { DecoratedInstrument, Instrument } from '@/models/domain/instrument';
 import { useFavoritesActions, useFavIds } from '@/state/hooks/use-favorites';
-import { useConn, useFlash, useInstruments, useMarketActions, useRefreshing, useStatus } from '@/state/hooks/use-market';
+import { useConn, useInstruments, useMarketActions, useRefreshing, useStatus } from '@/state/hooks/use-market';
 import { useSettingsActions, useTheme } from '@/state/hooks/use-settings';
 import { useUiActions } from '@/state/hooks/use-ui';
 import { useSort, useSortDir, useWatchIds, useWatchlistActions } from '@/state/hooks/use-watchlist';
@@ -17,7 +17,6 @@ export function useWatchlistViewModel() {
   const sort = useSort();
   const sortDir = useSortDir();
   const favIds = useFavIds();
-  const flash = useFlash();
   const status = useStatus();
   const conn = useConn();
   const refreshing = useRefreshing();
@@ -39,9 +38,9 @@ export function useWatchlistViewModel() {
         .filter((x): x is Instrument => Boolean(x))
         .map((x) => {
           const chg = changePct(x);
-          return { ...x, chg, up: chg >= 0, isFav: favIds.includes(x.id), flash: flash[x.id] };
+          return { ...x, chg, up: chg >= 0, isFav: favIds.includes(x.id) };
         }),
-    [ids, byId, favIds, flash],
+    [ids, byId, favIds],
   );
 
   const summary = useMemo(() => {

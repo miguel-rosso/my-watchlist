@@ -29,7 +29,10 @@ export function Marquee({ durationMs = 38000, children }: { durationMs?: number;
 
   return (
     <View style={{ overflow: 'hidden' }}>
-      <Animated.View style={[{ flexDirection: 'row' }, anim]}>
+      {/* renderToHardwareTextureAndroid: rasterize the (doubled) text strip once so the
+          continuous translateX only moves a cached layer instead of re-compositing all
+          the Text every frame. */}
+      <Animated.View style={[{ flexDirection: 'row' }, anim]} renderToHardwareTextureAndroid>
         <View style={{ flexDirection: 'row' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
           {children}
         </View>

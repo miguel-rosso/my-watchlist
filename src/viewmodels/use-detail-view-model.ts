@@ -5,7 +5,7 @@ import type { InstrumentType } from '@/models/domain/instrument';
 import { aboutFor } from '@/services/market/instruments-seed';
 import { useAlertFor } from '@/state/hooks/use-alerts';
 import { useFavoritesActions, useIsFav } from '@/state/hooks/use-favorites';
-import { useFlash, useInstrument } from '@/state/hooks/use-market';
+import { useFlashDir, useInstrument } from '@/state/hooks/use-market';
 import { useChartType, useRange, useUiActions } from '@/state/hooks/use-ui';
 import { useIsWatched, useWatchlistActions } from '@/state/hooks/use-watchlist';
 import { changePct, statRows } from '@/utils/format';
@@ -22,7 +22,7 @@ const TYPE_LABEL: Record<InstrumentType, keyof ReturnType<typeof useStrings>['t'
 // stats, copy "about", etiquetas de tipo/mercado y estado de fav/watch/alerta.
 export function useDetailViewModel(id: string) {
   const instrument = useInstrument(id);
-  const flash = useFlash();
+  const flashDir = useFlashDir(id);
   const isFav = useIsFav(id);
   const isWatched = useIsWatched(id);
   const alert = useAlertFor(id);
@@ -74,7 +74,7 @@ export function useDetailViewModel(id: string) {
     isFav,
     isWatched,
     alert,
-    flashDir: flash[id],
+    flashDir,
     about,
     typeLabel,
     openLabel,

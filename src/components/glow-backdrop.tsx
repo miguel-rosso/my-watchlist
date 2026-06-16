@@ -46,9 +46,14 @@ function Breathing({
   useEffect(() => {
     p.set(withDelay(delay, withRepeat(withTiming(1, { duration: period, easing: Easing.inOut(Easing.ease) }), -1, true)));
   }, [period, delay, p]);
-  const anim = useAnimatedStyle(() => ({ transform: [{ scale: 1 + p.get() * 0.16 }], opacity: 0.6 + p.get() * 0.28 }));
+  // Breathe via OPACITY ONLY (no scale). Animating scale on a large tintColor PNG
+  // re-samples/re-composites the layer every frame and defeats the hardware-texture
+  // cache; opacity-only lets renderToHardwareTextureAndroid rasterize the tinted glow
+  // once and only vary alpha per frame. Wider opacity range compensates for the lost
+  // scale so the "breathing" still reads.
+  const anim = useAnimatedStyle(() => ({ opacity: 0.5 + p.get() * 0.5 }));
   return (
-    <Animated.View style={[style, anim]} pointerEvents="none">
+    <Animated.View style={[style, anim]} pointerEvents="none" renderToHardwareTextureAndroid>
       {children}
     </Animated.View>
   );

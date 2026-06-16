@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { ArrowUpRight, Bell, Check, Plus, Star } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useStrings } from '@/i18n/use-strings';
 import { useFavoritesActions, useIsFav } from '@/state/hooks/use-favorites';
@@ -29,8 +29,15 @@ export function Peek() {
 
   const open = useSharedValue(0);
   useEffect(() => {
-    // Prototype peekIn ~.34s.
-    open.set(withTiming(peekId ? 1 : 0, { duration: peekId ? 340 : 200 }));
+    // Prototype peekIn ~.34s. On close-complete, drop displayId so the live-subscribed
+    // PeekCard (useInstrument + Sparkline) unmounts instead of re-rendering every tick
+    // while invisible. A reopen mid-close cancels this (finished=false) + repopulates.
+    open.set(
+      withTiming(peekId ? 1 : 0, { duration: peekId ? 340 : 200 }, (finished) => {
+        'worklet';
+        if (finished && !peekId) runOnJS(setDisplayId)(null);
+      }),
+    );
   }, [peekId, open]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: open.get() }));
@@ -73,7 +80,7 @@ function PeekCard({ id, onClose }: { id: string; onClose: () => void }) {
   return (
     <View style={{ width: 312, borderRadius: 22, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, padding: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Avatar id={instrument.id} mono={monogram(instrument)} size={44} />
+        <Avatar id={instrument.id} mono={monogram(instrument)} size={44} elevated />
         <View style={{ flex: 1 }}>
           <Text numberOfLines={1} style={{ fontFamily: fonts.grotesk.bold, fontSize: 16, color: colors.onSurface }}>{instrument.name}</Text>
           <Text style={{ fontFamily: fonts.grotesk.regular, fontSize: 12, color: colors.onSurfaceFaint }}>{instrument.symbol}</Text>

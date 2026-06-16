@@ -1,11 +1,13 @@
 import { useRouter } from 'expo-router';
 import { ChevronDown, Compass, Moon, Sun } from 'lucide-react-native';
-import { useEffect } from 'react';
-import { RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Extrapolation,
   FadeInDown,
   interpolate,
+  runOnJS,
+  useAnimatedReaction,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
@@ -24,7 +26,7 @@ import { SwipeRow } from '@/components/swipe-row';
 import { Ticker } from '@/components/ticker';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import type { Strings } from '@/i18n/strings';
-import type { Instrument } from '@/models/domain/instrument';
+import type { DecoratedInstrument, Instrument } from '@/models/domain/instrument';
 import { layout, fonts, radius } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { selectHaptic } from '@/utils/haptics';
@@ -49,6 +51,18 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => scrollY.set(e.contentOffset.y));
 
+  // Only mount the collapsed header's mini-ticker near/after the collapse point. Before
+  // that it's invisible (opacity 0) but would otherwise re-map every instrument twice on
+  // each 5s tick AND run a permanent marquee loop. Mounting ~40px early keeps the
+  // cross-fade seamless. (Wins the per-tick reconciliation of an invisible doubled ticker.)
+  const [collapsed, setCollapsed] = useState(false);
+  useAnimatedReaction(
+    () => scrollY.get() >= COLLAPSE - 40,
+    (now, prev) => {
+      if (now !== prev) runOnJS(setCollapsed)(now);
+    },
+  );
+
   const collapsedStyle = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.get(), [COLLAPSE, COLLAPSE + 46], [0, 1], Extrapolation.CLAMP),
     transform: [{ translateY: interpolate(scrollY.get(), [COLLAPSE, COLLAPSE + 46], [-14, 0], Extrapolation.CLAMP) }],
@@ -57,34 +71,29 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
 
   const sentiment = vm.summary.up ? '#3ecf8e' : '#f0616d';
 
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={{ position: 'absolute', top: insets.top + 30, left: 0, right: 0, height: 280 }} pointerEvents="none">
-        <HeaderGlow color={sentiment} />
-      </View>
+  // Gate the staggered entrance to the initial mount only: with virtualization, rows
+  // mount lazily on scroll, and an ungated `entering` would re-fire FadeInDown as each
+  // row scrolls into view (a flicker the prototype never shows). The first screenful
+  // (mounted before introDone flips) animates exactly as before.
+  const [introDone, setIntroDone] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setIntroDone(true), 720);
+    return () => clearTimeout(id);
+  }, []);
 
-      <Animated.ScrollView
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: layout.listBottomPad }}
-        refreshControl={
-          <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.primary} colors={[colors.primary]} progressViewOffset={insets.top + 30} />
-        }
-      >
-        {/* Ticker bar lives in the content flow so it scrolls away; the collapsed header
-            then takes over with its own mini ticker — avoiding a permanently doubled ticker. */}
-        <GlassBar solid style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
-          <View style={{ height: 30, justifyContent: 'center' }}>
-            <Ticker items={vm.instruments} locale={vm.locale} />
-          </View>
-        </GlassBar>
-
-        <View style={{ paddingHorizontal: 22 }}>
+  // In-flow ticker + greeting + summary + sort scroll away as one header block; the
+  // full-bleed ticker keeps its edge-to-edge GlassBar, the rest sits in the 22px gutter.
+  const header = (
+    <View>
+      <GlassBar solid style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
+        <View style={{ height: 30, justifyContent: 'center' }}>
+          <Ticker items={vm.instruments} locale={vm.locale} />
+        </View>
+      </GlassBar>
+      <View style={{ paddingHorizontal: 22 }}>
         <Animated.View style={greetingStyle}>
           <GreetingBlock t={vm.t} locale={vm.locale} theme={vm.theme} onToggleTheme={vm.toggleTheme} onProfile={() => router.push('/profile')} />
         </Animated.View>
-
         <SummaryCard
           avg={vm.summary.avg}
           gainers={vm.summary.gainers}
@@ -94,53 +103,83 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
           live={vm.conn === 'live'}
           t={vm.t}
         />
-
         <SortRow sort={vm.sort} sortDir={vm.sortDir} t={vm.t} onSort={vm.setSort} />
+        <View style={{ height: 6 }} />
+      </View>
+    </View>
+  );
 
-        <View style={{ marginTop: 6 }}>
-          {vm.rows.length === 0 ? (
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ position: 'absolute', top: insets.top + 30, left: 0, right: 0, height: 280 }} pointerEvents="none">
+        <HeaderGlow color={sentiment} />
+      </View>
+
+      <Animated.FlatList
+        data={vm.rows}
+        keyExtractor={(row: DecoratedInstrument) => row.id}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: layout.listBottomPad }}
+        // Virtualization windowing. removeClippedSubviews is THE Android scroll
+        // optimization (detaches off-screen rows from the native hierarchy → far lighter
+        // composite, esp. at scroll start). Android only: on iOS it can blank cells and
+        // iOS already scrolls fine. The entrance is gated by `introDone`, so on-screen
+        // rows are never clipped mid-animation.
+        initialNumToRender={8}
+        maxToRenderPerBatch={6}
+        windowSize={5}
+        removeClippedSubviews={Platform.OS === 'android'}
+        ListHeaderComponent={header}
+        ListFooterComponent={
+          <View style={{ paddingHorizontal: 22, marginTop: 28 }}>
+            <NewsList title={vm.t.marketNews} count={3} />
+          </View>
+        }
+        ListEmptyComponent={
+          <View style={{ paddingHorizontal: 22 }}>
             <WatchlistEmpty t={vm.t} onBrowse={() => router.push('/search')} />
-          ) : (
-            vm.rows.map((row, i) => (
-              // floatUp: staggered entrance (40ms step), matching the prototype.
-              <Animated.View key={row.id} entering={FadeInDown.duration(480).delay(Math.min(i, 14) * 40)}>
-                <SwipeRow
-                  onTap={() => router.push({ pathname: '/detail', params: { id: row.id } })}
-                  onFavorite={() => vm.toggleFav(row.id)}
-                  onRemove={() => vm.removeWatch(row.id)}
-                  onLongPress={() => {
-                    selectHaptic();
-                    vm.openPeek(row.id);
-                  }}
-                >
-                  <AssetRow
-                    item={row}
-                    locale={vm.locale}
-                    trailing={
-                      <StarButton
-                        active={row.isFav}
-                        onPress={() => {
-                          selectHaptic();
-                          vm.toggleFav(row.id);
-                        }}
-                      />
-                    }
-                  />
-                </SwipeRow>
-              </Animated.View>
-            ))
-          )}
-        </View>
-
-        <View style={{ marginTop: 28 }}>
-          <NewsList title={vm.t.marketNews} count={3} />
-        </View>
-        </View>
-      </Animated.ScrollView>
+          </View>
+        }
+        renderItem={({ item: row, index: i }: { item: DecoratedInstrument; index: number }) => (
+          <View style={{ paddingHorizontal: 22 }}>
+            {/* floatUp: staggered entrance (40ms step), matching the prototype. */}
+            <Animated.View entering={!introDone && i < 14 ? FadeInDown.duration(480).delay(i * 40) : undefined}>
+              <SwipeRow
+                onTap={() => router.push({ pathname: '/detail', params: { id: row.id } })}
+                onFavorite={() => vm.toggleFav(row.id)}
+                onRemove={() => vm.removeWatch(row.id)}
+                onLongPress={() => {
+                  selectHaptic();
+                  vm.openPeek(row.id);
+                }}
+              >
+                <AssetRow
+                  item={row}
+                  locale={vm.locale}
+                  trailing={
+                    <StarButton
+                      active={row.isFav}
+                      onPress={() => {
+                        selectHaptic();
+                        vm.toggleFav(row.id);
+                      }}
+                    />
+                  }
+                />
+              </SwipeRow>
+            </Animated.View>
+          </View>
+        )}
+        refreshControl={
+          <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.primary} colors={[colors.primary]} progressViewOffset={insets.top + 30} />
+        }
+      />
 
       {/* Collapsed header — fades in (with its own mini ticker) as the in-flow ticker scrolls away */}
       <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0 }, collapsedStyle]} pointerEvents="none">
-        <CollapsedHeader t={vm.t} avg={vm.summary.avg} up={vm.summary.up} items={vm.instruments} locale={vm.locale} insetsTop={insets.top} />
+        <CollapsedHeader t={vm.t} avg={vm.summary.avg} up={vm.summary.up} items={vm.instruments} locale={vm.locale} insetsTop={insets.top} mounted={collapsed} />
       </Animated.View>
     </View>
   );
@@ -257,6 +296,7 @@ function CollapsedHeader({
   items,
   locale,
   insetsTop,
+  mounted,
 }: {
   t: Strings;
   avg: number;
@@ -264,12 +304,13 @@ function CollapsedHeader({
   items: Instrument[];
   locale: string;
   insetsTop: number;
+  mounted: boolean;
 }) {
   const colors = useThemeColors();
   return (
     <GlassBar solid style={{ paddingTop: insetsTop, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
       <View style={{ height: 30, justifyContent: 'center' }}>
-        <Ticker items={items} locale={locale} compact />
+        {mounted ? <Ticker items={items} locale={locale} compact /> : null}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22, paddingVertical: 9 }}>
         <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 17, color: colors.onSurface }}>{t.tWatchlist}</Text>

@@ -33,8 +33,14 @@ export function AlertSheet() {
 
   useEffect(() => {
     dragY.set(0);
-    // Prototype sheetUp ~.32s.
-    open.set(withTiming(id ? 1 : 0, { duration: id ? 320 : 240 }));
+    // Prototype sheetUp ~.32s. On close-complete, drop displayId so the live-subscribed
+    // SheetBody unmounts instead of staying mounted (and re-rendering every market tick).
+    open.set(
+      withTiming(id ? 1 : 0, { duration: id ? 320 : 240 }, (finished) => {
+        'worklet';
+        if (finished && !id) runOnJS(setDisplayId)(null);
+      }),
+    );
   }, [id, open, dragY]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: open.get() * 0.5 }));
@@ -91,7 +97,7 @@ function SheetBody({ id }: { id: string }) {
       <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 19, color: colors.onSurface, textAlign: 'center' }}>{t.priceAlert}</Text>
 
       <View style={[styles.chip, { backgroundColor: colors.surfaceContainer, borderColor: colors.border }]}>
-        <Avatar id={instrument.id} mono={monogram(instrument)} size={34} />
+        <Avatar id={instrument.id} mono={monogram(instrument)} size={34} elevated />
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 14, color: colors.onSurface }}>{instrument.name}</Text>
           <Text style={{ fontFamily: fonts.grotesk.regular, fontSize: 12, color: colors.onSurfaceFaint }}>{instrument.symbol}</Text>

@@ -16,6 +16,8 @@ export function Sparkline({
   height?: number;
 }) {
   const { pts, endY } = sparkPoints(data, width, height);
+  // Re-renders every tick (new points), once per visible row — keep it lean: line + a
+  // single end dot, no faint halo Circle. (Dropped to cut per-tick SVG reconciliation.)
   return (
     <Svg width={width} height={height} style={{ overflow: 'visible' }}>
       <Polyline
@@ -26,7 +28,6 @@ export function Sparkline({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <Circle cx={width} cy={endY} r={3.4} fill={color} opacity={0.16} />
       <Circle cx={width} cy={endY} r={1.7} fill={color} />
     </Svg>
   );

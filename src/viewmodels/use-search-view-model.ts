@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { useStrings } from '@/i18n/use-strings';
 import type { DecoratedInstrument } from '@/models/domain/instrument';
-import { useFlash, useInstruments } from '@/state/hooks/use-market';
+import { useInstruments } from '@/state/hooks/use-market';
 import { useCat, useQuery, useSearchView, useUiActions } from '@/state/hooks/use-ui';
 import { useWatchIds, useWatchlistActions } from '@/state/hooks/use-watchlist';
 import { buildHeatmap, changePct, type HeatTile } from '@/utils/format';
@@ -12,7 +12,6 @@ import { buildHeatmap, changePct, type HeatTile } from '@/utils/format';
 export function useSearchViewModel() {
   const instruments = useInstruments();
   const watchIds = useWatchIds();
-  const flash = useFlash();
   const query = useQuery();
   const cat = useCat();
   const searchView = useSearchView();
@@ -31,15 +30,15 @@ export function useSearchViewModel() {
     if (!q) return [];
     return filtered
       .filter((x) => x.name.toLowerCase().includes(q) || x.symbol.toLowerCase().includes(q))
-      .map((x) => ({ ...x, chg: changePct(x), up: changePct(x) >= 0, isFav: false, flash: flash[x.id] }));
-  }, [q, filtered, flash]);
+      .map((x) => ({ ...x, chg: changePct(x), up: changePct(x) >= 0, isFav: false }));
+  }, [q, filtered]);
 
   const topMovers = useMemo<DecoratedInstrument[]>(() => {
     return [...filtered]
       .sort((a, b) => Math.abs(changePct(b)) - Math.abs(changePct(a)))
       .slice(0, 7)
-      .map((x) => ({ ...x, chg: changePct(x), up: changePct(x) >= 0, isFav: false, flash: flash[x.id] }));
-  }, [filtered, flash]);
+      .map((x) => ({ ...x, chg: changePct(x), up: changePct(x) >= 0, isFav: false }));
+  }, [filtered]);
 
   const heatTiles = useMemo<HeatTile[]>(() => buildHeatmap(filtered), [filtered]);
 
