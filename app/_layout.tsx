@@ -83,7 +83,6 @@ function AppShell() {
 
         <AlertSheet />
         <Peek />
-        <Toast />
 
         {showSplash ? (
           <View style={StyleSheet.absoluteFill}>
@@ -96,6 +95,8 @@ function AppShell() {
           </View>
         ) : null}
 
+        {/* Toast is the top-most overlay so it shows above the login/splash overlays too. */}
+        <Toast />
         <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       </View>
     </ThemeProvider>

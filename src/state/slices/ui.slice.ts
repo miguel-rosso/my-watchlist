@@ -10,7 +10,7 @@ import type { RootState } from '../types';
 export type ChartType = 'line' | 'candle';
 export type SearchView = 'list' | 'map';
 export type Cat = 'all' | 'crypto' | 'stock' | 'forex';
-export type ToastKind = 'add' | 'remove' | 'fav' | 'favoff' | 'alert';
+export type ToastKind = 'add' | 'remove' | 'fav' | 'favoff' | 'alert' | 'faceid';
 
 /** Toast ya resuelto a texto. `title` se localiza al dispararse (titleKey + lang). */
 export interface Toast {

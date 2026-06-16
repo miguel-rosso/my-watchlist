@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.miguelrosso.mywatchlist2",
+      "bundleIdentifier": "com.miguelrosso.mywatchlist",
       "appleTeamId": "8DVX286G88"
     },
     "android": {
@@ -20,7 +20,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.miguelrosso.mywatchlist2"
+      "package": "com.miguelrosso.mywatchlist"
     },
     "plugins": [
       "expo-router",
@@ -34,6 +34,12 @@
           "dark": {
             "backgroundColor": "#06070a"
           }
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow MyWatchlist to use Face ID to sign you in."
         }
       ]
     ],

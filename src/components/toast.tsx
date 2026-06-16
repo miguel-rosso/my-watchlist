@@ -1,4 +1,4 @@
-import { Bell, Plus, Star, Trash2 } from 'lucide-react-native';
+import { Bell, Plus, ScanFace, Star, Trash2 } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -24,6 +24,8 @@ function iconFor(kind: ToastKind, accent: string, size = 17) {
       return <Star size={size} color={accent} />;
     case 'alert':
       return <Bell size={size} color={accent} />;
+    case 'faceid':
+      return <ScanFace size={size} color={accent} />;
   }
 }
 

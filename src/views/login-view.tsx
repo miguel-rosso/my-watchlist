@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ScanFace } from 'lucide-react-native';
+import { Fingerprint, ScanFace } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,8 +10,9 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 import { useLoginViewModel } from '@/viewmodels/use-login-view-model';
 
 export function LoginView() {
-  const { t, email, setEmail, password, setPassword, authing, submit, faceId } = useLoginViewModel();
+  const { t, email, setEmail, password, setPassword, authing, submit, faceId, bioLabel, bioKind } = useLoginViewModel();
   const colors = useThemeColors();
+  const BioIcon = bioKind === 'fingerprint' ? Fingerprint : ScanFace;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -79,8 +80,8 @@ export function LoginView() {
                   gap: 9,
                 }}
               >
-                <ScanFace size={19} color={colors.onSurfaceMuted} strokeWidth={1.6} />
-                <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 14.5, color: colors.onSurfaceMuted }}>{t.faceId}</Text>
+                <BioIcon size={19} color={colors.onSurfaceMuted} strokeWidth={1.6} />
+                <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 14.5, color: colors.onSurfaceMuted }}>{bioLabel}</Text>
               </PressableScale>
             </View>
 

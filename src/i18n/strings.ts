@@ -11,6 +11,12 @@ export interface Strings {
   password: string;
   signIn: string;
   faceId: string;
+  touchId: string;
+  fingerprint: string;
+  faceUnlock: string;
+  faceIdPrompt: string;
+  biometricsUnavailable: string;
+  biometricsUnavailableSub: string;
   demo: string;
   morning: string;
   afternoon: string;
@@ -103,6 +109,12 @@ export const T: Record<Lang, Strings> = {
     password: 'PASSWORD',
     signIn: 'Sign in',
     faceId: 'Use Face ID',
+    touchId: 'Use Touch ID',
+    fingerprint: 'Use Fingerprint',
+    faceUnlock: 'Use Face Unlock',
+    faceIdPrompt: 'Sign in to MyWatchlist',
+    biometricsUnavailable: 'Biometrics unavailable',
+    biometricsUnavailableSub: 'Set up Face ID or fingerprint first',
     demo: 'Demo · any credentials work',
     morning: 'Good morning',
     afternoon: 'Good afternoon',
@@ -193,6 +205,12 @@ export const T: Record<Lang, Strings> = {
     password: 'CONTRASEÑA',
     signIn: 'Iniciar sesión',
     faceId: 'Usar Face ID',
+    touchId: 'Usar Touch ID',
+    fingerprint: 'Usar huella',
+    faceUnlock: 'Usar desbloqueo facial',
+    faceIdPrompt: 'Inicia sesión en MyWatchlist',
+    biometricsUnavailable: 'Biometría no disponible',
+    biometricsUnavailableSub: 'Configura Face ID o huella primero',
     demo: 'Demo · cualquier credencial vale',
     morning: 'Buenos días',
     afternoon: 'Buenas tardes',
