@@ -14,5 +14,9 @@
       "@/assets/*": ["./assets/*"]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "expo-types.d.ts", "uniwind-types.d.ts"]
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "expo-types.d.ts", "uniwind-types.d.ts"],
+  // `design/` holds the Claude-design reference scaffolds (an HTML prototype + TS
+  // sketches that import bare-RN libs we don't install). It's source material, not
+  // app code — keep it out of type-check, lint and tests.
+  "exclude": ["node_modules", "dist", "design"]
 }

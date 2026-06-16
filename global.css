@@ -2,90 +2,101 @@
 @import 'uniwind';
 
 /*
-  Sistema de colores con soporte de temas — nomenclatura Material Design 3.
-  Paleta neutra "Slate pro" (par frío, hue ~216°).
+  MyWatchlist — color system. Material Design 3 token naming (the project's
+  convention) carrying the EXACT palette of the Claude-design prototype
+  (design/src/theme/tokens.ts → applyTheme). Dark-first, two variants.
 
-  El color de marca (`primary`) es SLATE NEUTRO A PROPÓSITO: esta es la base
-  agnóstica de color. Cada app/variante redefine solo los 5 tokens `primary*`.
+  Mapping prototype → MD3 tokens (so the design speaks the codebase's vocabulary):
+    bg        → background        surface   → surface       surface2 → surface-container
+    text      → on-surface        text2     → on-surface-muted   text3 → on-surface-faint/dim
+    border    → border            hair      → divider
+    gold      → primary (BRAND)   onGold    → on-primary    goldSoft → primary-container
+    pos       → success           neg       → error         (both already differ light/dark)
+    posSoft   → success-container  negSoft   → error-container
 
-  Gobierno del primary por rol:
-    primary           → relleno (botón/FAB); el texto encima va en `on-primary`
-    primary-strong    → la marca como texto/icono/borde sobre una superficie (legible AA)
-    on-primary        → texto/icono sobre el relleno `primary`
-    primary-container → fondo tenue translúcido (chips, badges, selección)
-    primary-glow      → halo/anillo de foco
+  Three prototype tokens have no MD3 home (they are not theme roles): the two gold
+  gradient stops and the frosted-bar fill. They live as extra vars below and are
+  read via useThemeColors(): --color-gold-light, --color-gold-deep, --color-bar.
 
-  Para retematizar a una app concreta: edita solo los 5 `primary*` en ambas variantes.
-  Para añadir un color: defínelo en @variant light Y @variant dark.
+  Per-asset avatar gradients and the type/spacing scale are structural DATA, not
+  theme roles, so they live in src/theme/tokens.ts (they do not flip with theme).
 
-  IMPORTANTE: ambos temas deben definir EXACTAMENTE las mismas variables.
+  IMPORTANT: both variants must declare EXACTLY the same variables.
 */
 
 @layer theme {
   :root {
     @variant light {
-      /* Superficies (de fondo a elevado) */
-      --color-background: #F1F4F8;
-      --color-surface: #FFFFFF;
-      --color-surface-container: #E8ECF2;
-      --color-surface-container-high: #DBE0E9;
-      /* Bordes y divisores */
-      --color-border: #BCC4D1;
-      --color-border-variant: #8A93A3;
-      --color-divider: #BCC4D1;
-      --color-divider-variant: #8A93A3;
-      /* Texto (de más a menos contraste) */
-      --color-on-surface: #101319;
-      --color-on-surface-muted: #525965;
-      --color-on-surface-faint: #686F7B;
-      --color-on-surface-dim: #A4ABB7;
-      /* Marca — SLATE NEUTRO (placeholder agnóstico; redefinir por app) */
-      --color-primary: #475569;
-      --color-primary-strong: #334155;
-      --color-on-primary: #F8FAFC;
-      --color-primary-container: rgba(71, 85, 105, 0.12);
-      --color-primary-glow: rgba(71, 85, 105, 0.20);
-      /* Estados */
-      --color-error: #C0392B;
-      --color-error-container: rgba(192, 57, 43, 0.10);
-      --color-warning: #B45309;
-      --color-warning-container: rgba(180, 83, 9, 0.10);
-      --color-info: #2160C4;
-      --color-info-container: rgba(33, 96, 196, 0.10);
-      --color-success: #157346;
-      --color-success-container: rgba(21, 115, 70, 0.10);
+      /* Surfaces (background → elevated) */
+      --color-background: #eef1f4;
+      --color-surface: #ffffff;
+      --color-surface-container: #f3f5f8;
+      --color-surface-container-high: #f3f5f8;
+      /* Borders (boxes) and dividers (subtle row separators) */
+      --color-border: #dde2e8;
+      --color-border-variant: #dde2e8;
+      --color-divider: #e7ebf0;
+      --color-divider-variant: #dde2e8;
+      /* Text (most → least contrast) */
+      --color-on-surface: #11151b;
+      --color-on-surface-muted: #5b6470;
+      --color-on-surface-faint: #9aa3ae;
+      --color-on-surface-dim: #9aa3ae;
+      /* Brand — the gold (same hue in both variants) */
+      --color-primary: #c9a96a;
+      --color-primary-strong: #c9a96a;
+      --color-on-primary: #15110a;
+      --color-primary-container: rgba(201, 169, 106, 0.15);
+      --color-primary-glow: rgba(201, 169, 106, 0.25);
+      /* States — pos/neg are DEEPER in light mode (contrast on white) */
+      --color-error: #d83a4a;
+      --color-error-container: rgba(216, 58, 74, 0.12);
+      --color-warning: #b45309;
+      --color-warning-container: rgba(180, 83, 9, 0.1);
+      --color-info: #2160c4;
+      --color-info-container: rgba(33, 96, 196, 0.1);
+      --color-success: #14a06a;
+      --color-success-container: rgba(20, 160, 106, 0.12);
+      /* Prototype extras (not MD3 roles) */
+      --color-gold-light: #e0c285;
+      --color-gold-deep: #8a6d35;
+      --color-bar: rgba(238, 241, 244, 0.8);
     }
     @variant dark {
-      /* Superficies */
-      --color-background: #101216;
-      --color-surface: #181B21;
-      --color-surface-container: #23272F;
-      --color-surface-container-high: #2E333C;
-      /* Bordes y divisores */
-      --color-border: #40464F;
-      --color-border-variant: #525C68;
-      --color-divider: #40464F;
-      --color-divider-variant: #525C68;
-      /* Texto */
-      --color-on-surface: #E6E8EC;
-      --color-on-surface-muted: #A9AFBA;
-      --color-on-surface-faint: #878E9B;
-      --color-on-surface-dim: #5A616D;
-      /* Marca — SLATE NEUTRO */
-      --color-primary: #94A3B8;
-      --color-primary-strong: #CBD5E1;
-      --color-on-primary: #0F172A;
-      --color-primary-container: rgba(148, 163, 184, 0.14);
-      --color-primary-glow: rgba(148, 163, 184, 0.18);
-      /* Estados */
-      --color-error: #F08374;
-      --color-error-container: rgba(240, 131, 116, 0.10);
-      --color-warning: #FBBF24;
-      --color-warning-container: rgba(251, 191, 36, 0.10);
-      --color-info: #83ADE8;
-      --color-info-container: rgba(131, 173, 232, 0.10);
-      --color-success: #5DC68B;
-      --color-success-container: rgba(93, 198, 139, 0.10);
+      /* Surfaces */
+      --color-background: #06070a;
+      --color-surface: #11141a;
+      --color-surface-container: #181c23;
+      --color-surface-container-high: #181c23;
+      /* Borders and dividers */
+      --color-border: #262b33;
+      --color-border-variant: #262b33;
+      --color-divider: #161a20;
+      --color-divider-variant: #262b33;
+      /* Text */
+      --color-on-surface: #eef1f5;
+      --color-on-surface-muted: #8a93a0;
+      --color-on-surface-faint: #545c67;
+      --color-on-surface-dim: #545c67;
+      /* Brand */
+      --color-primary: #c9a96a;
+      --color-primary-strong: #c9a96a;
+      --color-on-primary: #15110a;
+      --color-primary-container: rgba(201, 169, 106, 0.15);
+      --color-primary-glow: rgba(201, 169, 106, 0.25);
+      /* States — brighter on dark */
+      --color-error: #f0616d;
+      --color-error-container: rgba(240, 97, 109, 0.14);
+      --color-warning: #fbbf24;
+      --color-warning-container: rgba(251, 191, 36, 0.1);
+      --color-info: #83ade8;
+      --color-info-container: rgba(131, 173, 232, 0.1);
+      --color-success: #3ecf8e;
+      --color-success-container: rgba(62, 207, 142, 0.14);
+      /* Prototype extras */
+      --color-gold-light: #e0c285;
+      --color-gold-deep: #8a6d35;
+      --color-bar: rgba(6, 7, 10, 0.72);
     }
   }
 }

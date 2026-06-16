@@ -38,5 +38,9 @@ export function useThemeColors() {
     infoContainer: useCSSVariable('--color-info-container'),
     success: useCSSVariable('--color-success'),
     successContainer: useCSSVariable('--color-success-container'),
+    // Prototype extras sin rol MD3: stops del gradiente dorado y relleno del cristal.
+    goldLight: useCSSVariable('--color-gold-light'),
+    goldDeep: useCSSVariable('--color-gold-deep'),
+    bar: useCSSVariable('--color-bar'),
   };
 }
