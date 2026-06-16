@@ -53,7 +53,8 @@ export function SummaryCard({
 
   const sweep = useSharedValue(0);
   useEffect(() => {
-    sweep.set(withRepeat(withTiming(1, { duration: 3200, easing: Easing.linear }), -1, false));
+    // Prototype: shimmer 7s ease-in-out — a slow periodic sweep across the card.
+    sweep.set(withRepeat(withTiming(1, { duration: 7000, easing: Easing.inOut(Easing.ease) }), -1, false));
   }, [sweep]);
   const sweepStyle = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(sweep.get(), [0, 1], [-280, 280]) }] }));
 

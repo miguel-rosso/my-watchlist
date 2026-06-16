@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Star } from 'lucide-react-native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AssetRow, StarButton } from '@/components/asset-row';
@@ -32,32 +33,33 @@ export function FavoritesView() {
           {vm.rows.length === 0 ? (
             <FavoritesEmpty t={vm.t} />
           ) : (
-            vm.rows.map((row) => (
-              <PressableScale
-                key={row.id}
-                onPress={() => router.push({ pathname: '/detail', params: { id: row.id } })}
-                onLongPress={() => {
-                  selectHaptic();
-                  vm.openPeek(row.id);
-                }}
-                delayLongPress={420}
-                scaleAmount={0.015}
-                style={{ paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}
-              >
-                <AssetRow
-                  item={row}
-                  locale={vm.locale}
-                  trailing={
-                    <StarButton
-                      active
-                      onPress={() => {
-                        selectHaptic();
-                        vm.toggleFav(row.id);
-                      }}
-                    />
-                  }
-                />
-              </PressableScale>
+            vm.rows.map((row, i) => (
+              <Animated.View key={row.id} entering={FadeInDown.duration(480).delay(Math.min(i, 14) * 40)}>
+                <PressableScale
+                  onPress={() => router.push({ pathname: '/detail', params: { id: row.id } })}
+                  onLongPress={() => {
+                    selectHaptic();
+                    vm.openPeek(row.id);
+                  }}
+                  delayLongPress={420}
+                  scaleAmount={0.015}
+                  style={{ paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}
+                >
+                  <AssetRow
+                    item={row}
+                    locale={vm.locale}
+                    trailing={
+                      <StarButton
+                        active
+                        onPress={() => {
+                          selectHaptic();
+                          vm.toggleFav(row.id);
+                        }}
+                      />
+                    }
+                  />
+                </PressableScale>
+              </Animated.View>
             ))
           )}
         </View>

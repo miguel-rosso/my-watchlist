@@ -15,7 +15,9 @@ import { Avatar } from './avatar';
 import { PressableScale } from './ui/pressable-scale';
 import { fmtNum, monogram } from '@/utils/format';
 
-const SHEET_H = 380;
+// Over-estimate the sheet height so translateY fully hides it when closed (sheetUp
+// is translateY(100%) in the prototype; a too-small value would leave it peeking).
+const SHEET_H = 520;
 const DISMISS = 120;
 
 // Price-alert bottom sheet — custom (no gorhom): a translateY slide + a Pan that
@@ -31,7 +33,8 @@ export function AlertSheet() {
 
   useEffect(() => {
     dragY.set(0);
-    open.set(withTiming(id ? 1 : 0, { duration: 260 }));
+    // Prototype sheetUp ~.32s.
+    open.set(withTiming(id ? 1 : 0, { duration: id ? 320 : 240 }));
   }, [id, open, dragY]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: open.get() * 0.5 }));

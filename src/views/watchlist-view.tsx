@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { RefreshControl, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Extrapolation,
+  FadeInDown,
   interpolate,
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -92,31 +93,33 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
           {vm.rows.length === 0 ? (
             <WatchlistEmpty t={vm.t} onBrowse={() => router.push('/search')} />
           ) : (
-            vm.rows.map((row) => (
-              <SwipeRow
-                key={row.id}
-                onTap={() => router.push({ pathname: '/detail', params: { id: row.id } })}
-                onFavorite={() => vm.toggleFav(row.id)}
-                onRemove={() => vm.removeWatch(row.id)}
-                onLongPress={() => {
-                  selectHaptic();
-                  vm.openPeek(row.id);
-                }}
-              >
-                <AssetRow
-                  item={row}
-                  locale={vm.locale}
-                  trailing={
-                    <StarButton
-                      active={row.isFav}
-                      onPress={() => {
-                        selectHaptic();
-                        vm.toggleFav(row.id);
-                      }}
-                    />
-                  }
-                />
-              </SwipeRow>
+            vm.rows.map((row, i) => (
+              // floatUp: staggered entrance (40ms step), matching the prototype.
+              <Animated.View key={row.id} entering={FadeInDown.duration(480).delay(Math.min(i, 14) * 40)}>
+                <SwipeRow
+                  onTap={() => router.push({ pathname: '/detail', params: { id: row.id } })}
+                  onFavorite={() => vm.toggleFav(row.id)}
+                  onRemove={() => vm.removeWatch(row.id)}
+                  onLongPress={() => {
+                    selectHaptic();
+                    vm.openPeek(row.id);
+                  }}
+                >
+                  <AssetRow
+                    item={row}
+                    locale={vm.locale}
+                    trailing={
+                      <StarButton
+                        active={row.isFav}
+                        onPress={() => {
+                          selectHaptic();
+                          vm.toggleFav(row.id);
+                        }}
+                      />
+                    }
+                  />
+                </SwipeRow>
+              </Animated.View>
             ))
           )}
         </View>

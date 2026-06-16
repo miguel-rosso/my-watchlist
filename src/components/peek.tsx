@@ -29,11 +29,12 @@ export function Peek() {
 
   const open = useSharedValue(0);
   useEffect(() => {
-    open.set(withTiming(peekId ? 1 : 0, { duration: 200 }));
+    // Prototype peekIn ~.34s.
+    open.set(withTiming(peekId ? 1 : 0, { duration: peekId ? 340 : 200 }));
   }, [peekId, open]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: open.get() }));
-  const cardStyle = useAnimatedStyle(() => ({ opacity: open.get(), transform: [{ scale: 0.92 + open.get() * 0.08 }] }));
+  const cardStyle = useAnimatedStyle(() => ({ opacity: open.get(), transform: [{ scale: 0.84 + open.get() * 0.16 }] }));
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents={peekId ? 'auto' : 'none'}>

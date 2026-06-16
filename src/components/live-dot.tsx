@@ -9,7 +9,8 @@ export function LiveDot({ live, size = 7 }: { live: boolean; size?: number }) {
   const colors = useThemeColors();
   const o = useSharedValue(1);
   useEffect(() => {
-    o.set(withRepeat(withTiming(0.28, { duration: live ? 900 : 320 }), -1, true));
+    // Prototype: live pulses slowly (~2.1s); reconnecting blinks faster.
+    o.set(withRepeat(withTiming(0.28, { duration: live ? 1050 : 300 }), -1, true));
   }, [live, o]);
   const style = useAnimatedStyle(() => ({ opacity: o.get() }));
   return (
