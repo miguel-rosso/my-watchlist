@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { List, Search, Star } from 'lucide-react-native';
+import { Search, Star, TrendingUp } from 'lucide-react-native';
 import type { ComponentProps } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,8 +13,8 @@ import { PressableScale } from './ui/pressable-scale';
 // Floating frosted tab bar: Watchlist / Search / Favorites. Active = gold; the
 // favorites star fills when active. Driven by the navigator state (the router owns
 // the active tab); GlassBar gives the blur + top hairline border.
-const META: Record<string, { key: 'tWatchlist' | 'tSearch' | 'tFav'; Icon: typeof List }> = {
-  index: { key: 'tWatchlist', Icon: List },
+const META: Record<string, { key: 'tWatchlist' | 'tSearch' | 'tFav'; Icon: typeof TrendingUp }> = {
+  index: { key: 'tWatchlist', Icon: TrendingUp },
   search: { key: 'tSearch', Icon: Search },
   favorites: { key: 'tFav', Icon: Star },
 };
@@ -31,7 +31,7 @@ export function TabBar({ state, navigation }: TabBarProps) {
 
   return (
     <GlassBar solid style={[styles.bar, { borderTopColor: colors.border }]}>
-      <View style={{ flexDirection: 'row', paddingTop: 12, paddingBottom: bottomPad, height: 64 + bottomPad }}>
+      <View style={{ flexDirection: 'row', paddingTop: 14, paddingBottom: bottomPad, height: 64 + bottomPad }}>
         {state.routes.map((route, i) => {
           const m = META[route.name];
           if (!m) return null;
@@ -49,7 +49,7 @@ export function TabBar({ state, navigation }: TabBarProps) {
                 strokeWidth={1.8}
                 fill={route.name === 'favorites' && focused ? color : 'transparent'}
               />
-              <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 10.5, color }}>{t[m.key]}</Text>
+              <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 10.5, letterSpacing: 0.21, color }}>{t[m.key]}</Text>
             </PressableScale>
           );
         })}
@@ -59,6 +59,6 @@ export function TabBar({ state, navigation }: TabBarProps) {
 }
 
 const styles = StyleSheet.create({
-  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: StyleSheet.hairlineWidth },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: 1 },
+  item: { flex: 1, alignItems: 'center', gap: 5 },
 });

@@ -47,10 +47,10 @@ function ToastPill({ kind, title, sub }: { kind: ToastKind; title: string; sub: 
 
   return (
     <Animated.View style={[styles.holder, anim]} pointerEvents="none">
-      <GlassBar blur={18} style={[styles.pill, { borderColor: colors.border }]}>
+      <GlassBar blur={18} style={[styles.pill, { borderColor: 'rgba(255,255,255,0.09)' }]}>
         <View style={[styles.chip, { backgroundColor: chipBg }]}>{iconFor(kind, accent)}</View>
         <View style={{ flexShrink: 1 }}>
-          <Text numberOfLines={1} style={{ fontFamily: fonts.grotesk.bold, fontSize: 13.5, color: colors.onSurface }}>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.grotesk.bold, fontSize: 13.5, letterSpacing: -0.13, color: colors.onSurface }}>
             {title}
           </Text>
           <Text numberOfLines={1} style={{ fontFamily: fonts.manrope.medium, fontSize: 12, color: colors.onSurfaceMuted }}>
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     minWidth: 212,
-    maxWidth: 320,
+    maxWidth: 300,
     paddingVertical: 11,
     paddingRight: 18,
     paddingLeft: 11,
