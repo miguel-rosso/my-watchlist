@@ -10,6 +10,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AlertSheet } from '@/components/alert-sheet';
+import { Peek } from '@/components/peek';
 import { Toast } from '@/components/toast';
 import { useHydrated, useScreen } from '@/state/hooks/use-session';
 import { useTheme } from '@/state/hooks/use-settings';
@@ -79,6 +81,8 @@ function AppShell() {
           <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
         </Stack>
 
+        <AlertSheet />
+        <Peek />
         <Toast />
 
         {showSplash ? (
