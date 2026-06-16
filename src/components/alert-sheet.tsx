@@ -3,7 +3,7 @@ import { Bell, Minus, Plus, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedKeyboard, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStrings } from '@/i18n/use-strings';
@@ -31,6 +31,11 @@ export function AlertSheet() {
   if (id && id !== displayId) setDisplayId(id);
   const open = useSharedValue(0);
   const dragY = useSharedValue(0);
+  // Lift the sheet above the on-screen keyboard. useAnimatedKeyboard reports the live
+  // keyboard height on BOTH platforms (the sheet is an absolute overlay outside the
+  // navigator, so neither iOS nor Android moves it for us — without this the keyboard
+  // covers the input + "Set alert" button).
+  const keyboard = useAnimatedKeyboard();
 
   useEffect(() => {
     dragY.set(0);
@@ -45,7 +50,9 @@ export function AlertSheet() {
   }, [id, open, dragY]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: open.get() * 0.5 }));
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - open.get()) * SHEET_H + dragY.get() }] }));
+  const sheetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - open.get()) * SHEET_H + dragY.get() - keyboard.height.get() * open.get() }],
+  }));
 
   const pan = Gesture.Pan()
     // Only claim a downward drag; let horizontal moves / taps reach the input + buttons.
