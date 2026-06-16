@@ -1,0 +1,18 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    // Globals de Jest (describe/it/expect) para type-check de los *.test.ts(x).
+    // Necesario porque la auto-inclusión ambiental de @types no aplica aquí; los
+    // tipos importados (react, etc.) y los de Expo (expo-env.d.ts) no se ven
+    // afectados por declarar `types` explícitamente.
+    "types": ["jest"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@root/*": ["./*"],
+      "@/app/*": ["./app/*"],
+      "@/assets/*": ["./assets/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "expo-types.d.ts", "uniwind-types.d.ts"]
+}

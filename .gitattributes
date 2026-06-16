@@ -1,0 +1,4 @@
+# package-lock.json no se mergea textualmente: ante un conflicto (p. ej. al traer master
+# a una rama-variante), git NO inserta marcadores <<<<<<< que romperían `npm ci`. Resolvé
+# quedándote con una versión entera y regenerá con `npm run relock`. Ver scripts/verify-lock.mjs.
+package-lock.json -merge

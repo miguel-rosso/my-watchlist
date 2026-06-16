@@ -1,0 +1,42 @@
+# Gate de código en CI. Corre las tres verificaciones que el proyecto ya define como scripts:
+# lint (expo lint), typecheck (tsc --noEmit) y test (jest). Cada una es un step
+# separado para ver en la UI cuál falló.
+name: CI
+
+on: [push, pull_request]
+
+# Cancela corridas viejas de la misma rama/PR cuando llega un push nuevo.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: lint · typecheck · test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      # Falla TEMPRANO y con mensaje claro si el package-lock quedó podado (binarios de
+      # plataforma faltantes, bug npm #4828) o con la familia react desalineada — en vez
+      # del EUSAGE críptico de `npm ci`. Es el control AUTORITATIVO: corre para todos los
+      # push/PR/merge/fork (los hooks locales no se heredan). Ver scripts/verify-lock.mjs.
+      - name: Verify lock integrity
+        run: node scripts/verify-lock.mjs
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test

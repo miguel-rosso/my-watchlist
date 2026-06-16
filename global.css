@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+/*
+  Sistema de colores con soporte de temas — nomenclatura Material Design 3.
+  Paleta neutra "Slate pro" (par frío, hue ~216°).
+
+  El color de marca (`primary`) es SLATE NEUTRO A PROPÓSITO: esta es la base
+  agnóstica de color. Cada app/variante redefine solo los 5 tokens `primary*`.
+
+  Gobierno del primary por rol:
+    primary           → relleno (botón/FAB); el texto encima va en `on-primary`
+    primary-strong    → la marca como texto/icono/borde sobre una superficie (legible AA)
+    on-primary        → texto/icono sobre el relleno `primary`
+    primary-container → fondo tenue translúcido (chips, badges, selección)
+    primary-glow      → halo/anillo de foco
+
+  Para retematizar a una app concreta: edita solo los 5 `primary*` en ambas variantes.
+  Para añadir un color: defínelo en @variant light Y @variant dark.
+
+  IMPORTANTE: ambos temas deben definir EXACTAMENTE las mismas variables.
+*/
+
+@layer theme {
+  :root {
+    @variant light {
+      /* Superficies (de fondo a elevado) */
+      --color-background: #F1F4F8;
+      --color-surface: #FFFFFF;
+      --color-surface-container: #E8ECF2;
+      --color-surface-container-high: #DBE0E9;
+      /* Bordes y divisores */
+      --color-border: #BCC4D1;
+      --color-border-variant: #8A93A3;
+      --color-divider: #BCC4D1;
+      --color-divider-variant: #8A93A3;
+      /* Texto (de más a menos contraste) */
+      --color-on-surface: #101319;
+      --color-on-surface-muted: #525965;
+      --color-on-surface-faint: #686F7B;
+      --color-on-surface-dim: #A4ABB7;
+      /* Marca — SLATE NEUTRO (placeholder agnóstico; redefinir por app) */
+      --color-primary: #475569;
+      --color-primary-strong: #334155;
+      --color-on-primary: #F8FAFC;
+      --color-primary-container: rgba(71, 85, 105, 0.12);
+      --color-primary-glow: rgba(71, 85, 105, 0.20);
+      /* Estados */
+      --color-error: #C0392B;
+      --color-error-container: rgba(192, 57, 43, 0.10);
+      --color-warning: #B45309;
+      --color-warning-container: rgba(180, 83, 9, 0.10);
+      --color-info: #2160C4;
+      --color-info-container: rgba(33, 96, 196, 0.10);
+      --color-success: #157346;
+      --color-success-container: rgba(21, 115, 70, 0.10);
+    }
+    @variant dark {
+      /* Superficies */
+      --color-background: #101216;
+      --color-surface: #181B21;
+      --color-surface-container: #23272F;
+      --color-surface-container-high: #2E333C;
+      /* Bordes y divisores */
+      --color-border: #40464F;
+      --color-border-variant: #525C68;
+      --color-divider: #40464F;
+      --color-divider-variant: #525C68;
+      /* Texto */
+      --color-on-surface: #E6E8EC;
+      --color-on-surface-muted: #A9AFBA;
+      --color-on-surface-faint: #878E9B;
+      --color-on-surface-dim: #5A616D;
+      /* Marca — SLATE NEUTRO */
+      --color-primary: #94A3B8;
+      --color-primary-strong: #CBD5E1;
+      --color-on-primary: #0F172A;
+      --color-primary-container: rgba(148, 163, 184, 0.14);
+      --color-primary-glow: rgba(148, 163, 184, 0.18);
+      /* Estados */
+      --color-error: #F08374;
+      --color-error-container: rgba(240, 131, 116, 0.10);
+      --color-warning: #FBBF24;
+      --color-warning-container: rgba(251, 191, 36, 0.10);
+      --color-info: #83ADE8;
+      --color-info-container: rgba(131, 173, 232, 0.10);
+      --color-success: #5DC68B;
+      --color-success-container: rgba(93, 198, 139, 0.10);
+    }
+  }
+}
