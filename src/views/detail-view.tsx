@@ -204,7 +204,7 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
       </Animated.ScrollView>
 
       {/* Sticky top bar */}
-      <GlassBar blur={20} style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: insets.top, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
+      <GlassBar solid style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: insets.top, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
         <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14 }}>
           <PressableScale onPress={() => router.back()} style={{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center' }}>
             <ChevronLeft size={24} color={colors.onSurface} strokeWidth={2} />

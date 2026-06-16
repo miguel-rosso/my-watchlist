@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import { Check, ChevronLeft, LogOut } from 'lucide-react-native';
-import { ScrollView, Switch, Text, View } from 'react-native';
+import { Check, ChevronLeft, ChevronRight, LogOut, Moon, Sun } from 'lucide-react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Rect } from 'react-native-svg';
 
@@ -52,17 +52,21 @@ export function ProfileView() {
 
         {/* Preferences */}
         <SectionLabel text={vm.t.preferences} />
-        <View style={{ borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14 }}>
-            <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 15, color: colors.onSurface }}>{vm.t.appearance}</Text>
-            <Switch
-              value={vm.theme === 'dark'}
-              onValueChange={vm.toggleTheme}
-              trackColor={{ true: colors.primary, false: colors.surfaceContainerHigh }}
-              thumbColor={colors.onPrimary}
-            />
+        <PressableScale
+          onPress={vm.toggleTheme}
+          scaleAmount={0.005}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}
+        >
+          <View style={{ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceContainer }}>
+            {vm.theme === 'dark' ? (
+              <Moon size={17} color={colors.primary} strokeWidth={1.7} />
+            ) : (
+              <Sun size={17} color={colors.primary} strokeWidth={1.7} />
+            )}
           </View>
-        </View>
+          <Text style={{ flex: 1, fontFamily: fonts.manrope.semibold, fontSize: 15, color: colors.onSurface }}>{vm.t.appearance}</Text>
+          <ChevronRight size={18} color={colors.onSurfaceFaint} strokeWidth={2} />
+        </PressableScale>
 
         {/* Sign out */}
         <PressableScale
@@ -107,35 +111,39 @@ function LanguageRow({
     <PressableScale
       onPress={onPress}
       scaleAmount={0.01}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: divider ? 1 : 0, borderBottomColor: colors.divider }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: divider ? 1 : 0, borderBottomColor: colors.divider }}
     >
       {lang === 'en' ? <FlagUS /> : <FlagES />}
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 15, color: colors.onSurface }}>{name}</Text>
         <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 12.5, color: colors.onSurfaceFaint }}>{sub}</Text>
       </View>
-      {active ? <Check size={20} color={colors.primary} strokeWidth={2.4} /> : null}
+      {active ? <Check size={21} color={colors.primary} strokeWidth={2.6} /> : null}
     </PressableScale>
-  );
-}
-
-function FlagES() {
-  return (
-    <Svg width={24} height={17}>
-      <Rect width={24} height={17} rx={3} fill="#c60b1e" />
-      <Rect y={4.5} width={24} height={8} fill="#ffc400" />
-    </Svg>
   );
 }
 
 function FlagUS() {
   return (
-    <Svg width={24} height={17}>
-      <Rect width={24} height={17} rx={3} fill="#b22234" />
-      {[1, 3, 5].map((i) => (
-        <Rect key={i} y={(i * 17) / 7} width={24} height={17 / 7} fill="#ffffff" />
-      ))}
-      <Rect width={11} height={9} fill="#3c3b6e" />
-    </Svg>
+    <View style={{ width: 34, height: 23, borderRadius: 4, overflow: 'hidden' }}>
+      <Svg width={34} height={23} viewBox="0 0 30 20">
+        <Rect width={30} height={20} fill="#ffffff" />
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <Rect key={i} y={i * 3.08} width={30} height={1.54} fill="#b22234" />
+        ))}
+        <Rect width={12.5} height={10.77} fill="#3c3b6e" />
+      </Svg>
+    </View>
+  );
+}
+
+function FlagES() {
+  return (
+    <View style={{ width: 34, height: 23, borderRadius: 4, overflow: 'hidden' }}>
+      <Svg width={34} height={23} viewBox="0 0 30 20">
+        <Rect width={30} height={20} fill="#c60b1e" />
+        <Rect y={5} width={30} height={10} fill="#ffc400" />
+      </Svg>
+    </View>
   );
 }

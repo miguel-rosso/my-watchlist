@@ -30,7 +30,7 @@ export function TabBar({ state, navigation }: TabBarProps) {
   const bottomPad = insets.bottom || 12;
 
   return (
-    <GlassBar blur={22} style={[styles.bar, { borderTopColor: colors.border }]}>
+    <GlassBar solid style={[styles.bar, { borderTopColor: colors.border }]}>
       <View style={{ flexDirection: 'row', paddingTop: 12, paddingBottom: bottomPad, height: 64 + bottomPad }}>
         {state.routes.map((route, i) => {
           const m = META[route.name];

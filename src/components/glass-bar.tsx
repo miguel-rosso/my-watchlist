@@ -5,22 +5,34 @@ import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'reac
 import { useTheme } from '@/state/hooks/use-settings';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-// The frosted bars (ticker, collapsed header, tab bar, peek backdrop, toast). RN has
-// no `backdrop-filter`, so we layer a real BlurView + a semi-opaque `bar` fill on top
-// of it: even when Android blur is weak, the fill guarantees the right tint and
-// legibility. `blur` is the prototype's px radius, mapped to expo-blur's 0–100 scale.
+// The bars (ticker, collapsed header, tab bar, detail top bar, peek backdrop, toast).
+//
+// `solid` → an OPAQUE bar (no blur, solid background): scrolling content never bleeds
+// through. Used for the chrome bars where translucency looks muddy (especially with
+// Android's weak blur). Without `solid` it's a real frosted BlurView + semi-opaque
+// `bar` fill, for the overlay glass (peek backdrop, toast). `blur` is the prototype's
+// px radius mapped to expo-blur's 0–100 scale.
 type Props = {
   blur?: number;
+  solid?: boolean;
   className?: string;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 };
 
-export function GlassBar({ blur = 18, className, style, children }: Props) {
+export function GlassBar({ blur = 18, solid = false, className, style, children }: Props) {
   const colors = useThemeColors();
   const theme = useTheme();
-  const intensity = Math.min(100, Math.round(blur * 3));
 
+  if (solid) {
+    return (
+      <View className={className} style={[styles.wrap, { backgroundColor: colors.background }, style]}>
+        {children}
+      </View>
+    );
+  }
+
+  const intensity = Math.min(100, Math.round(blur * 3));
   return (
     <View className={className} style={[styles.wrap, style]}>
       <BlurView

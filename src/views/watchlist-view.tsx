@@ -74,7 +74,7 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
       >
         {/* Ticker bar lives in the content flow so it scrolls away; the collapsed header
             then takes over with its own mini ticker — avoiding a permanently doubled ticker. */}
-        <GlassBar blur={12} style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
+        <GlassBar solid style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
           <View style={{ height: 30, justifyContent: 'center' }}>
             <Ticker items={vm.instruments} locale={vm.locale} />
           </View>
@@ -267,7 +267,7 @@ function CollapsedHeader({
 }) {
   const colors = useThemeColors();
   return (
-    <GlassBar blur={20} style={{ paddingTop: insetsTop, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
+    <GlassBar solid style={{ paddingTop: insetsTop, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
       <View style={{ height: 30, justifyContent: 'center' }}>
         <Ticker items={items} locale={locale} compact />
       </View>
