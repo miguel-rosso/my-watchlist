@@ -1,6 +1,6 @@
 import { Star, Trash2 } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -13,6 +13,8 @@ import Animated, {
 
 import { useThemeColors } from '@/theme/use-theme-colors';
 
+import { AnimatedPressable, usePressScale } from './ui/press-scale';
+
 // A watchlist row with swipe-to-action, tap, and an OPTIONAL long-press:
 //   swipe RIGHT (≥ +66px) → favorite     swipe LEFT (≤ −66px) → remove
 //   tap → open detail      long-press → onLongPress (opt-in; default 420ms, see longPressMs)
@@ -23,6 +25,10 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 // fires IN ADDITION to nested Pressables (the avatar/star), so tapping the star also
 // navigated. With a Pressable, RN responder negotiation lets the innermost target win,
 // and the pan/long-press gestures cancel the press when they activate.
+//
+// The Pressable is animated (usePressScale) so the row gets the same subtle scale(0.985)
+// press feedback as the favorites/search rows. When the pan/long-press claims the touch,
+// RN fires onPressOut and the spring releases the scale — feedback and gesture coexist.
 const THRESHOLD = 66;
 const MAX = 118;
 
@@ -52,6 +58,8 @@ export function SwipeRow({
 }: Props) {
   const colors = useThemeColors();
   const x = useSharedValue(0);
+  // Subtle press feedback, matching favorites/search rows (scaleAmount 0.015 ≈ scale(0.985)).
+  const press = usePressScale(0.015);
 
   const pan = Gesture.Pan()
     .enabled(swipeEnabled)
@@ -97,14 +105,16 @@ export function SwipeRow({
 
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.row, { backgroundColor: colors.background }, rowStyle]}>
-          <Pressable
-            style={styles.press}
+          <AnimatedPressable
+            style={[styles.press, press.animatedStyle]}
+            onPressIn={press.onPressIn}
+            onPressOut={press.onPressOut}
             onPress={tapEnabled ? onTap : undefined}
             onLongPress={onLongPress}
             delayLongPress={longPressMs}
           >
             {children}
-          </Pressable>
+          </AnimatedPressable>
         </Animated.View>
       </GestureDetector>
     </View>

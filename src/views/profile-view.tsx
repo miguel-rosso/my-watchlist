@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
 import { Check, ChevronLeft, ChevronRight, Moon, Star, Sun } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Platform, ScrollView, Text, View } from 'react-native';
+import { InteractionManager, Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Rect } from 'react-native-svg';
 
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { ProfileAvatar } from '@/components/profile-avatar';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import type { Lang } from '@/i18n/strings';
@@ -72,17 +73,38 @@ export function ProfileView() {
           <ChevronRight size={18} color={colors.onSurfaceFaint} strokeWidth={2} />
         </PressableScale>
 
-        {/* Sign out */}
+        {/* Sign out — asks for confirmation before ending the session. */}
         <PressableScale
-          onPress={() => {
-            vm.signOut();
-            router.back();
-          }}
+          onPress={vm.askSignOut}
+          accessibilityRole="button"
+          accessibilityLabel={vm.t.signOut}
           style={{ alignItems: 'center', justifyContent: 'center', height: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.border, marginTop: 22 }}
         >
           <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 15, color: colors.error }}>{vm.t.signOut}</Text>
         </PressableScale>
       </ScrollView>
+
+      <ConfirmDialog
+        visible={vm.confirmingSignOut}
+        title={vm.t.signOutTitle}
+        message={vm.t.signOutMsg}
+        confirmLabel={vm.t.signOut}
+        cancelLabel={vm.t.cancel}
+        destructive
+        onCancel={vm.dismissSignOut}
+        onConfirm={() => {
+          // Order matters on Android. Leave the Profile screen FIRST (a normal pop back
+          // to the tabs root — the very transition the back chevron uses), and only THEN,
+          // once the pop has settled, sign out so the LoginView overlay mounts over the
+          // tabs root (the same state as a cold app launch). Showing that overlay BEFORE
+          // popping a pushed screen is what crashes Android: react-native-screens recycles
+          // the popped screen's native views while the overlay sibling is mounted
+          // ("child already has a parent"). Both sub-steps here are independently known-good.
+          // The dialog unmounts with the popped screen, so no explicit dismiss is needed.
+          router.back();
+          InteractionManager.runAfterInteractions(() => vm.signOut());
+        }}
+      />
     </View>
   );
 }

@@ -81,6 +81,9 @@ export interface Strings {
   preferences: string;
   appearance: string;
   signOut: string;
+  signOutTitle: string;
+  signOutMsg: string;
+  cancel: string;
   member: string;
   tAddedWl: string;
   tRemovedWl: string;
@@ -179,6 +182,9 @@ export const T: Record<Lang, Strings> = {
     preferences: 'PREFERENCES',
     appearance: 'Appearance',
     signOut: 'Sign out',
+    signOutTitle: 'Sign out?',
+    signOutMsg: "You'll need to sign in again to access your watchlist.",
+    cancel: 'Cancel',
     member: 'Premium member',
     tAddedWl: 'Added to Watchlist',
     tRemovedWl: 'Removed from Watchlist',
@@ -275,6 +281,9 @@ export const T: Record<Lang, Strings> = {
     preferences: 'PREFERENCIAS',
     appearance: 'Apariencia',
     signOut: 'Cerrar sesión',
+    signOutTitle: '¿Cerrar sesión?',
+    signOutMsg: 'Tendrás que iniciar sesión de nuevo para ver tu lista.',
+    cancel: 'Cancelar',
     member: 'Miembro premium',
     tAddedWl: 'Añadido a la lista',
     tRemovedWl: 'Quitado de la lista',
