@@ -1,17 +1,14 @@
-import { ScrollView, Text } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { useProfileViewModel } from '@/viewmodels/use-profile-view-model';
+import { fonts } from '@/theme/tokens';
+import { useThemeColors } from '@/theme/use-theme-colors';
 
+// Placeholder — built out in section 0009 (profile + language + appearance).
 export function ProfileView() {
-  const { displayName } = useProfileViewModel();
-
+  const colors = useThemeColors();
   return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerClassName="flex-1 items-center justify-center gap-4 bg-background"
-    >
-      <Text className="text-4xl font-bold text-on-surface">{displayName}</Text>
-      <Text className="text-base text-on-surface-muted">Coming soon</Text>
-    </ScrollView>
+    <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 24, color: colors.onSurface }}>Profile</Text>
+    </View>
   );
 }

@@ -4,10 +4,9 @@ import { T, type Strings } from '@/i18n/strings';
 import type { Range } from '@/models/domain/instrument';
 import type { RootState } from '../types';
 
-// UI transversal: pestaña activa, overlays (detail/peek/alert sheet), filtros de
-// búsqueda, ajustes del gráfico de detalle y el toast global. Todo lo no persistido
-// salvo `tab`.
-export type Tab = 'watchlist' | 'search' | 'favorites';
+// UI transversal: overlays (peek / alert sheet), filtros de búsqueda, ajustes del
+// gráfico de detalle y el toast global. Todo transitorio (no se persiste). La pestaña
+// activa la posee el router (Expo Router), no el store.
 export type ChartType = 'line' | 'candle';
 export type SearchView = 'list' | 'map';
 export type Cat = 'all' | 'crypto' | 'stock' | 'forex';
@@ -22,8 +21,6 @@ export interface Toast {
 
 export interface UiSlice {
   ui: {
-    tab: Tab;
-    detailId: string | null;
     peekId: string | null;
     alertSheet: string | null;
     range: Range;
@@ -34,9 +31,6 @@ export interface UiSlice {
     toast: Toast | null;
   };
   uiActions: {
-    setTab: (tab: Tab) => void;
-    openDetail: (id: string) => void;
-    closeDetail: () => void;
     openPeek: (id: string) => void;
     closePeek: () => void;
     openAlertSheet: (id: string) => void;
@@ -60,8 +54,6 @@ type SliceCreator = StateCreator<
 
 export const uiInitialState: Pick<UiSlice, 'ui'> = {
   ui: {
-    tab: 'watchlist',
-    detailId: null,
     peekId: null,
     alertSheet: null,
     range: '1W',
@@ -81,9 +73,6 @@ const patch = (set: Parameters<SliceCreator>[0], part: Partial<UiSlice['ui']>, n
 export const createUiSlice: SliceCreator = (set, get) => ({
   ...uiInitialState,
   uiActions: {
-    setTab: (tab) => patch(set, { tab, detailId: null }, 'ui/setTab'),
-    openDetail: (id) => patch(set, { detailId: id, range: '1W' }, 'ui/openDetail'),
-    closeDetail: () => patch(set, { detailId: null }, 'ui/closeDetail'),
     openPeek: (id) => patch(set, { peekId: id }, 'ui/openPeek'),
     closePeek: () => patch(set, { peekId: null }, 'ui/closePeek'),
     openAlertSheet: (id) => patch(set, { alertSheet: id }, 'ui/openAlertSheet'),

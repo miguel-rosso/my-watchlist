@@ -1,8 +1,6 @@
 import { useStore } from '../store';
 
 // Hooks atómicos del slice `ui`.
-export const useTab = () => useStore((s) => s.ui.tab);
-export const useDetailId = () => useStore((s) => s.ui.detailId);
 export const usePeekId = () => useStore((s) => s.ui.peekId);
 export const useAlertSheet = () => useStore((s) => s.ui.alertSheet);
 export const useRange = () => useStore((s) => s.ui.range);

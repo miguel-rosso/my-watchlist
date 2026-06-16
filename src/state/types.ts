@@ -1,4 +1,3 @@
-import type { CounterSlice } from './slices/counter.slice';
 import type { AlertsSlice } from './slices/alerts.slice';
 import type { FavoritesSlice } from './slices/favorites.slice';
 import type { MarketSlice } from './slices/market.slice';
@@ -10,8 +9,7 @@ import type { WatchlistSlice } from './slices/watchlist.slice';
 
 // Estado global = intersección (`&`) de todos los slices.
 // Al añadir un slice nuevo, impórtalo y añádelo aquí con `&`.
-export type RootState = CounterSlice &
-  RootSlice &
+export type RootState = RootSlice &
   SessionSlice &
   MarketSlice &
   WatchlistSlice &

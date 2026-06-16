@@ -1,5 +1,5 @@
-import { HomeView } from '@/views/home-view';
+import { WatchlistView } from '@/views/watchlist-view';
 
-export default function HomeScreen() {
-  return <HomeView />;
+export default function WatchlistScreen() {
+  return <WatchlistView />;
 }

@@ -3,7 +3,6 @@ import { devtools, persist } from 'zustand/middleware';
 
 import { applyTheme } from '@/theme/apply-theme';
 import { createAlertsSlice } from './slices/alerts.slice';
-import { createCounterSlice } from './slices/counter.slice';
 import { createFavoritesSlice } from './slices/favorites.slice';
 import { createMarketSlice } from './slices/market.slice';
 import { createRootSlice } from './slices/root.slice';
@@ -22,7 +21,6 @@ export const useStore = create<RootState>()(
   devtools(
     persist(
       (...a) => ({
-        ...createCounterSlice(...a),
         ...createRootSlice(...a),
         ...createSessionSlice(...a),
         ...createMarketSlice(...a),
@@ -43,7 +41,6 @@ export const useStore = create<RootState>()(
           favorites: { ids: s.favorites.ids },
           alerts: { items: s.alerts.items },
           settings: { theme: s.settings.theme, lang: s.settings.lang },
-          ui: { tab: s.ui.tab },
         }),
         // El merge por defecto de persist es shallow al primer nivel: reemplazaría
         // el objeto `ui` entero por `{ tab }` y perdería el resto. Mergeamos cada
@@ -56,7 +53,6 @@ export const useStore = create<RootState>()(
             favorites: { ...current.favorites, ...p.favorites },
             alerts: { ...current.alerts, ...p.alerts },
             settings: { ...current.settings, ...p.settings },
-            ui: { ...current.ui, ...p.ui },
           };
         },
         // Tras rehidratar: aplica el tema persistido (dark-first si no hay nada) y

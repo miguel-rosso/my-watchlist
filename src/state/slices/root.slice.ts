@@ -1,7 +1,6 @@
 import type { StateCreator } from 'zustand';
 
 import { alertsInitialState } from './alerts.slice';
-import { counterInitialState } from './counter.slice';
 import { favoritesInitialState } from './favorites.slice';
 import { marketInitialState } from './market.slice';
 import { sessionInitialState } from './session.slice';
@@ -32,7 +31,6 @@ export const createRootSlice: SliceCreator = (set) => ({
     resetAll: () =>
       set(
         {
-          ...counterInitialState,
           ...sessionInitialState,
           ...marketInitialState,
           ...watchlistInitialState,
