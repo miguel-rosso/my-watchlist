@@ -10,6 +10,7 @@ import { useStore } from '@/state/store';
 // y sembramos instrumentos (necesarios para ordenar y para el nombre del toast).
 describe('watchlist.slice', () => {
   beforeEach(() => {
+    jest.useFakeTimers();
     useStore.setState({
       ...watchlistInitialState,
       ...favoritesInitialState,
@@ -17,6 +18,10 @@ describe('watchlist.slice', () => {
       ...uiInitialState,
       market: { instruments: buildInstruments(), status: 'ready', conn: 'live', refreshing: false, flash: {} },
     });
+  });
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
   });
 
   it('arranca con los 10 ids por defecto, orden % desc', () => {
