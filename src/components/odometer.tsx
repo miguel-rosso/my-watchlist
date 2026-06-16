@@ -34,20 +34,26 @@ export function Odometer({
   color,
   fontSize = 14.5,
   weight = 'semibold',
+  lineHeight: lineHeightProp,
+  letterSpacing,
 }: {
   /** pre-formatted, e.g. "67,234.18" */
   value: string;
   color: string;
   fontSize?: number;
   weight?: keyof typeof fonts.grotesk;
+  /** override the digit-strip height; defaults to fontSize * 1.18 */
+  lineHeight?: number;
+  letterSpacing?: number;
 }) {
-  const lineHeight = Math.round(fontSize * 1.18);
+  const lineHeight = lineHeightProp ?? Math.round(fontSize * 1.18);
   const base: TextStyle = {
     fontFamily: fonts.grotesk[weight],
     fontSize,
     color,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
+    letterSpacing,
   };
   return (
     <View style={[styles.row, { height: lineHeight }]}>

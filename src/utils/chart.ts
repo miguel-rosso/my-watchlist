@@ -52,6 +52,7 @@ export interface Candle {
   bw: string; // body rect
   vy: string;
   vh: string; // volume rect
+  cy: string; // close Y (for the scrub crosshair dot)
   col: string;
   volCol: string;
 }
@@ -97,6 +98,7 @@ export function buildCandles(series: number[]): Candle[] {
       bw: bw.toFixed(2),
       byTop: Y(mx).toFixed(2),
       byH: Math.max(0.8, Y(mn) - Y(mx)).toFixed(2),
+      cy: Y(c).toFixed(2),
       col: up ? CHART_POS : CHART_NEG,
       volCol: up ? 'rgba(62,207,142,0.45)' : 'rgba(240,97,109,0.45)',
       vy: '0',

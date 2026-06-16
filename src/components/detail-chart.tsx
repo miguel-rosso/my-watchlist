@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from 'react';
-import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedProps, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Polyline, Stop } from 'react-native-svg';
 
-import { EASE_BEZIER } from '@/theme/tokens';
+import { useThemeColors } from '@/theme/use-theme-colors';
 import { buildChart } from '@/utils/chart';
 
 // Detail line/area chart (320×186 viewBox). The line draws on via an animated
@@ -10,7 +10,10 @@ import { buildChart } from '@/utils/chart';
 // scrub index draws a crosshair + dot. Re-keying `animateKey` replays the draw.
 const AnimatedPolyline = Animated.createAnimatedComponent(Polyline);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
-const EASE = Easing.bezier(...EASE_BEZIER);
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+// Per the prototype: line draws with cubic-bezier(.5,0,.15,1); area fades with CSS 'ease'.
+const DRAW_EASE = Easing.bezier(0.5, 0, 0.15, 1);
+const AREA_EASE = Easing.bezier(0.25, 0.1, 0.25, 1);
 
 function polylineLength(pts: string) {
   const coords = pts.split(' ').map((p) => p.split(',').map(Number));
@@ -34,6 +37,7 @@ export function DetailChart({
   scrubIdx?: number | null;
   animateKey?: string | number;
 }) {
+  const colors = useThemeColors();
   const c = useMemo(() => buildChart(series, up), [series, up]);
   const length = useMemo(() => polylineLength(c.pts) || 1, [c.pts]);
 
@@ -42,12 +46,19 @@ export function DetailChart({
   useEffect(() => {
     draw.set(0);
     areaIn.set(0);
-    draw.set(withTiming(1, { duration: 1150, easing: EASE }));
-    areaIn.set(withTiming(1, { duration: 900, easing: EASE }));
+    draw.set(withTiming(1, { duration: 1150, easing: DRAW_EASE }));
+    areaIn.set(withDelay(250, withTiming(1, { duration: 900, easing: AREA_EASE })));
   }, [animateKey, draw, areaIn]);
+
+  // Idle last-point halos breathe (the prototype's @keyframes pulse: opacity .20↔.05, 2.2s).
+  const pulse = useSharedValue(0);
+  useEffect(() => {
+    pulse.set(withRepeat(withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.ease) }), -1, true));
+  }, [pulse]);
 
   const lineProps = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - draw.get()) }));
   const areaProps = useAnimatedProps(() => ({ fillOpacity: areaIn.get() }));
+  const pulseProps = useAnimatedProps(() => ({ opacity: 0.05 + pulse.get() * 0.15 }));
 
   const showScrub = scrubIdx != null && scrubIdx >= 0 && scrubIdx < series.length;
   const sx = showScrub ? c.X(scrubIdx as number) : 0;
@@ -70,18 +81,24 @@ export function DetailChart({
         strokeWidth={2.4}
         strokeLinecap="round"
         strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
         strokeDasharray={length}
         animatedProps={lineProps}
       />
 
       {showScrub ? (
         <>
-          <Line x1={sx} y1={2} x2={sx} y2={148} stroke={c.color} strokeWidth={1} strokeDasharray="3 3" opacity={0.5} />
-          <Circle cx={sx} cy={sy} r={8} fill={c.color} opacity={0.18} />
-          <Circle cx={sx} cy={sy} r={4.5} fill={c.color} />
+          <Line x1={sx} y1={0} x2={sx} y2={148} stroke={colors.onSurfaceFaint} strokeWidth={1} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+          <Circle cx={sx} cy={sy} r={6} fill={c.color} opacity={0.2} />
+          <Circle cx={sx} cy={sy} r={3.6} fill={c.color} stroke={colors.background} strokeWidth={1.5} />
         </>
       ) : (
-        <Circle cx={c.lastX} cy={c.lastY} r={3.4} fill={c.color} />
+        <>
+          <AnimatedCircle cx={c.lastX} cy={c.lastY} r={12} fill={c.color} animatedProps={pulseProps} />
+          <AnimatedCircle cx={c.lastX} cy={c.lastY} r={7} fill={c.color} animatedProps={pulseProps} />
+          <Circle cx={c.lastX} cy={c.lastY} r={3.4} fill={c.color} />
+          <Circle cx={c.lastX} cy={c.lastY} r={1.4} fill="#fff" opacity={0.9} />
+        </>
       )}
     </Svg>
   );
