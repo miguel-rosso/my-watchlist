@@ -74,6 +74,11 @@ export function DetailChart({
       </Defs>
 
       <AnimatedPath d={c.area} fill="url(#detailArea)" animatedProps={areaProps} />
+      {/* No `vectorEffect="non-scaling-stroke"` here: with it, the dash geometry is
+          computed in SCREEN px while `length` (and strokeDasharray) is in viewBox units
+          (~320 wide). The SVG renders wider than 320, so the dash fell short of the path's
+          real length and the line stopped before the end dot. In viewBox space the dash
+          and the path share one coordinate system, so the draw reaches the last point. */}
       <AnimatedPolyline
         points={c.pts}
         fill="none"
@@ -81,7 +86,6 @@ export function DetailChart({
         strokeWidth={2.4}
         strokeLinecap="round"
         strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
         strokeDasharray={length}
         animatedProps={lineProps}
       />

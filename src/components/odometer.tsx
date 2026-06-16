@@ -54,6 +54,11 @@ export function Odometer({
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
     letterSpacing,
+    // Android clips the descender/baseline glyphs (notably the decimal point) when an
+    // explicit lineHeight is tighter than the font's own line box AND includeFontPadding
+    // adds top padding. Dropping the padding aligns the metrics with iOS and stops the
+    // "." being cut off. (No-op on iOS, where the prop is ignored.)
+    includeFontPadding: false,
   };
   return (
     <View style={[styles.row, { height: lineHeight }]}>
@@ -61,7 +66,9 @@ export function Odometer({
         ch >= '0' && ch <= '9' ? (
           <Digit key={i} value={+ch} lineHeight={lineHeight} style={base} />
         ) : (
-          <Text key={i} style={base}>
+          // Non-digit chars (., ,) go in the same lineHeight box as the digit strips so
+          // they share the exact vertical box and never clip against the row height.
+          <Text key={i} style={[base, { height: lineHeight, lineHeight }]}>
             {ch}
           </Text>
         ),
