@@ -16,7 +16,6 @@ import { Toast } from '@/components/toast';
 import { useHydrated, useScreen } from '@/state/hooks/use-session';
 import { useTheme } from '@/state/hooks/use-settings';
 import { useThemeColors } from '@/theme/use-theme-colors';
-import { LoginView } from '@/views/login-view';
 import { SplashView } from '@/views/splash-view';
 
 export const unstable_settings = {
@@ -61,11 +60,12 @@ function AppShell() {
   const screen = useScreen();
   const [splashDone, setSplashDone] = useState(false);
 
-  // Branded splash until both its 2s animation AND store rehydration finish; then the
-  // login overlay (until authenticated). Detail/Profile are native pushes; peek, alert
-  // sheet and toast are store-driven overlays layered above the navigator.
+  // Branded splash until both its 2s animation AND store rehydration finish. Auth gating
+  // is a real route now: `login` and the authenticated group (tabs/detail/profile) are
+  // mutually-exclusive Stack.Protected groups, so the watchlist never mounts without a
+  // session. Peek, alert sheet and toast are store-driven overlays above the navigator.
   const showSplash = !splashDone || !hydrated;
-  const showLogin = !showSplash && screen === 'login';
+  const isAuthed = screen === 'app';
 
   const navTheme =
     theme === 'dark'
@@ -76,9 +76,14 @@ function AppShell() {
     <ThemeProvider value={navTheme}>
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="detail" options={{ animation: 'slide_from_right' }} />
-          <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
+          <Stack.Protected guard={isAuthed}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="detail" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={!isAuthed}>
+            <Stack.Screen name="login" options={{ animation: 'fade' }} />
+          </Stack.Protected>
         </Stack>
 
         <AlertSheet />
@@ -89,13 +94,8 @@ function AppShell() {
             <SplashView onDone={() => setSplashDone(true)} />
           </View>
         ) : null}
-        {showLogin ? (
-          <View style={StyleSheet.absoluteFill}>
-            <LoginView />
-          </View>
-        ) : null}
 
-        {/* Toast is the top-most overlay so it shows above the login/splash overlays too. */}
+        {/* Toast is the top-most overlay so it shows above the splash overlay too. */}
         <Toast />
         <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       </View>
