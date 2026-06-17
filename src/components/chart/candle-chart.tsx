@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 
+import type { OhlcBar } from '@/models/domain/instrument';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { buildCandles } from '@/utils/chart';
 
@@ -8,16 +9,18 @@ import { buildCandles } from '@/utils/chart';
 // chart, volume bars below (viewBox to 186). Optional scrub index draws the shared crosshair (dashed line + dot
 // on the close).
 export function CandleChart({
-  series,
+  bars,
+  volumes,
   height = 186,
   scrubIdx = null,
 }: {
-  series: number[];
+  bars: OhlcBar[];
+  volumes: number[];
   height?: number;
   scrubIdx?: number | null;
 }) {
   const colors = useThemeColors();
-  const candles = buildCandles(series);
+  const candles = buildCandles(bars, volumes);
   const showScrub = scrubIdx != null && scrubIdx >= 0 && scrubIdx < candles.length;
   const sc = showScrub ? candles[scrubIdx as number] : null;
   const scrubX = sc ? +sc.wx : 0;

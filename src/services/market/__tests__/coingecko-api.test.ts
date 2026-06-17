@@ -134,7 +134,7 @@ describe('coingecko-api fetching', () => {
 
   it('getMarkets({ids}) calls /coins/markets with ids and sparkline and maps rows', async () => {
     const fetchSpy = jest
-      .spyOn(global, 'fetch')
+      .spyOn(globalThis, 'fetch')
       .mockImplementation(() => okJson([btcDto]));
     const api = createCoinGeckoApi('demo-key');
     const out = await api.getMarkets({ ids: ['bitcoin'] });
@@ -149,7 +149,7 @@ describe('coingecko-api fetching', () => {
   });
 
   it('getCandles maps the ohlc rows to OhlcBar', async () => {
-    jest.spyOn(global, 'fetch').mockImplementation(() =>
+    jest.spyOn(globalThis, 'fetch').mockImplementation(() =>
       okJson([[1700000000000, 100, 110, 95, 105]]),
     );
     const api = createCoinGeckoApi();
@@ -158,7 +158,7 @@ describe('coingecko-api fetching', () => {
   });
 
   it('getHistory maps prices + total_volumes', async () => {
-    jest.spyOn(global, 'fetch').mockImplementation(() =>
+    jest.spyOn(globalThis, 'fetch').mockImplementation(() =>
       okJson({ prices: [[1, 100]], total_volumes: [[1, 5000]] }),
     );
     const api = createCoinGeckoApi();
@@ -168,7 +168,7 @@ describe('coingecko-api fetching', () => {
   });
 
   it('throws on a non-ok response (for the error UX)', async () => {
-    jest.spyOn(global, 'fetch').mockImplementation(() =>
+    jest.spyOn(globalThis, 'fetch').mockImplementation(() =>
       Promise.resolve({ ok: false, status: 429 } as Response),
     );
     const api = createCoinGeckoApi();

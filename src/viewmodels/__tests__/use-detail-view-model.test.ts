@@ -1,9 +1,9 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { createMockApi } from '@/services/market/market-api';
-import { __setMarketApi } from '@/state/slices/market.slice';
+import type { CryptoCategory } from '@/models/domain/instrument';
+import { __setMarketApi, marketInitialState } from '@/state/slices/market.slice';
 import { useStore } from '@/state/store';
-import { marketInitialState } from '@/state/slices/market.slice';
 import { uiInitialState } from '@/state/slices/ui.slice';
 import { useDetailViewModel } from '@/viewmodels/use-detail-view-model';
 
@@ -11,7 +11,7 @@ import { useDetailViewModel } from '@/viewmodels/use-detail-view-model';
 // global singleton so we reset market + ui in beforeEach.
 describe('useDetailViewModel', () => {
   const bitcoinFixture = {
-    id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC/USD', category: 'layer1',
+    id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC/USD', category: 'layer1' as CryptoCategory,
     price: 100, base: 100, dp: 2, spark: [1, 2], marketCap: 1, marketCapRank: 1,
     volume24h: 1, high24h: 1, low24h: 1, ath: 1, athChangePct: -1,
     circulatingSupply: 1, logoUrl: 'x',

@@ -1,31 +1,10 @@
-import type { Instrument } from '@/models/domain/instrument';
 import { favoritesInitialState } from '@/state/slices/favorites.slice';
 import { uiInitialState } from '@/state/slices/ui.slice';
 import { useStore } from '@/state/store';
-
-function makeInstrument(partial: Partial<Instrument> & Pick<Instrument, 'id' | 'name'>): Instrument {
-  return {
-    symbol: `${partial.id.toUpperCase()}/USD`,
-    category: 'layer1',
-    price: 100,
-    base: 99,
-    dp: 2,
-    spark: [1, 2, 3],
-    marketCap: 1e9,
-    marketCapRank: 1,
-    volume24h: 1e8,
-    high24h: 101,
-    low24h: 98,
-    ath: 200,
-    athChangePct: -10,
-    circulatingSupply: 1e7,
-    logoUrl: 'https://x/logo.png',
-    ...partial,
-  };
-}
+import { makeInstrument } from '@/test-utils/make-instrument';
 
 // Covers DEFAULT_FAVORITE_IDS (bitcoin/ethereum) plus extras for toggleFav/reorder tests.
-const instruments: Instrument[] = [
+const instruments = [
   makeInstrument({ id: 'bitcoin', name: 'Bitcoin' }),
   makeInstrument({ id: 'ethereum', name: 'Ethereum' }),
   makeInstrument({ id: 'solana', name: 'Solana' }),
@@ -38,7 +17,7 @@ describe('favorites.slice', () => {
     useStore.setState({
       ...favoritesInitialState,
       ...uiInitialState,
-      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {} },
+      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {}, categoryIds: {}, searchResults: [], searching: false },
     });
   });
   afterEach(() => {

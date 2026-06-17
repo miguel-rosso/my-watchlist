@@ -1,35 +1,14 @@
-import type { Instrument } from '@/models/domain/instrument';
 import { DEFAULT_WATCHLIST_IDS } from '@/services/market/defaults';
 import { alertsInitialState } from '@/state/slices/alerts.slice';
 import { favoritesInitialState } from '@/state/slices/favorites.slice';
 import { uiInitialState } from '@/state/slices/ui.slice';
 import { watchlistInitialState } from '@/state/slices/watchlist.slice';
 import { useStore } from '@/state/store';
-
-function makeInstrument(partial: Partial<Instrument> & Pick<Instrument, 'id' | 'name'>): Instrument {
-  return {
-    symbol: `${partial.id.toUpperCase()}/USD`,
-    category: 'layer1',
-    price: 100,
-    base: 99,
-    dp: 2,
-    spark: [1, 2, 3],
-    marketCap: 1e9,
-    marketCapRank: 1,
-    volume24h: 1e8,
-    high24h: 101,
-    low24h: 98,
-    ath: 200,
-    athChangePct: -10,
-    circulatingSupply: 1e7,
-    logoUrl: 'https://x/logo.png',
-    ...partial,
-  };
-}
+import { makeInstrument } from '@/test-utils/make-instrument';
 
 // Covers all 12 ids in DEFAULT_WATCHLIST_IDS plus 'uniswap' for the addWatch test.
 // All ids must have matching entries so setSort name lookup doesn't hit undefined.
-const instruments: Instrument[] = [
+const instruments = [
   makeInstrument({ id: 'bitcoin', name: 'Bitcoin', price: 67000, base: 65800 }),
   makeInstrument({ id: 'ethereum', name: 'Ethereum', price: 3500, base: 3530 }),
   makeInstrument({ id: 'solana', name: 'Solana', price: 150, base: 145 }),
@@ -56,7 +35,7 @@ describe('watchlist.slice', () => {
       ...favoritesInitialState,
       ...alertsInitialState,
       ...uiInitialState,
-      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {} },
+      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {}, categoryIds: {}, searchResults: [], searching: false },
     });
   });
   afterEach(() => {

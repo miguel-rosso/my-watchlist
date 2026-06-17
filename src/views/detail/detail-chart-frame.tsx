@@ -152,7 +152,7 @@ export function DetailChartFrame({
           ) : chartType === 'line' ? (
             <DetailChart series={series ?? []} up={up} height={chartHeight} scrubIdx={scrubIdx} animateKey={`${instrument.id}:${range}`} />
           ) : (
-            <CandleChart series={series ?? []} height={chartHeight} scrubIdx={scrubIdx} />
+            <CandleChart bars={instrument.candles?.[range] ?? []} volumes={instrument.volumes?.[range] ?? []} height={chartHeight} scrubIdx={scrubIdx} />
           )}
         </View>
       </GestureDetector>

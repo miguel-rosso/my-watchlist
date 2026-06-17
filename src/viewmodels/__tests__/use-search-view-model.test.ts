@@ -10,6 +10,7 @@ import { useSearchViewModel } from '@/viewmodels/use-search-view-model';
 // store (market + ui + the slices the VM reads) in beforeEach.
 describe('useSearchViewModel', () => {
   beforeEach(() => {
+    jest.useFakeTimers();
     __setMarketApi(createMockApi());
     useStore.setState({
       ...marketInitialState,
@@ -17,6 +18,10 @@ describe('useSearchViewModel', () => {
       watchlist: { ids: [], sort: 'change', sortDir: 'desc' },
       settings: { theme: 'dark', lang: 'en' },
     });
+  });
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
   });
 
   it('changing the tab browses that category', async () => {

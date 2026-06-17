@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { assetGradient, fonts } from '@/theme/tokens';
@@ -25,8 +25,12 @@ export function Avatar({
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   // In a virtualized list a recycled cell can carry a stale imgFailed=true from a prior instrument.
-  // Reset whenever the URL changes so the new logo gets a fresh attempt.
-  useEffect(() => { setImgFailed(false); }, [logoUrl]);
+  // Reset render-time (not in an effect) when the URL changes so the new logo gets a fresh attempt.
+  const [prevLogoUrl, setPrevLogoUrl] = useState(logoUrl);
+  if (logoUrl !== prevLogoUrl) {
+    setPrevLogoUrl(logoUrl);
+    setImgFailed(false);
+  }
   const showImage = Boolean(logoUrl) && !imgFailed;
   const g = assetGradient(id);
   // Prototype uses fixed (not proportional) values per instance: rows at 42 (mono 10.5px, shadow
