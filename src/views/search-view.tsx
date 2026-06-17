@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { List, TrendingUp } from 'lucide-react-native';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/data-display/avatar';
@@ -50,7 +50,11 @@ export function SearchView() {
         </View>
 
         {vm.isSearching ? (
-          vm.results.length > 0 ? (
+          vm.searching ? (
+            <View style={{ marginTop: 32, alignItems: 'center', justifyContent: 'center' }}>
+              <ActivityIndicator size="large" color={colors.primary} />
+            </View>
+          ) : vm.results.length > 0 ? (
             <View style={{ marginTop: 16 }}>
               {vm.results.map((r) => (
                 <PressableScale
