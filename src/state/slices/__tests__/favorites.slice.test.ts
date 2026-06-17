@@ -17,7 +17,7 @@ describe('favorites.slice', () => {
     useStore.setState({
       ...favoritesInitialState,
       ...uiInitialState,
-      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {}, categoryIds: {}, searchResults: [], searching: false, browsing: false },
+      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {}, categoryIds: {}, searchResults: [], searching: false, browsing: false, searchError: false, browseError: false, detailError: {} },
     });
   });
   afterEach(() => {

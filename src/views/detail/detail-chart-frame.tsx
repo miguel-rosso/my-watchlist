@@ -17,6 +17,10 @@ type DetailChartFrameProps = {
   width: number;
   series: number[] | undefined;
   loading: boolean;
+  chartError: boolean;
+  onRetry: () => void;
+  errLabel: string;
+  retryLabel: string;
   range: Range;
   up: boolean;
   chartType: 'line' | 'candle';
@@ -40,6 +44,10 @@ export function DetailChartFrame({
   width,
   series,
   loading,
+  chartError,
+  onRetry,
+  errLabel,
+  retryLabel,
   range,
   up,
   chartType,
@@ -148,6 +156,16 @@ export function DetailChartFrame({
           {loading ? (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
               <ActivityIndicator color={colors.onSurfaceFaint} />
+            </View>
+          ) : chartError ? (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+              <Text style={{ fontFamily: fonts.manrope.medium, fontSize: 13, color: colors.onSurfaceFaint }}>{errLabel}</Text>
+              <PressableScale
+                onPress={onRetry}
+                style={{ paddingVertical: 7, paddingHorizontal: 16, borderRadius: 9, backgroundColor: colors.surfaceContainer, borderWidth: 1, borderColor: colors.border }}
+              >
+                <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 13, color: colors.primary }}>{retryLabel}</Text>
+              </PressableScale>
             </View>
           ) : chartType === 'line' ? (
             <DetailChart series={series ?? []} up={up} height={chartHeight} scrubIdx={scrubIdx} animateKey={`${instrument.id}:${range}`} />

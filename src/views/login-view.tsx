@@ -35,7 +35,7 @@ export function LoginView() {
 
             {/* Form */}
             <View>
-              <Field label={t.email} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholder="you@email.com" />
+              <Field label={t.email} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholder={t.emailPh} />
               <View style={{ marginTop: 14 }}>
                 <Field label={t.password} value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••" />
               </View>

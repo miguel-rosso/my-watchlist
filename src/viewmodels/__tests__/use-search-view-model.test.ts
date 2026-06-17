@@ -15,7 +15,7 @@ describe('useSearchViewModel', () => {
     useStore.setState({
       ...marketInitialState,
       ...uiInitialState,
-      watchlist: { ids: [], sort: 'change', sortDir: 'desc' },
+      watchlist: { ids: [], sort: 'change', sortDir: 'desc', seeded: true },
       settings: { theme: 'dark', lang: 'en' },
     });
   });

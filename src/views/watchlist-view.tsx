@@ -141,7 +141,7 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
         ListHeaderComponent={header}
         ListFooterComponent={
           <View style={{ paddingHorizontal: 22, marginTop: 28 }}>
-            <NewsList title={vm.t.marketNews} count={3} />
+            <NewsList title={vm.t.marketNews} count={3} lang={vm.lang} />
           </View>
         }
         ListEmptyComponent={
@@ -180,7 +180,7 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }} pointerEvents="none">
         <GlassBar solid style={{ paddingTop: insets.top, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
           <View style={{ height: 30, justifyContent: 'center' }}>
-            <Ticker items={vm.instruments} locale={vm.locale} />
+            <Ticker items={vm.rows} locale={vm.locale} />
           </View>
         </GlassBar>
       </View>

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
-import { Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -31,7 +31,8 @@ const RANGES: Range[] = ['1D', '1W', '1M', '1Y'];
 export function DetailView() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const vm = useDetailViewModel(id ?? '');
-  if (!vm.instrument) return <DetailMissing />;
+  // A coin opened from Search is hydrated by loadDetail; show a spinner while it resolves, error+retry if it fails.
+  if (!vm.instrument) return <DetailMissing loading={!vm.chartError} error={vm.chartError} onRetry={vm.retry} t={vm.t} />;
   return <DetailReady vm={vm} />;
 }
 
@@ -76,6 +77,10 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
           width={width}
           series={vm.series}
           loading={vm.loading}
+          chartError={vm.chartError}
+          onRetry={vm.retry}
+          errLabel={vm.t.chartErr}
+          retryLabel={vm.t.tryAgain}
           range={vm.range}
           up={vm.up}
           chartType={vm.chartType}
@@ -110,7 +115,7 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
         <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 14, lineHeight: 22, color: colors.onSurfaceMuted, marginTop: 8 }}>{vm.about}</Text>
 
         <View style={{ marginTop: 22 }}>
-          <NewsList title={vm.t.latestNews} count={2} />
+          <NewsList title={vm.t.marketNews} count={2} lang={vm.lang} />
         </View>
 
         {/* Watch CTA — inline at the end of the scroll, not pinned */}
@@ -139,7 +144,17 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
   );
 }
 
-function DetailMissing() {
+function DetailMissing({
+  loading,
+  error,
+  onRetry,
+  t,
+}: {
+  loading: boolean;
+  error: boolean;
+  onRetry: () => void;
+  t: { chartErr: string; tryAgain: string };
+}) {
   const colors = useThemeColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -148,8 +163,20 @@ function DetailMissing() {
       <PressableScale onPress={() => router.back()} style={{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center' }}>
         <ChevronLeft size={24} color={colors.onSurface} strokeWidth={2} />
       </PressableScale>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: layout.tabBarHeight }}>
-        <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 18, color: colors.onSurface }}>—</Text>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingBottom: layout.tabBarHeight }}>
+        {error ? (
+          <>
+            <Text style={{ fontFamily: fonts.manrope.medium, fontSize: 14, color: colors.onSurfaceFaint }}>{t.chartErr}</Text>
+            <PressableScale
+              onPress={onRetry}
+              style={{ paddingVertical: 8, paddingHorizontal: 18, borderRadius: 9, backgroundColor: colors.surfaceContainer, borderWidth: 1, borderColor: colors.border }}
+            >
+              <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 14, color: colors.primary }}>{t.tryAgain}</Text>
+            </PressableScale>
+          </>
+        ) : (
+          <ActivityIndicator color={colors.onSurfaceFaint} />
+        )}
       </View>
     </View>
   );

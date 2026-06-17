@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { useStrings } from '@/i18n/use-strings';
 import { useFavIds, useFavoritesActions } from '@/state/hooks/use-favorites';
-import { useInstruments, useMarketActions, useStatus } from '@/state/hooks/use-market';
+import { useConn, useInstruments, useMarketActions, useStatus } from '@/state/hooks/use-market';
 import { useUiActions } from '@/state/hooks/use-ui';
 import { decorateRows } from '@/utils/instrument-display';
 
@@ -15,9 +15,10 @@ export function useFavoritesViewModel() {
   const { toggleFav, reorder } = useFavoritesActions();
   const { openPeek } = useUiActions();
   const status = useStatus();
+  const conn = useConn();
   const { loadData } = useMarketActions();
 
   const rows = useMemo(() => decorateRows(favIds, instruments, () => true), [favIds, instruments]);
 
-  return { t, locale, rows, toggleFav, reorder, openPeek, status, retry: loadData };
+  return { t, locale, rows, toggleFav, reorder, openPeek, status, conn, retry: () => loadData(true) };
 }

@@ -1,4 +1,4 @@
-import { Star, Trash2 } from 'lucide-react-native';
+import { Star, Trash2, X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -36,6 +36,10 @@ type Props = {
   onFavorite: () => void;
   onRemove: () => void;
   onLongPress?: () => void;
+  /** Whether the row is already a favorite. When true the swipe-right reveal shows the filled star with a
+   *  small X cancel-badge (the gesture will REMOVE the favorite); when false it shows the filled star alone
+   *  (the gesture will ADD it). */
+  isFavorite?: boolean;
   /** Disable horizontal swipe (e.g. while in reorder mode). Default true. */
   swipeEnabled?: boolean;
   /** Disable tap-to-open (e.g. while in reorder mode). Default true. */
@@ -50,6 +54,7 @@ export function SwipeRow({
   onFavorite,
   onRemove,
   onLongPress,
+  isFavorite = false,
   swipeEnabled = true,
   tapEnabled = true,
   longPressMs = 420,
@@ -93,7 +98,20 @@ export function SwipeRow({
       {/* reveal layer behind the row */}
       <View style={styles.reveal} pointerEvents="none">
         <Animated.View style={favStyle}>
-          <Star size={18} color={colors.primary} fill={colors.primary} />
+          <View>
+            <Star size={18} color={colors.primary} fill={colors.primary} />
+            {/* already a favorite → swipe will REMOVE it: filled star + X badge ("cancel fav") */}
+            {isFavorite && (
+              <View
+                style={[
+                  styles.cancelBadge,
+                  { backgroundColor: colors.error, borderColor: colors.background },
+                ]}
+              >
+                <X size={8} color={colors.background} strokeWidth={3.5} />
+              </View>
+            )}
+          </View>
         </Animated.View>
         <Animated.View style={remStyle}>
           <Trash2 size={18} color={colors.error} />
@@ -133,4 +151,15 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13 },
   press: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  cancelBadge: {
+    position: 'absolute',
+    right: -5,
+    bottom: -5,
+    width: 13,
+    height: 13,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

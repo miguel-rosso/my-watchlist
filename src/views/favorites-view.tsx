@@ -12,6 +12,7 @@ import ReorderableList, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AssetRow } from '@/components/data-display/asset-row';
+import { LiveDot } from '@/components/feedback/live-dot';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { StarButton } from '@/components/ui/star-button';
 import { useReorderableListIntro } from '@/hooks/use-reorderable-list-intro';
@@ -61,7 +62,18 @@ export function FavoritesView() {
         cellAnimations={{ shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 12 }}
         ListHeaderComponent={
           <View>
-            <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 24, letterSpacing: -0.36, color: colors.onSurface }}>{vm.t.favorites}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 24, letterSpacing: -0.36, color: colors.onSurface }}>{vm.t.favorites}</Text>
+              {/* conn reflects the watchlist∪favorites poll — only meaningful once favorites are actually polled. */}
+              {vm.rows.length > 0 ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                  <LiveDot live={vm.conn === 'live'} size={6} />
+                  <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 10.5, letterSpacing: 0.6, color: colors.onSurfaceFaint }}>
+                    {vm.conn === 'live' ? vm.t.live : vm.t.recon}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
             <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 13, color: colors.onSurfaceFaint, marginTop: 2 }}>
               {interp(vm.t.pinned, vm.rows.length)}
             </Text>

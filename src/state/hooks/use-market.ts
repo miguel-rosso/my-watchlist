@@ -33,3 +33,13 @@ export const useSearching = (): boolean => useStore((s) => s.market.searching);
 
 /** Whether a browseCategory request is in flight. */
 export const useBrowsing = (): boolean => useStore((s) => s.market.browsing);
+
+/** Whether the last /search request failed (vs. a genuinely empty result). */
+export const useSearchError = (): boolean => useStore((s) => s.market.searchError);
+
+/** Whether the last browseCategory request failed (vs. a genuinely empty category). */
+export const useBrowseError = (): boolean => useStore((s) => s.market.browseError);
+
+/** Whether the detail chart fetch failed for this id+range (primitive boolean for === comparison). */
+export const useDetailError = (id: string | null | undefined, range: string): boolean =>
+  useStore((s) => (id ? Boolean(s.market.detailError[`${id}:${range}`]) : false));

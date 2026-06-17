@@ -30,12 +30,13 @@ export function useDetailChart(vm: DetailVM, instrument: Instrument, width: numb
   // Guard: series may be undefined while loadDetail is in flight.
   const series = vm.series ?? [];
 
+  // Depend on the exact per-range series (stable across price polls), not the whole instrument object —
+  // mergeLive re-allocates the instrument every tick, but candles/volumes only change after loadDetail.
+  const candleBars = instrument.candles?.[vm.range];
+  const candleVols = instrument.volumes?.[vm.range];
   const candles = useMemo(
-    () =>
-      vm.chartType === 'candle'
-        ? buildCandles(instrument.candles?.[vm.range] ?? [], instrument.volumes?.[vm.range] ?? [])
-        : null,
-    [vm.chartType, instrument, vm.range],
+    () => (vm.chartType === 'candle' ? buildCandles(candleBars ?? [], candleVols ?? []) : null),
+    [vm.chartType, candleBars, candleVols],
   );
 
   // Scrub count depends on chart type: candle mode uses candle slots, line mode uses series points.
@@ -53,8 +54,19 @@ export function useDetailChart(vm: DetailVM, instrument: Instrument, width: numb
     : introDone
       ? instrument.price
       : counted;
-  // While scrubbing, change is vs the chart's own start (range-appropriate); the headline
-  // (non-scrub) change stays vs the 24h base.
+  // Resting (non-scrub) change tracks the SELECTED range so the headline % matches the chart period:
+  // 1D stays on the 24h base (same as the watchlist rows); 1W/1M/1Y derive from the loaded series/candles.
+  const restingPct =
+    vm.range === '1D'
+      ? vm.chg
+      : isCandle
+        ? candles && candles.length > 1 && candles[0].c !== 0
+          ? ((candles[candles.length - 1].c - candles[0].c) / candles[0].c) * 100
+          : vm.chg
+        : series.length > 1 && series[0] !== 0
+          ? ((series[series.length - 1] - series[0]) / series[0]) * 100
+          : vm.chg;
+  // While scrubbing, change is vs the chart's own start (range-appropriate).
   const displayPct = scrubbing
     ? isCandle
       ? firstCandleClose !== 0
@@ -63,7 +75,7 @@ export function useDetailChart(vm: DetailVM, instrument: Instrument, width: numb
       : series[0] !== 0
         ? ((series[scrubIdx as number] - series[0]) / series[0]) * 100
         : 0
-    : vm.chg;
+    : restingPct;
   const up = displayPct >= 0;
   const priceColor = vm.flashDir && !scrubbing ? (vm.flashDir === 'up' ? colors.success : colors.error) : colors.onSurface;
   const dateLabel = scrubbing ? scrubLabel(vm.range, scrubIdx as number, scrubN, vm.locale) : null;
@@ -105,9 +117,10 @@ export function useDetailChart(vm: DetailVM, instrument: Instrument, width: numb
     .onEnd(() => runOnJS(setScrubIdx)(null))
     .onFinalize(() => runOnJS(setScrubIdx)(null));
 
+  // Only what detail-view.tsx consumes; the rest (candles/chartW/CHART_INSET/sN/scrubVbX/onScrub/setScrubIdx)
+  // stay as locals used internally above (and captured by the pan gesture).
   return {
     scrubIdx,
-    setScrubIdx,
     labelW,
     setLabelW,
     scrubbing,
@@ -116,15 +129,9 @@ export function useDetailChart(vm: DetailVM, instrument: Instrument, width: numb
     up,
     priceColor,
     dateLabel,
-    candles,
     scrubCandle,
-    chartW,
     chartHeight,
-    CHART_INSET,
-    sN,
-    scrubVbX,
     scrubLabelLeft,
-    onScrub,
     pan,
   };
 }

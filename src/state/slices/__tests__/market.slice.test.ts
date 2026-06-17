@@ -13,7 +13,9 @@ describe('market.slice', () => {
     useStore.setState({
       ...marketInitialState,
       ...uiInitialState,
-      watchlist: { ...watchlistInitialState.watchlist, ids: ['bitcoin', 'ethereum'] },
+      // seeded:true → loadData uses the steady-state by-ids path (the green seed is covered separately).
+      watchlist: { ...watchlistInitialState.watchlist, ids: ['bitcoin', 'ethereum'], seeded: true },
+      favorites: { ids: ['bitcoin', 'ethereum'] },
     });
   });
   afterEach(() => {
@@ -203,7 +205,85 @@ describe('market.slice', () => {
     expect(useStore.getState().market.refreshing).toBe(false);
   });
 
-  it('the 5s feed merges price+spark and sets a flash that clears after 750ms', async () => {
+  it('first run (seeded:false) seeds the watchlist with gainers and marks it seeded', async () => {
+    useStore.setState({ watchlist: { ...watchlistInitialState.watchlist, ids: [], seeded: false } });
+    useStore.getState().marketActions.loadData();
+    await jest.runOnlyPendingTimersAsync();
+    const { watchlist, market } = useStore.getState();
+    expect(watchlist.seeded).toBe(true);
+    expect(watchlist.ids.length).toBeGreaterThan(0);
+    // The seed anchors a recognizable major and hydrates its row.
+    expect(watchlist.ids).toContain('bitcoin');
+    expect(market.instruments.some((x) => x.id === 'bitcoin')).toBe(true);
+    expect(market.status).toBe('ready');
+  });
+
+  it('loadData hydrates favorites that live outside the watchlist (so they survive a restart)', async () => {
+    useStore.setState({
+      watchlist: { ...watchlistInitialState.watchlist, ids: ['bitcoin'], seeded: true },
+      favorites: { ids: ['solana'] },
+    });
+    useStore.getState().marketActions.loadData(true);
+    await jest.runOnlyPendingTimersAsync();
+    // 'solana' is favorited but not watched — it must still be loaded so the Favorites screen can render it.
+    expect(useStore.getState().market.instruments.some((x) => x.id === 'solana')).toBe(true);
+  });
+
+  it('loadDetail hydrates a coin missing from instruments (search → detail), then merges its series', async () => {
+    // 'aave' is neither watched nor browsed → absent from instruments. loadDetail must fetch its row first.
+    expect(useStore.getState().market.instruments.some((x) => x.id === 'aave')).toBe(false);
+    useStore.getState().marketActions.loadDetail('aave', '1W');
+    await jest.runOnlyPendingTimersAsync();
+    const aave = useStore.getState().market.instruments.find((x) => x.id === 'aave');
+    expect(aave).toBeDefined();
+    expect(aave!.history?.['1W']?.length).toBeGreaterThan(0);
+  });
+
+  it('loadDetail flags detailError when the chart fetch fails (no infinite spinner)', async () => {
+    useStore.setState({
+      market: { ...useStore.getState().market, instruments: [], status: 'ready' },
+    });
+    __setMarketApi(createMockApi({ failAll: true }));
+    useStore.getState().marketActions.loadDetail('bitcoin', '1W');
+    await jest.runOnlyPendingTimersAsync();
+    expect(useStore.getState().market.detailError['bitcoin:1W']).toBe(true);
+  });
+
+  it('runSearch sets searchError on failure and clears it on a new search', async () => {
+    __setMarketApi(createMockApi({ failAll: true }));
+    useStore.getState().marketActions.runSearch('bit');
+    await jest.runOnlyPendingTimersAsync();
+    expect(useStore.getState().market.searchError).toBe(true);
+
+    __setMarketApi(createMockApi());
+    useStore.getState().marketActions.runSearch('bit');
+    await jest.runOnlyPendingTimersAsync();
+    expect(useStore.getState().market.searchError).toBe(false);
+    expect(useStore.getState().market.searchResults.length).toBeGreaterThan(0);
+  });
+
+  it('browseCategory sets browseError on failure and is cached on success (no refetch)', async () => {
+    __setMarketApi(createMockApi({ failAll: true }));
+    useStore.getState().marketActions.browseCategory('defi');
+    await jest.runOnlyPendingTimersAsync();
+    expect(useStore.getState().market.browseError).toBe(true);
+
+    // Recover + first success populates the cache.
+    let calls = 0;
+    const instrumented = createMockApi();
+    const orig = instrumented.getMarkets.bind(instrumented);
+    instrumented.getMarkets = (o) => { calls++; return orig(o); };
+    __setMarketApi(instrumented);
+    useStore.getState().marketActions.browseCategory('layer1');
+    await jest.runOnlyPendingTimersAsync();
+    expect(calls).toBe(1);
+    // Second call for the same (cached) category must NOT refetch.
+    useStore.getState().marketActions.browseCategory('layer1');
+    await jest.runOnlyPendingTimersAsync();
+    expect(calls).toBe(1);
+  });
+
+  it('the 5s feed merges prices and sets a flash that clears after 750ms', async () => {
     useStore.getState().marketActions.loadData();
     await jest.runOnlyPendingTimersAsync(); // resolves getMarkets + startFeed
     const before = useStore.getState().market.instruments.find((x) => x.id === 'bitcoin')!.price;

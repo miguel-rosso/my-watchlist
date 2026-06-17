@@ -16,9 +16,9 @@ describe('useWatchlistViewModel', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     useStore.setState({
-      watchlist: { ids: ['btc', 'eth', 'sol'], sort: 'change', sortDir: 'desc' },
+      watchlist: { ids: ['btc', 'eth', 'sol'], sort: 'change', sortDir: 'desc', seeded: true },
       favorites: { ids: ['btc'] },
-      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {}, categoryIds: {}, searchResults: [], searching: false, browsing: false },
+      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {}, categoryIds: {}, searchResults: [], searching: false, browsing: false, searchError: false, browseError: false, detailError: {} },
       settings: { theme: 'dark', lang: 'en' },
     });
   });

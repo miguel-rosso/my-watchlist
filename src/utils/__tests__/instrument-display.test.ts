@@ -51,20 +51,27 @@ describe('instrument-display', () => {
     expect(tiles[0].chgFmt).toMatch(/%$/);
   });
 
-  it('statRows builds the six crypto stat rows in order', () => {
+  it('statRows builds the crypto stat rows in order (rank first, ATH with drawdown, supply with ticker)', () => {
     const labels = {
-      marketCap: 'Market cap', volume: 'Volume', high24h: '24h high',
+      rank: 'Rank', marketCap: 'Market cap', volume: 'Volume', high24h: '24h high',
       low24h: '24h low', ath: 'ATH', supply: 'Supply',
     };
     const rows = statRows(sample, labels);
     expect(rows.map((r) => r.l)).toEqual([
-      'Market cap', 'Volume', '24h high', '24h low', 'ATH', 'Supply',
+      'Rank', 'Market cap', 'Volume', '24h high', '24h low', 'ATH', 'Supply',
     ]);
-    expect(rows[0].v).toBe('1280.00B'); // fmtBig caps at B (no T tier)
-    expect(rows[1].v).toBe('42.00B'); // fmtBig volume24h
-    expect(rows[2].v).toBe('66,000.00'); // fmtNum high24h @ dp=2
-    expect(rows[3].v).toBe('63,000.00'); // fmtNum low24h @ dp=2
-    expect(rows[4].v).toBe('73,000.00'); // fmtNum ath @ dp=2
-    expect(rows[5].v).toBe('19.70M'); // fmtBig circulatingSupply
+    expect(rows[0].v).toBe('#1'); // marketCapRank
+    expect(rows[1].v).toBe('1.28T'); // fmtBig Trillion tier
+    expect(rows[2].v).toBe('42.00B'); // fmtBig volume24h
+    expect(rows[3].v).toBe('66,000.00'); // fmtNum high24h @ dp=2
+    expect(rows[4].v).toBe('63,000.00'); // fmtNum low24h @ dp=2
+    expect(rows[5].v).toBe('73,000.00 (-11.00%)'); // ATH paired with drawdown
+    expect(rows[6].v).toBe('19.70M BTC'); // supply with base ticker
+  });
+
+  it('statRows omits the rank row when marketCapRank is the 0 sentinel (unranked coin)', () => {
+    const labels = { rank: 'Rank', marketCap: 'Market cap', volume: 'Volume', high24h: '24h high', low24h: '24h low', ath: 'ATH', supply: 'Supply' };
+    const rows = statRows({ ...sample, marketCapRank: 0 }, labels);
+    expect(rows.map((r) => r.l)).not.toContain('Rank');
   });
 });

@@ -6,7 +6,7 @@ const ABOUT_KEY: Record<CryptoCategory, keyof Strings> = {
   defi: 'aboutDefi',
   stablecoin: 'aboutStablecoin',
   meme: 'aboutMeme',
-  exchange: 'aboutOther',
+  exchange: 'aboutExchange',
   other: 'aboutOther',
 };
 

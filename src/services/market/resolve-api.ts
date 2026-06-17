@@ -12,5 +12,3 @@ export function resolveMarketApi(): MarketApi {
   const key = (fromEnv || fromExtra || '').trim();
   return key ? createCoinGeckoApi(key) : createMockApi();
 }
-
-export { createMockApi };

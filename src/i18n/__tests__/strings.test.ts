@@ -4,9 +4,9 @@ import { T } from '@/i18n/strings';
 // keys must be present and non-empty.
 describe('i18n strings', () => {
   const NEW_KEYS = [
-    'catLayer1', 'catDefi', 'catStablecoin', 'catMeme',
-    'marketCap', 'high24h', 'low24h', 'ath', 'supply',
-    'aboutLayer1', 'aboutDefi', 'aboutStablecoin', 'aboutMeme', 'aboutOther',
+    'catLayer1', 'catDefi', 'catStablecoin', 'catMeme', 'catExchange', 'catOther',
+    'rank', 'marketCap', 'high24h', 'low24h', 'ath', 'supply',
+    'aboutLayer1', 'aboutDefi', 'aboutStablecoin', 'aboutMeme', 'aboutExchange', 'aboutOther',
   ] as const;
 
   it('declares the new crypto keys in both languages', () => {

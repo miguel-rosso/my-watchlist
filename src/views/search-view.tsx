@@ -43,6 +43,7 @@ export function SearchView() {
               { key: 'defi', label: vm.t.catDefi },
               { key: 'stablecoin', label: vm.t.catStablecoin },
               { key: 'meme', label: vm.t.catMeme },
+              { key: 'exchange', label: vm.t.catExchange },
             ]}
             value={vm.cat}
             onChange={(k) => vm.setCat(k as typeof vm.cat)}
@@ -54,6 +55,8 @@ export function SearchView() {
             <View style={{ marginTop: 32, alignItems: 'center', justifyContent: 'center' }}>
               <ActivityIndicator size="large" color={colors.primary} />
             </View>
+          ) : vm.searchError ? (
+            <LoadError message={vm.t.searchErr} retryLabel={vm.t.tryAgain} onRetry={vm.retrySearch} />
           ) : vm.results.length > 0 ? (
             <View style={{ marginTop: 16 }}>
               {vm.results.map((r) => (
@@ -66,7 +69,7 @@ export function SearchView() {
                   <Avatar id={r.id} mono={r.symbol.slice(0, 2).toUpperCase()} logoUrl={r.thumb} />
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text numberOfLines={1} style={{ fontFamily: fonts.manrope.semibold, fontSize: 15, color: colors.onSurface }}>{r.name}</Text>
-                    <Text numberOfLines={1} style={{ fontFamily: fonts.grotesk.regular, fontSize: 12, color: colors.onSurfaceFaint, marginTop: 2 }}>{r.symbol.toUpperCase()}</Text>
+                    <Text numberOfLines={1} style={{ fontFamily: fonts.grotesk.regular, fontSize: 12, color: colors.onSurfaceFaint, marginTop: 2 }}>{`${r.symbol.toUpperCase()}/USD`}</Text>
                   </View>
                   <AddButton added={vm.isWatched(r.id)} onPress={() => vm.addSearched(r.id)} t={vm.t} />
                 </PressableScale>
@@ -96,6 +99,8 @@ export function SearchView() {
               <View style={{ marginTop: 32, alignItems: 'center', justifyContent: 'center' }}>
                 <ActivityIndicator size="large" color={colors.primary} />
               </View>
+            ) : vm.browseError && vm.topMovers.length === 0 ? (
+              <LoadError message={vm.t.errS} retryLabel={vm.t.tryAgain} onRetry={vm.retryBrowse} />
             ) : !vm.browsing && vm.topMovers.length === 0 ? (
               <View style={{ marginTop: 32, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 14, color: colors.onSurfaceFaint }}>{vm.t.noData}</Text>
@@ -122,6 +127,22 @@ export function SearchView() {
           </>
         )}
       </ScrollView>
+    </View>
+  );
+}
+
+// Inline error + retry for the search/browse surfaces (so a failed request isn't shown as "no results").
+function LoadError({ message, retryLabel, onRetry }: { message: string; retryLabel: string; onRetry: () => void }) {
+  const colors = useThemeColors();
+  return (
+    <View style={{ marginTop: 32, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+      <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 14, color: colors.onSurfaceFaint, textAlign: 'center' }}>{message}</Text>
+      <PressableScale
+        onPress={onRetry}
+        style={{ paddingVertical: 8, paddingHorizontal: 18, borderRadius: 9, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}
+      >
+        <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 14, color: colors.primary }}>{retryLabel}</Text>
+      </PressableScale>
     </View>
   );
 }

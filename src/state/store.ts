@@ -19,7 +19,7 @@ import type { RootState } from './types';
 // middleware flips it once rehydration finishes). Exported (not closures) so they can be tested.
 export const partialize = (s: RootState) => ({
   session: { screen: s.session.screen },
-  watchlist: { ids: s.watchlist.ids, sort: s.watchlist.sort, sortDir: s.watchlist.sortDir },
+  watchlist: { ids: s.watchlist.ids, sort: s.watchlist.sort, sortDir: s.watchlist.sortDir, seeded: s.watchlist.seeded },
   favorites: { ids: s.favorites.ids },
   alerts: { items: s.alerts.items },
   settings: { theme: s.settings.theme, lang: s.settings.lang },
@@ -40,8 +40,9 @@ export const mergePersisted = (persisted: unknown, current: RootState): RootStat
 };
 
 // Schema migration. v1 seeded ad-hoc slugs (btc/nvda/eurusd) that don't exist in CoinGecko. On any upgrade
-// from < v2 we reset watchlist + favorites to the CoinGecko defaults; sort/theme/lang/alerts/session survive.
-// Persisted may be undefined for a corrupt or empty store.
+// from < v2 we drop them back to the CoinGecko default ids; sort/theme/lang/alerts/session survive. `seeded`
+// stays falsy, so the first authenticated load re-seeds the watchlist with current gainers (the green seed) —
+// these defaults are the offline fallback. Persisted may be undefined for a corrupt or empty store.
 export const migrate = (persisted: unknown, _version: number): RootState => {
   const p = (persisted ?? {}) as Partial<RootState>;
   return {

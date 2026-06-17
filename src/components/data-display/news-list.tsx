@@ -3,6 +3,7 @@ import { Image as ImageIcon } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
+import type { Lang } from '@/i18n/strings';
 import { NEWS } from '@/services/market/news';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
@@ -25,12 +26,12 @@ function NewsThumb({ tint }: { tint: string }) {
   );
 }
 
-export function NewsList({ title, count = 3 }: { title: string; count?: number }) {
+export function NewsList({ title, count = 3, lang }: { title: string; count?: number; lang: Lang }) {
   const colors = useThemeColors();
   return (
     <View>
       <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 12, letterSpacing: 0.72, color: colors.onSurfaceFaint, marginBottom: 2 }}>{title}</Text>
-      {NEWS.slice(0, count).map((n, i) => (
+      {NEWS[lang].slice(0, count).map((n, i) => (
         <View
           key={i}
           style={{

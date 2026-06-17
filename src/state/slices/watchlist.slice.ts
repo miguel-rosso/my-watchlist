@@ -13,6 +13,8 @@ export interface WatchlistSlice {
     ids: string[];
     sort: SortField;
     sortDir: 'asc' | 'desc';
+    /** True once the one-time "green" seed has run (so a fresh install seeds gainers exactly once). */
+    seeded: boolean;
   };
   watchlistActions: {
     setSort: (field: 'change' | 'price' | 'name') => void;
@@ -20,6 +22,8 @@ export interface WatchlistSlice {
     removeWatch: (id: string) => void;
     toggleWatch: (id: string) => void;
     reorder: (ids: string[]) => void;
+    /** Replace the watchlist with the first-run seed and mark it seeded (called by market.loadData). */
+    seedWatchlist: (ids: string[]) => void;
   };
 }
 
@@ -32,10 +36,11 @@ type SliceCreator = StateCreator<
 
 export const watchlistInitialState: Pick<WatchlistSlice, 'watchlist'> = {
   watchlist: {
-    // Seeded in default sort (% change ↓) so the highlighted pill matches initial row order on first launch.
+    // Static fallback list (offline / seed failure). Default sort is % change ↓ so gainers float to the top.
     ids: DEFAULT_WATCHLIST_IDS,
     sort: 'change',
     sortDir: 'desc',
+    seeded: false,
   },
 };
 
@@ -48,7 +53,7 @@ export const createWatchlistSlice: SliceCreator = (set, get) => ({
           const dir = s.watchlist.sort === field && s.watchlist.sortDir === 'desc' ? 'asc' : 'desc';
           const byId = (id: string) => s.market.instruments.find((x) => x.id === id);
           const ids = sortIds(s.watchlist.ids, byId, field, dir);
-          return { watchlist: { ids, sort: field, sortDir: dir } };
+          return { watchlist: { ...s.watchlist, ids, sort: field, sortDir: dir } };
         },
         false,
         'watchlist/setSort',
@@ -80,6 +85,11 @@ export const createWatchlistSlice: SliceCreator = (set, get) => ({
 
     reorder(ids) {
       set((s) => ({ watchlist: { ...s.watchlist, ids, sort: null } }), false, 'watchlist/reorder');
+    },
+
+    seedWatchlist(ids) {
+      // First-run "green" seed: keep the default sort so gainers stay on top, just swap the ids.
+      set((s) => ({ watchlist: { ...s.watchlist, ids, seeded: true } }), false, 'watchlist/seed');
     },
   },
 });

@@ -64,7 +64,7 @@ export function WatchlistRow({
   // Normal mode: NO long-press drag (reorder is only reachable via the Custom pill).
   return (
     <View style={{ paddingHorizontal: 22 }}>
-      <SwipeRow onTap={onOpen} onFavorite={onFavorite} onRemove={onRemove}>
+      <SwipeRow onTap={onOpen} onFavorite={onFavorite} onRemove={onRemove} isFavorite={row.isFav}>
         <AssetRow
           item={row}
           locale={locale}

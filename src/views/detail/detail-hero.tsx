@@ -37,6 +37,12 @@ export function DetailHero({ instrument, categoryLabel, openLabel, locale, displ
               <View style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: colors.success }} />
               <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 11, color: colors.success }}>{openLabel}</Text>
             </View>
+            {/* Market-cap rank — the #1 crypto-native signal. Hidden for unranked coins (API null → 0). */}
+            {instrument.marketCapRank > 0 ? (
+              <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 11, letterSpacing: 0.4, color: colors.onSurfaceFaint }}>
+                {`#${instrument.marketCapRank}`}
+              </Text>
+            ) : null}
           </View>
         </View>
       </View>

@@ -44,7 +44,6 @@ export function useWatchlistViewModel() {
     status,
     conn,
     refreshing,
-    instruments,
     rows,
     summary,
     sort,
