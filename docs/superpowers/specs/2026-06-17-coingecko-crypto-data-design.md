@@ -128,7 +128,9 @@ interface MarketApi {
   `x-cg-demo-api-key` when present; otherwise keyless calls (works, stricter IP limit).
 - **Honest limitation (README):** `EXPO_PUBLIC_*` is embedded in the JS bundle — not a real secret.
   Acceptable for a free demo key; the production-grade alternative (a thin proxy) is out of scope.
-- **Offline:** persist the last good `instruments` snapshot so cached data renders without network.
+- **Offline:** deferred (out of scope). `partialize` intentionally excludes `instruments` (only
+  user state — watchlist/favorites/settings — is persisted). A "last good snapshot" cache can be
+  added later without touching the seam.
 
 ## Persistence migration (`store.ts`)
 
