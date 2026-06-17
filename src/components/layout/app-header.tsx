@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { Moon, Sun } from 'lucide-react-native';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProfileAvatar } from '@/components/data-display/profile-avatar';
@@ -12,7 +12,7 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 
 // Persistent top bar across the three tabs, mounted once in (tabs)/_layout.tsx as an absolute overlay.
 // Minimal by design: theme toggle + profile avatar, right-aligned; each screen keeps its own large
-// title/greeting, which scrolls behind this frosted bar. Not shown on Detail/Profile/Login (those are
+// title/greeting, which scrolls behind this bar. Not shown on Detail/Profile/Login (those are
 // root-Stack siblings of the tabs group). Reads theme + actions via atomic hooks, the same way GlassBar
 // consumes useTheme — two controls don't warrant a ViewModel.
 export function AppHeader() {
@@ -23,15 +23,15 @@ export function AppHeader() {
   const insets = useSafeAreaInsets();
 
   return (
+    // `solid` paints the bar in `colors.background`, so it blends into the screen with no seam/border.
     <GlassBar
+      solid
       style={{
         position: 'absolute',
         top: 0,
         left: 0,
         right: 0,
         paddingTop: insets.top,
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: colors.divider,
       }}
     >
       <View
