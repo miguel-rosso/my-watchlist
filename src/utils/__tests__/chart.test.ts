@@ -1,4 +1,4 @@
-import { buildCandles, buildChart, scrubCandleIndex, scrubIndex, sparkPoints } from '@/utils/chart';
+import { buildCandles, buildChart, scrubCandleIndex, scrubIndex, scrubLabel, sparkPoints } from '@/utils/chart';
 import type { OhlcBar } from '@/models/domain/instrument';
 
 describe('chart', () => {
@@ -11,6 +11,22 @@ describe('chart', () => {
     expect(up.area.endsWith('Z')).toBe(true);
     expect(up.color).toBe('#3ecf8e');
     expect(buildChart(series, false).color).toBe('#f0616d');
+  });
+
+  it('buildChart returns neutral finite geometry for an empty or single-point series', () => {
+    for (const degenerate of [[], [42]]) {
+      const c = buildChart(degenerate, true);
+      expect(c.pts).toBe('');
+      expect(c.area).toBe('');
+      expect(Number.isFinite(c.lastX)).toBe(true);
+      expect(Number.isFinite(c.lastY)).toBe(true);
+    }
+  });
+
+  it('scrubLabel does not emit Invalid Date for a single-point series (n=1)', () => {
+    const label = scrubLabel('1W', 0, 1);
+    expect(label).not.toBe('Invalid Date');
+    expect(label.length).toBeGreaterThan(0);
   });
 
   it('sparkPoints returns points and the Y of the last one', () => {

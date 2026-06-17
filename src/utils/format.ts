@@ -10,8 +10,9 @@ export function fmtNum(v: number, dp: number, locale = 'en-US') {
   return v.toLocaleString(locale, { minimumFractionDigits: dp, maximumFractionDigits: dp });
 }
 
-/** % change vs base. */
+/** % change vs base. Guards a non-finite/zero base (e.g. a -100% coin reconstructs base=Infinity → NaN). */
 export function changePct(x: Pick<Instrument, 'price' | 'base'>) {
+  if (!Number.isFinite(x.base) || x.base === 0) return 0;
   return ((x.price - x.base) / x.base) * 100;
 }
 
@@ -19,19 +20,25 @@ export function fmtPct(pct: number) {
   return (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
 }
 
-/** Big number → 1.23B / 4.56M / 7.8K. Used for Volume. */
+/** Big number → 1.23T / 4.56B / 7.8M / 9.0K. Used for market cap, volume and circulating supply, so the
+ *  Trillion tier matters: BTC's cap (~$2T) and meme supplies (SHIB ~589T) must not render as 4-digit billions. */
 export function fmtBig(n: number) {
+  if (n >= 1e12) return (n / 1e12).toFixed(2) + 'T';
   if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
   if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
   if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
   return n.toFixed(0);
 }
 
-/** Display decimal places by price magnitude: >=1 -> 2, >=0.01 -> 4, else 6. */
+/** Display decimal places by price magnitude: >=1 -> 2, >=0.01 -> 4, else adaptive up to 8dp for tiny prices
+ *  (meme/microcaps like PEPE ~1e-6 would otherwise truncate to 0.000000). Aims for ~4 significant figs down to
+ *  ~1e-6; below ~1e-8 the 8dp cap can no longer keep them (a dust-token concern, not the coins shown here). */
 export function decimalsFor(price: number): number {
+  if (!Number.isFinite(price)) return 2; // NaN/Infinity → safe dp (a NaN dp throws in toLocaleString)
   if (price >= 1) return 2;
   if (price >= 0.01) return 4;
-  return 6;
+  if (price <= 0) return 6; // guard log10(0)/negatives
+  return Math.min(8, Math.max(6, 2 - Math.floor(Math.log10(price))));
 }
 
 /** 2–4 char monogram for the avatar (strips the /quote side of a pair). */
@@ -63,9 +70,7 @@ export function sortIds(
     if (!xa || !xb) return 0;
     if (field === 'name') return xa.name.localeCompare(xb.name);
     if (field === 'price') return xb.price - xa.price;
-    const ca = (xa.price - xa.base) / xa.base;
-    const cb = (xb.price - xb.base) / xb.base;
-    return cb - ca;
+    return changePct(xb) - changePct(xa);
   });
   if (dir === 'asc') out.reverse();
   return out;

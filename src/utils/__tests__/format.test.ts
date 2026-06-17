@@ -15,7 +15,9 @@ describe('format', () => {
     expect(fmtPct(0)).toBe('+0.00%');
   });
 
-  it('fmtBig abbreviates with B/M/K suffixes', () => {
+  it('fmtBig abbreviates with T/B/M/K suffixes', () => {
+    expect(fmtBig(1.33e12)).toBe('1.33T'); // BTC-scale market cap
+    expect(fmtBig(589e12)).toBe('589.00T'); // SHIB-scale supply
     expect(fmtBig(1.5e9)).toBe('1.50B');
     expect(fmtBig(2.5e6)).toBe('2.50M');
     expect(fmtBig(7800)).toBe('7.8K');
@@ -50,12 +52,20 @@ describe('format', () => {
     expect(asc).toEqual([...desc].reverse());
   });
 
-  it('decimalsFor picks 2/4/6 dp by price magnitude', () => {
+  it('decimalsFor picks dp by magnitude, adapting for sub-1e-6 prices', () => {
     expect(decimalsFor(65000)).toBe(2);
     expect(decimalsFor(1)).toBe(2);
     expect(decimalsFor(0.42)).toBe(4);
     expect(decimalsFor(0.01)).toBe(4);
     expect(decimalsFor(0.0099)).toBe(6);
-    expect(decimalsFor(0.0000012)).toBe(6);
+    // Lock the adaptive slope's interior, not just the clamp endpoints (2 - floor(log10(price))).
+    expect(decimalsFor(1e-4)).toBe(6);
+    expect(decimalsFor(1e-5)).toBe(7);
+    // Tiny prices (e.g. PEPE ~1.2e-6) keep significant figures instead of truncating to 0.000001.
+    expect(decimalsFor(0.0000012)).toBe(8);
+    expect(decimalsFor(0)).toBe(6);
+    // Non-finite price degrades to a safe dp instead of NaN (which would throw in toLocaleString).
+    expect(decimalsFor(NaN)).toBe(2);
+    expect(decimalsFor(Infinity)).toBe(2);
   });
 });

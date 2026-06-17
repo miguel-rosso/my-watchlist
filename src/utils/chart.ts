@@ -11,6 +11,12 @@ export function buildChart(series: number[], up: boolean) {
   const W = 320;
   const H = 148;
   const p = 8;
+  // Guard a degenerate series (empty/single point): Math.min(...[]) is Infinity and i/(n-1) is i/0 = NaN,
+  // which poisons the path strings. Return neutral, finite geometry (renders nothing) like buildCandles does.
+  if (series.length < 2) {
+    const flatY = H - p;
+    return { pts: '', area: '', lastX: p, lastY: flatY, color: up ? CHART_POS : CHART_NEG, W, H, X: () => p, Y: () => flatY };
+  }
   const lo = Math.min(...series);
   const hi = Math.max(...series);
   const r = hi - lo || 1;
@@ -132,7 +138,8 @@ export function scrubIndex(x01: number, n: number) {
 export function scrubLabel(range: Range, i: number, n: number, locale = 'en-US') {
   const now = new Date();
   const span = ({ '1D': 1, '1W': 7, '1M': 30, '1Y': 365 } as const)[range] || 7;
-  const daysAgo = ((n - 1 - i) / (n - 1)) * span;
+  // Guard n<=1: (n-1) is 0 → 0/0 = NaN → Invalid Date. A single-point series labels as "now"/today.
+  const daysAgo = n > 1 ? ((n - 1 - i) / (n - 1)) * span : 0;
   const d = new Date(now.getTime() - daysAgo * 86400000);
   if (range === '1D') return d.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
   if (range === '1Y') return d.toLocaleDateString(locale, { month: 'short', year: '2-digit' });
