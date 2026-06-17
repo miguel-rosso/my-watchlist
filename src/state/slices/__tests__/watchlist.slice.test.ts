@@ -1,9 +1,46 @@
-import { buildInstruments } from '@/services/market/instruments-seed';
+import type { Instrument } from '@/models/domain/instrument';
 import { alertsInitialState } from '@/state/slices/alerts.slice';
 import { favoritesInitialState } from '@/state/slices/favorites.slice';
 import { uiInitialState } from '@/state/slices/ui.slice';
 import { watchlistInitialState } from '@/state/slices/watchlist.slice';
 import { useStore } from '@/state/store';
+
+function makeInstrument(partial: Partial<Instrument> & Pick<Instrument, 'id' | 'name'>): Instrument {
+  return {
+    symbol: `${partial.id.toUpperCase()}/USD`,
+    category: 'layer1',
+    price: 100,
+    base: 99,
+    dp: 2,
+    spark: [1, 2, 3],
+    marketCap: 1e9,
+    marketCapRank: 1,
+    volume24h: 1e8,
+    high24h: 101,
+    low24h: 98,
+    ath: 200,
+    athChangePct: -10,
+    circulatingSupply: 1e7,
+    logoUrl: 'https://x/logo.png',
+    ...partial,
+  };
+}
+
+// Covers all 10 ids in watchlistInitialState (nvda/btc/eth/aapl/xau/msft/eurusd/googl/tsla/sol) plus xrp for
+// the addWatch test. All ids must have matching entries so setSort name lookup doesn't hit undefined.
+const instruments: Instrument[] = [
+  makeInstrument({ id: 'nvda', name: 'Nvidia', price: 126, base: 121 }),
+  makeInstrument({ id: 'btc', name: 'Bitcoin', price: 67000, base: 65800 }),
+  makeInstrument({ id: 'eth', name: 'Ethereum', price: 3500, base: 3530 }),
+  makeInstrument({ id: 'aapl', name: 'Apple', price: 212, base: 210 }),
+  makeInstrument({ id: 'xau', name: 'Gold', price: 2331, base: 2316 }),
+  makeInstrument({ id: 'msft', name: 'Microsoft', price: 445, base: 443 }),
+  makeInstrument({ id: 'eurusd', name: 'EUR / USD', price: 1.085, base: 1.084 }),
+  makeInstrument({ id: 'googl', name: 'Alphabet', price: 178, base: 179 }),
+  makeInstrument({ id: 'tsla', name: 'Tesla', price: 245, base: 250 }),
+  makeInstrument({ id: 'sol', name: 'Solana', price: 150, base: 145 }),
+  makeInstrument({ id: 'xrp', name: 'Ripple', price: 0.52, base: 0.5 }),
+];
 
 // Layer: Zustand slice. Tested through the real store via getState(). The store is
 // a module singleton, so we reset the involved slices between tests and seed
@@ -16,7 +53,7 @@ describe('watchlist.slice', () => {
       ...favoritesInitialState,
       ...alertsInitialState,
       ...uiInitialState,
-      market: { instruments: buildInstruments(), status: 'ready', conn: 'live', refreshing: false, flash: {} },
+      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {} },
     });
   });
   afterEach(() => {

@@ -1,4 +1,4 @@
-import { buildInstruments } from '@/services/market/instruments-seed';
+import type { Instrument } from '@/models/domain/instrument';
 import { changePct, decimalsFor, fmtBig, fmtPct, monogram, sortIds } from '@/utils/format';
 
 // Layer: pure util. No RN environment. Tests the verbatim math/formatting from the
@@ -29,7 +29,17 @@ describe('format', () => {
   });
 
   it('sortIds sorts by name; desc=A→Z, asc reverses it (prototype semantics)', () => {
-    const list = buildInstruments();
+    const list: Instrument[] = [
+      { id: 'btc', name: 'Bitcoin', symbol: 'BTC/USD', category: 'layer1', price: 67000, base: 66000, dp: 2,
+        spark: [], marketCap: 1e12, marketCapRank: 1, volume24h: 1e10, high24h: 68000, low24h: 65000,
+        ath: 73000, athChangePct: -8, circulatingSupply: 1.9e7, logoUrl: '' },
+      { id: 'eth', name: 'Ethereum', symbol: 'ETH/USD', category: 'layer1', price: 3500, base: 3400, dp: 2,
+        spark: [], marketCap: 4e11, marketCapRank: 2, volume24h: 2e10, high24h: 3600, low24h: 3400,
+        ath: 4800, athChangePct: -27, circulatingSupply: 1.2e8, logoUrl: '' },
+      { id: 'aapl', name: 'Apple', symbol: 'AAPL', category: 'other', price: 212, base: 210, dp: 2,
+        spark: [], marketCap: 3e12, marketCapRank: 1, volume24h: 5e9, high24h: 215, low24h: 208,
+        ath: 220, athChangePct: -4, circulatingSupply: 1.5e10, logoUrl: '' },
+    ];
     const byId = (id: string) => list.find((x) => x.id === id);
     const ids = ['btc', 'eth', 'aapl'];
     // The base comparator produces the "desc" order; dir 'asc' reverses it.

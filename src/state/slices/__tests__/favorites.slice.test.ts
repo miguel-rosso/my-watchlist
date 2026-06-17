@@ -1,7 +1,35 @@
-import { buildInstruments } from '@/services/market/instruments-seed';
+import type { Instrument } from '@/models/domain/instrument';
 import { favoritesInitialState } from '@/state/slices/favorites.slice';
 import { uiInitialState } from '@/state/slices/ui.slice';
 import { useStore } from '@/state/store';
+
+function makeInstrument(partial: Partial<Instrument> & Pick<Instrument, 'id' | 'name'>): Instrument {
+  return {
+    symbol: `${partial.id.toUpperCase()}/USD`,
+    category: 'layer1',
+    price: 100,
+    base: 99,
+    dp: 2,
+    spark: [1, 2, 3],
+    marketCap: 1e9,
+    marketCapRank: 1,
+    volume24h: 1e8,
+    high24h: 101,
+    low24h: 98,
+    ath: 200,
+    athChangePct: -10,
+    circulatingSupply: 1e7,
+    logoUrl: 'https://x/logo.png',
+    ...partial,
+  };
+}
+
+const instruments: Instrument[] = [
+  makeInstrument({ id: 'btc', name: 'Bitcoin' }),
+  makeInstrument({ id: 'eth', name: 'Ethereum' }),
+  makeInstrument({ id: 'nvda', name: 'Nvidia' }),
+  makeInstrument({ id: 'eurusd', name: 'EUR / USD' }),
+];
 
 // Fake timers: showToast schedules a setTimeout(2100) that would otherwise stay pending.
 describe('favorites.slice', () => {
@@ -10,7 +38,7 @@ describe('favorites.slice', () => {
     useStore.setState({
       ...favoritesInitialState,
       ...uiInitialState,
-      market: { instruments: buildInstruments(), status: 'ready', conn: 'live', refreshing: false, flash: {} },
+      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {} },
     });
   });
   afterEach(() => {

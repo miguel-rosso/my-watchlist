@@ -1,8 +1,36 @@
 import { renderHook } from '@testing-library/react-native';
 
-import { buildInstruments } from '@/services/market/instruments-seed';
+import type { Instrument } from '@/models/domain/instrument';
 import { useStore } from '@/state/store';
 import { useWatchlistViewModel } from '@/viewmodels/use-watchlist-view-model';
+
+// Minimal Instrument fixture matching the CoinGecko-shaped domain model.
+function makeInstrument(partial: Partial<Instrument> & Pick<Instrument, 'id' | 'name'>): Instrument {
+  return {
+    symbol: `${partial.id.toUpperCase()}/USD`,
+    category: 'layer1',
+    price: 100,
+    base: 99,
+    dp: 2,
+    spark: [1, 2, 3],
+    marketCap: 1e9,
+    marketCapRank: 1,
+    volume24h: 1e8,
+    high24h: 101,
+    low24h: 98,
+    ath: 200,
+    athChangePct: -10,
+    circulatingSupply: 1e7,
+    logoUrl: 'https://x/logo.png',
+    ...partial,
+  };
+}
+
+const instruments: Instrument[] = [
+  makeInstrument({ id: 'btc', name: 'Bitcoin', price: 67000, base: 66000 }),
+  makeInstrument({ id: 'eth', name: 'Ethereum', price: 3500, base: 3520 }),
+  makeInstrument({ id: 'sol', name: 'Solana', price: 150, base: 146 }),
+];
 
 // Layer: ViewModel. renderHook of the hook (logic without UI). No provider needed:
 // the store is global and this VM doesn't use Uniwind.
@@ -12,7 +40,7 @@ describe('useWatchlistViewModel', () => {
     useStore.setState({
       watchlist: { ids: ['btc', 'eth', 'sol'], sort: 'change', sortDir: 'desc' },
       favorites: { ids: ['btc'] },
-      market: { instruments: buildInstruments(), status: 'ready', conn: 'live', refreshing: false, flash: {} },
+      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {} },
       settings: { theme: 'dark', lang: 'en' },
     });
   });
