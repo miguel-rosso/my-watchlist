@@ -63,6 +63,28 @@ describe('coingecko-api mappers', () => {
     expect(x.spark).toEqual([]); // no sparkline -> empty series
   });
 
+  it('mapMarket coalesces null price/marketCap/volume/supply to 0 with no NaN', () => {
+    const x = mapMarket({
+      ...btcDto,
+      current_price: null as unknown as number,
+      market_cap: null as unknown as number,
+      total_volume: null as unknown as number,
+      circulating_supply: null as unknown as number,
+      sparkline_in_7d: undefined,
+    });
+    expect(x.price).toBe(0);
+    expect(x.base).toBe(0);
+    expect(Number.isFinite(x.dp)).toBe(true);
+    expect(x.marketCap).toBe(0);
+    expect(x.volume24h).toBe(0);
+    expect(x.circulatingSupply).toBe(0);
+    expect(x.spark).toEqual([]);
+    // Confirm no NaN anywhere in the mapped object
+    for (const [, v] of Object.entries(x)) {
+      if (typeof v === 'number') expect(Number.isNaN(v)).toBe(false);
+    }
+  });
+
   it('sampleSpark downsamples to n evenly-spaced points', () => {
     const prices = Array.from({ length: 168 }, (_, i) => i);
     const s = sampleSpark(prices, 24);

@@ -8,14 +8,14 @@ export interface CoinMarketDTO {
   symbol: string;
   name: string;
   image: string;
-  current_price: number;
-  market_cap: number;
+  current_price: number | null;
+  market_cap: number | null;
   market_cap_rank: number | null;
-  total_volume: number;
+  total_volume: number | null;
   high_24h: number | null;
   low_24h: number | null;
   price_change_percentage_24h: number | null;
-  circulating_supply: number;
+  circulating_supply: number | null;
   ath: number;
   ath_change_percentage: number;
   // present only when called with sparkline=true

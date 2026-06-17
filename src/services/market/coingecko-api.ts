@@ -82,7 +82,7 @@ export function categoryFromSlugs(slugs: string[]): CryptoCategory {
 
 /** One /coins/markets row -> domain Instrument. category defaults to 'other' (filled by getDetail later). */
 export function mapMarket(dto: CoinMarketDTO): Instrument {
-  const price = dto.current_price;
+  const price = dto.current_price ?? 0;
   const chg24h = dto.price_change_percentage_24h ?? 0;
   const spark = dto.sparkline_in_7d ? sampleSpark(dto.sparkline_in_7d.price, 24) : [];
   return {
@@ -94,14 +94,14 @@ export function mapMarket(dto: CoinMarketDTO): Instrument {
     base: price / (1 + chg24h / 100),
     dp: decimalsFor(price),
     spark,
-    marketCap: dto.market_cap,
+    marketCap: dto.market_cap ?? 0,
     marketCapRank: dto.market_cap_rank ?? 0,
-    volume24h: dto.total_volume,
+    volume24h: dto.total_volume ?? 0,
     high24h: dto.high_24h ?? 0,
     low24h: dto.low_24h ?? 0,
     ath: dto.ath,
     athChangePct: dto.ath_change_percentage,
-    circulatingSupply: dto.circulating_supply,
+    circulatingSupply: dto.circulating_supply ?? 0,
     logoUrl: dto.image,
   };
 }
