@@ -55,16 +55,15 @@ export function FavoritesView() {
         onReorder={onReorder}
         panGesture={reorderPan}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 16, paddingBottom: layout.listBottomPad }}
+        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: layout.headerBar, paddingBottom: layout.listBottomPad }}
         initialNumToRender={10}
         maxToRenderPerBatch={8}
         windowSize={5}
         cellAnimations={{ shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 12 }}
         ListHeaderComponent={
           <View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 24, letterSpacing: -0.36, color: colors.onSurface }}>{vm.t.favorites}</Text>
-              {/* conn reflects the watchlist∪favorites poll — only meaningful once favorites are actually polled. */}
+            {/* Title now lives in the persistent AppHeader; keep the live/recon status on the right. */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', minHeight: 18 }}>
               {vm.rows.length > 0 ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                   <LiveDot live={vm.conn === 'live'} size={6} />

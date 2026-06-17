@@ -111,7 +111,7 @@ export const space = {
 export const layout = {
   tabBarHeight: 92, // floating glass tab bar incl. home-indicator zone
   listBottomPad: 108, // so content clears the floating tab bar
-  collapseThreshold: 44, // scrollY at which the collapsed header appears
+  headerBar: 44, // height of the persistent AppHeader bar (content row, below the safe-area inset)
 } as const;
 
 /** House easing curve (cubic-bezier(.2,.8,.2,1)) as Reanimated bezier args. */

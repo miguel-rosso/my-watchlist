@@ -1,5 +1,7 @@
 import { Tabs } from 'expo-router';
+import { View } from 'react-native';
 
+import { AppHeader } from '@/components/layout/app-header';
 import { TabBar } from '@/components/layout/tab-bar';
 
 // Bottom tabs with a custom floating glass tab bar; the three screens are thin routes.
@@ -13,14 +15,19 @@ import { TabBar } from '@/components/layout/tab-bar';
 // cheap virtualized re-render per 5s market tick, which the React Compiler + list virtualization absorb.
 export default function TabsLayout() {
   return (
-    <Tabs
-      detachInactiveScreens
-      screenOptions={{ headerShown: false }}
-      tabBar={(props) => <TabBar {...props} />}
-    >
-      <Tabs.Screen name="index" />
-      <Tabs.Screen name="search" />
-      <Tabs.Screen name="favorites" />
-    </Tabs>
+    <View style={{ flex: 1 }}>
+      <Tabs
+        detachInactiveScreens
+        screenOptions={{ headerShown: false }}
+        tabBar={(props) => <TabBar {...props} />}
+      >
+        <Tabs.Screen name="index" />
+        <Tabs.Screen name="search" />
+        <Tabs.Screen name="favorites" />
+      </Tabs>
+      {/* Persistent header overlay — one instance for all three tabs, painted above screen content.
+          Detail/Profile/Login are root-Stack siblings of this group, so they never show it. */}
+      <AppHeader />
+    </View>
   );
 }

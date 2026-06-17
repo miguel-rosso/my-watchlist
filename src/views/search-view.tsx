@@ -28,10 +28,8 @@ export function SearchView() {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 16, paddingBottom: layout.listBottomPad }}
+        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: layout.headerBar, paddingBottom: layout.listBottomPad }}
       >
-        <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 24, letterSpacing: -0.36, color: colors.onSurface }}>{vm.t.search}</Text>
-
         <SearchField value={vm.query} onChange={vm.setQuery} t={vm.t} />
 
         <View style={{ marginTop: 13 }}>
