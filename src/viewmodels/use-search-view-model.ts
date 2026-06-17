@@ -50,20 +50,12 @@ export function useSearchViewModel() {
     [catIds, byId],
   );
 
-  const decorate = (x: (typeof tabCoins)[number]): DecoratedInstrument => ({
-    ...x,
-    chg: changePct(x),
-    up: changePct(x) >= 0,
-    isFav: false,
-  });
-
   const topMovers = useMemo<DecoratedInstrument[]>(
     () =>
       [...tabCoins]
         .sort((a, b) => Math.abs(changePct(b)) - Math.abs(changePct(a)))
         .slice(0, 7)
-        .map(decorate),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        .map((x) => ({ ...x, chg: changePct(x), up: changePct(x) >= 0, isFav: false })),
     [tabCoins],
   );
 
