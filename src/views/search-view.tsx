@@ -28,7 +28,7 @@ export function SearchView() {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 0 + layout.headerBar, paddingBottom: layout.listBottomPad }}
+        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: layout.headerBar, paddingBottom: layout.listBottomPad }}
       >
         <SearchField value={vm.query} onChange={vm.setQuery} t={vm.t} />
 
