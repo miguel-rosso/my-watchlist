@@ -32,6 +32,19 @@ npm test                    # jest
 > The app needs a native build (`expo run:*`) because it uses native modules (blur,
 > svg, reanimated, gesture-handler). It is not an Expo-Go project.
 
+### Market data API (CoinGecko)
+
+The app fetches live crypto data from CoinGecko. A key is **optional** — without one it
+uses CoinGecko's keyless public tier (lower rate limit); the in-app mock is the offline path.
+
+1. Create a free **Demo** key at https://www.coingecko.com/en/api/pricing.
+2. `cp .env.example .env` and set `EXPO_PUBLIC_COINGECKO_API_KEY=<your-key>`.
+3. Restart Metro (`npm run start`) so the env var is re-inlined.
+
+> **`EXPO_PUBLIC_` caveat:** these vars are inlined into the JS bundle at build time and are
+> **shipped to clients** — never put a secret/server key here. The CoinGecko Demo key is
+> client-safe (read-only, rate-limited); a Pro/secret key must live behind a backend proxy.
+
 **Login:** any email/password works (or "Use Face ID"). 16% of market loads fail on
 purpose — the error screen's "Try again" forces success.
 
