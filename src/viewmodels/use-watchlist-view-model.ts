@@ -3,7 +3,6 @@ import { useMemo } from 'react';
 import { useStrings } from '@/i18n/use-strings';
 import { useFavoritesActions, useFavIds } from '@/state/hooks/use-favorites';
 import { useConn, useInstruments, useMarketActions, useRefreshing, useStatus } from '@/state/hooks/use-market';
-import { useSettingsActions, useTheme } from '@/state/hooks/use-settings';
 import { useUiActions } from '@/state/hooks/use-ui';
 import { useSort, useSortDir, useWatchIds, useWatchlistActions } from '@/state/hooks/use-watchlist';
 import { decorateRows } from '@/utils/instrument-display';
@@ -18,12 +17,10 @@ export function useWatchlistViewModel() {
   const status = useStatus();
   const conn = useConn();
   const refreshing = useRefreshing();
-  const theme = useTheme();
   const { t, lang, locale } = useStrings();
 
   const { setSort, removeWatch, reorder } = useWatchlistActions();
   const { toggleFav } = useFavoritesActions();
-  const { toggleTheme } = useSettingsActions();
   const { refresh, loadData } = useMarketActions();
   const { openPeek } = useUiActions();
 
@@ -40,7 +37,6 @@ export function useWatchlistViewModel() {
     t,
     lang,
     locale,
-    theme,
     status,
     conn,
     refreshing,
@@ -55,6 +51,5 @@ export function useWatchlistViewModel() {
     refresh,
     retry: () => loadData(true),
     openPeek,
-    toggleTheme,
   };
 }
