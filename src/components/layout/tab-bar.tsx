@@ -7,8 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStrings } from '@/i18n/use-strings';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
-import { GlassBar } from './glass-bar';
-import { PressableScale } from './ui/pressable-scale';
+import { GlassBar } from '@/components/layout/glass-bar';
+import { PressableScale } from '@/components/ui/pressable-scale';
 
 // Floating frosted tab bar: Watchlist / Search / Favorites. Active = gold; the
 // favorites star fills when active. Driven by the navigator state (the router owns

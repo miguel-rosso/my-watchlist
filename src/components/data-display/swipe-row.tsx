@@ -13,7 +13,7 @@ import Animated, {
 
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-import { AnimatedPressable, usePressScale } from './ui/press-scale';
+import { AnimatedPressable, usePressScale } from '@/components/ui/press-scale';
 
 // A watchlist row with swipe-to-action, tap, and an OPTIONAL long-press:
 //   swipe RIGHT (≥ +66px) → favorite     swipe LEFT (≤ −66px) → remove

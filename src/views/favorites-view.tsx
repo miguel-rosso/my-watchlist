@@ -11,8 +11,9 @@ import ReorderableList, {
 } from 'react-native-reorderable-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AssetRow, StarButton } from '@/components/asset-row';
+import { AssetRow } from '@/components/data-display/asset-row';
 import { PressableScale } from '@/components/ui/pressable-scale';
+import { StarButton } from '@/components/ui/star-button';
 import type { Strings } from '@/i18n/strings';
 import { interp } from '@/i18n/strings';
 import type { DecoratedInstrument } from '@/models/domain/instrument';

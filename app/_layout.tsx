@@ -10,9 +10,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AlertSheet } from '@/components/alert-sheet';
-import { Peek } from '@/components/peek';
-import { Toast } from '@/components/toast';
+import { AlertSheet } from '@/components/overlay/alert-sheet';
+import { Peek } from '@/components/overlay/peek';
+import { Toast } from '@/components/feedback/toast';
 import { useHydrated, useScreen } from '@/state/hooks/use-session';
 import { useTheme } from '@/state/hooks/use-settings';
 import { useThemeColors } from '@/theme/use-theme-colors';

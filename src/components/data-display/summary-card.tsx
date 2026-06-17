@@ -7,9 +7,9 @@ import { interp, type Strings } from '@/i18n/strings';
 import { fonts, radius } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { fmtPct } from '@/utils/format';
-import { GlowBlob } from './glow-backdrop';
-import { LiveDot } from './live-dot';
-import { useCountUp } from './use-count-up';
+import { GlowBlob } from '@/components/decoration/glow-backdrop';
+import { LiveDot } from '@/components/feedback/live-dot';
+import { useCountUp } from '@/hooks/use-count-up';
 
 // WATCHLIST · 24H AVG card — rebuilt 1:1 from the prototype markup (158deg
 // surface2→surface gradient, top-left radial highlight, 55% shimmer; the avg % and

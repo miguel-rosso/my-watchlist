@@ -12,8 +12,8 @@ import { useInstrument } from '@/state/hooks/use-market';
 import { useAlertSheet, useUiActions } from '@/state/hooks/use-ui';
 import { fonts, radius } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
-import { Avatar } from './avatar';
-import { PressableScale } from './ui/pressable-scale';
+import { Avatar } from '@/components/data-display/avatar';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { fmtNum, monogram } from '@/utils/format';
 
 // Over-estimate the sheet height so translateY fully hides it when closed (sheetUp

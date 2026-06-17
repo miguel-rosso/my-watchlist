@@ -21,15 +21,16 @@ import ReorderableList, {
 } from 'react-native-reorderable-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AssetRow, StarButton } from '@/components/asset-row';
-import { GlassBar } from '@/components/glass-bar';
-import { HeaderGlow } from '@/components/glow-backdrop';
-import { NewsList } from '@/components/news-list';
-import { ProfileAvatar } from '@/components/profile-avatar';
-import { Skeleton } from '@/components/skeleton';
-import { SummaryCard } from '@/components/summary-card';
-import { SwipeRow } from '@/components/swipe-row';
-import { Ticker } from '@/components/ticker';
+import { AssetRow } from '@/components/data-display/asset-row';
+import { StarButton } from '@/components/ui/star-button';
+import { GlassBar } from '@/components/layout/glass-bar';
+import { HeaderGlow } from '@/components/decoration/glow-backdrop';
+import { NewsList } from '@/components/data-display/news-list';
+import { ProfileAvatar } from '@/components/data-display/profile-avatar';
+import { Skeleton } from '@/components/feedback/skeleton';
+import { SummaryCard } from '@/components/data-display/summary-card';
+import { SwipeRow } from '@/components/data-display/swipe-row';
+import { Ticker } from '@/components/data-display/ticker';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import type { Strings } from '@/i18n/strings';
 import type { DecoratedInstrument, Instrument } from '@/models/domain/instrument';

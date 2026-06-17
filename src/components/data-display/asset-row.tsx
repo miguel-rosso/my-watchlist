@@ -1,4 +1,3 @@
-import { Star } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -7,9 +6,8 @@ import { useFlashDir } from '@/state/hooks/use-market';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { fmtPct, fmtPrice, monogram } from '@/utils/format';
-import { Avatar } from './avatar';
-import { Sparkline } from './sparkline';
-import { PressableScale } from './ui/pressable-scale';
+import { Avatar } from '@/components/data-display/avatar';
+import { Sparkline } from '@/components/chart/sparkline';
 
 // Shared row content: avatar · name/symbol · (sparkline) · odometer price + % · trailing.
 // Reused by watchlist (inside SwipeRow), favorites and search (search hides the spark
@@ -87,15 +85,5 @@ export function AssetRow({
 
       {trailing}
     </View>
-  );
-}
-
-// Gold star toggle (filled when active).
-export function StarButton({ active, onPress }: { active: boolean; onPress: () => void }) {
-  const colors = useThemeColors();
-  return (
-    <PressableScale onPress={onPress} scaleAmount={0.18} style={{ padding: 5 }} hitSlop={6}>
-      <Star size={19} color={active ? colors.primary : colors.onSurfaceFaint} fill={active ? colors.primary : 'transparent'} strokeWidth={1.5} />
-    </PressableScale>
   );
 }

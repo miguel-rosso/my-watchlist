@@ -16,8 +16,8 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 import { sparkPoints } from '@/utils/chart';
 import { changePct, fmtPct, fmtPrice, monogram } from '@/utils/format';
 import { selectHaptic } from '@/utils/haptics';
-import { Avatar } from './avatar';
-import { GlassBar } from './glass-bar';
+import { Avatar } from '@/components/data-display/avatar';
+import { GlassBar } from '@/components/layout/glass-bar';
 
 // Long-press peek preview: a centered card over a blurred dim backdrop. Store-driven
 // (`ui.peekId`). Tap the backdrop to close.

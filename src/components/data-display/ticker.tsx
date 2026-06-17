@@ -4,7 +4,7 @@ import type { Instrument } from '@/models/domain/instrument';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { changePct, fmtPct, fmtPrice, monogram } from '@/utils/format';
-import { Marquee } from './marquee';
+import { Marquee } from '@/components/data-display/marquee';
 
 // The marquee ticker: symbol · price · % chips scrolling infinitely. Used in the
 // ticker bar and (compact) in the collapsed header.

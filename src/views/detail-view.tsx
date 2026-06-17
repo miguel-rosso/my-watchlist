@@ -14,15 +14,15 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Avatar } from '@/components/avatar';
-import { CandleChart } from '@/components/candle-chart';
-import { DetailChart } from '@/components/detail-chart';
-import { GlassBar } from '@/components/glass-bar';
-import { GlowBlob } from '@/components/glow-backdrop';
-import { NewsList } from '@/components/news-list';
-import { Odometer } from '@/components/odometer';
-import { useCountUp } from '@/components/use-count-up';
-import { Segmented } from '@/components/segmented';
+import { Avatar } from '@/components/data-display/avatar';
+import { CandleChart } from '@/components/chart/candle-chart';
+import { DetailChart } from '@/components/chart/detail-chart';
+import { GlassBar } from '@/components/layout/glass-bar';
+import { GlowBlob } from '@/components/decoration/glow-backdrop';
+import { NewsList } from '@/components/data-display/news-list';
+import { Odometer } from '@/components/data-display/odometer';
+import { useCountUp } from '@/hooks/use-count-up';
+import { Segmented } from '@/components/ui/segmented';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import type { Range } from '@/models/domain/instrument';
 import { layout, fonts } from '@/theme/tokens';

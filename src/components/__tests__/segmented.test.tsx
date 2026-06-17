@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react-native';
 
-import { Segmented } from '@/components/segmented';
+import { Segmented } from '@/components/ui/segmented';
 
 // useThemeColors lee CSS vars del global.css vía Uniwind, que no se procesan bajo Jest.
 // Los componentes que consumen el tema lo mockean (no testeamos color, sí comportamiento).

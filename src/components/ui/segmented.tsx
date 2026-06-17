@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
-import { PressableScale } from './ui/pressable-scale';
+import { PressableScale } from '@/components/ui/pressable-scale';
 
 // Pill / range controls used across the app (sort, category filter, chart range,
 // list/map and line/candle toggles). Two flavors:

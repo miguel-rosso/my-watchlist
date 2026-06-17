@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 
-import { TabBar } from '@/components/tab-bar';
+import { TabBar } from '@/components/layout/tab-bar';
 
 // Bottom tabs with a custom floating glass tab bar. The three screens are thin
 // routes that each render their View.

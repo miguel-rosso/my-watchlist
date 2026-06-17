@@ -5,8 +5,8 @@ import { InteractionManager, Platform, ScrollView, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Rect } from 'react-native-svg';
 
-import { ConfirmDialog } from '@/components/confirm-dialog';
-import { ProfileAvatar } from '@/components/profile-avatar';
+import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
+import { ProfileAvatar } from '@/components/data-display/profile-avatar';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import type { Lang } from '@/i18n/strings';
 import { fonts } from '@/theme/tokens';

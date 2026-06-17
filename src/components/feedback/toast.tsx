@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useToast } from '@/state/hooks/use-ui';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
-import { GlassBar } from './glass-bar';
+import { GlassBar } from '@/components/layout/glass-bar';
 import type { ToastKind } from '@/state/slices/ui.slice';
 
 // Bottom-center frosted pill, fired on add/remove/favorite/alert. The store owns the

@@ -6,9 +6,9 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } 
 import Svg, { Rect } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AssetRow } from '@/components/asset-row';
-import { Heatmap } from '@/components/heatmap';
-import { Segmented } from '@/components/segmented';
+import { AssetRow } from '@/components/data-display/asset-row';
+import { Heatmap } from '@/components/data-display/heatmap';
+import { Segmented } from '@/components/ui/segmented';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import type { Strings } from '@/i18n/strings';
 import type { DecoratedInstrument } from '@/models/domain/instrument';
