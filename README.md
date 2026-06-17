@@ -34,8 +34,8 @@ npm test                    # jest
 
 ### Market data API (CoinGecko)
 
-The app fetches live crypto data from CoinGecko. A key is **optional** — without one it
-uses CoinGecko's keyless public tier (lower rate limit); the in-app mock is the offline path.
+Without a key the app runs on the **bundled mock feed** (fully functional offline). Set
+`EXPO_PUBLIC_COINGECKO_API_KEY` to a free CoinGecko Demo key for live data.
 
 1. Create a free **Demo** key at https://www.coingecko.com/en/api/pricing.
 2. `cp .env.example .env` and set `EXPO_PUBLIC_COINGECKO_API_KEY=<your-key>`.

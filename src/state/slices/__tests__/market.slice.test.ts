@@ -67,12 +67,69 @@ describe('market.slice', () => {
     expect(typeof btc.description).toBe('string');
   });
 
-  it('conn flips to recon after a failed poll and back to live on success', async () => {
-    // Inject an api whose getMarkets rejects to simulate a poll failure.
+  it('loadDetail is cached: same id+range triggers the api only once', async () => {
+    useStore.getState().marketActions.loadData();
+    await jest.runOnlyPendingTimersAsync();
+
+    let callCount = 0;
+    const instrumented = createMockApi();
+    const origGetCandles = instrumented.getCandles.bind(instrumented);
+    instrumented.getCandles = (...args) => { callCount++; return origGetCandles(...args); };
+    __setMarketApi(instrumented);
+
+    useStore.getState().marketActions.loadDetail('bitcoin', '1W');
+    await jest.runOnlyPendingTimersAsync();
+    expect(callCount).toBe(1);
+
+    // Second call with the same range must be a no-op (cache hit).
+    useStore.getState().marketActions.loadDetail('bitcoin', '1W');
+    await jest.runOnlyPendingTimersAsync();
+    expect(callCount).toBe(1);
+  });
+
+  it('loadDetail for a second range fetches candles/history but skips getDetail when description exists', async () => {
+    useStore.getState().marketActions.loadData();
+    await jest.runOnlyPendingTimersAsync();
+
+    let detailCount = 0;
+    const instrumented = createMockApi();
+    const origGetDetail = instrumented.getDetail.bind(instrumented);
+    instrumented.getDetail = (...args) => { detailCount++; return origGetDetail(...args); };
+    __setMarketApi(instrumented);
+
+    // First range fetch — getDetail called once to populate description.
+    useStore.getState().marketActions.loadDetail('bitcoin', '1W');
+    await jest.runOnlyPendingTimersAsync();
+    expect(detailCount).toBe(1);
+
+    // New range — description already present, getDetail must NOT be called again.
+    useStore.getState().marketActions.loadDetail('bitcoin', '1M');
+    await jest.runOnlyPendingTimersAsync();
+    expect(detailCount).toBe(1);
+  });
+
+  it('browseCategory("defi") tags fetched instruments with category "defi"', async () => {
+    useStore.getState().marketActions.browseCategory('defi');
+    await jest.runOnlyPendingTimersAsync();
+    const ids = useStore.getState().market.categoryIds.defi ?? [];
+    expect(ids.length).toBeGreaterThan(0);
+    const instruments = useStore.getState().market.instruments.filter((x) => ids.includes(x.id));
+    expect(instruments.every((x) => x.category === 'defi')).toBe(true);
+  });
+
+  it('conn flips to recon after two consecutive failed polls and back to live on success', async () => {
+    // Inject an api whose getMarkets rejects to simulate consecutive poll failures.
     const failing = createMockApi();
     failing.getMarkets = () => Promise.reject(new Error('down'));
     __setMarketApi(failing);
     useStore.setState({ market: { ...useStore.getState().market, status: 'ready' } });
+
+    // One failure → still 'live' (failStreak=1, threshold is >=2).
+    useStore.getState().marketActions.refresh();
+    await jest.runOnlyPendingTimersAsync();
+    expect(useStore.getState().market.conn).toBe('live');
+
+    // Second consecutive failure → flips to 'recon'.
     useStore.getState().marketActions.refresh();
     await jest.runOnlyPendingTimersAsync();
     expect(useStore.getState().market.conn).toBe('recon');

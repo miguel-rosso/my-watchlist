@@ -136,7 +136,7 @@ export const createMarketSlice: SliceCreator = (set, get) => ({
           devLog?.state('market/refresh failed', e);
           failStreak += 1;
           set(
-            (s) => ({ market: { ...s.market, refreshing: false, conn: failStreak >= 1 ? 'recon' : s.market.conn } }),
+            (s) => ({ market: { ...s.market, refreshing: false, conn: failStreak >= 2 ? 'recon' : s.market.conn } }),
             false,
             'market/refreshError',
           );
@@ -168,12 +168,18 @@ export const createMarketSlice: SliceCreator = (set, get) => ({
       api
         .getMarkets(opts)
         .then((list) => {
+          // Tag each coin with its browse category when filtering by a specific cat.
+          // Coins fetched by id (watchlist/addSearched) stay 'other' until getDetail refines them.
+          const tagged =
+            cat !== 'all'
+              ? list.map((x) => ({ ...x, category: cat as import('@/models/domain/instrument').CryptoCategory }))
+              : list;
           set(
             (s) => ({
               market: {
                 ...s.market,
-                instruments: upsert(s.market.instruments, list),
-                categoryIds: { ...s.market.categoryIds, [cat]: list.map((x) => x.id) },
+                instruments: upsert(s.market.instruments, tagged),
+                categoryIds: { ...s.market.categoryIds, [cat]: tagged.map((x) => x.id) },
               },
             }),
             false,
@@ -212,8 +218,21 @@ export const createMarketSlice: SliceCreator = (set, get) => ({
     },
 
     loadDetail(id, range) {
-      Promise.all([api.getCandles(id, range), api.getHistory(id, range), api.getDetail(id)])
+      const inst = get().market.instruments.find((x) => x.id === id);
+      // Cache guard: both series for this range already present → skip entirely.
+      if (inst?.candles?.[range] && inst?.history?.[range]) return;
+      // Fetch candles+history for the new range; only call getDetail when description is absent.
+      const detailNeeded = !inst?.description;
+      const tasks: [Promise<unknown>, Promise<unknown>, Promise<unknown> | Promise<null>] = [
+        api.getCandles(id, range),
+        api.getHistory(id, range),
+        detailNeeded ? api.getDetail(id) : Promise.resolve(null),
+      ];
+      Promise.all(tasks)
         .then(([candles, history, detail]) => {
+          const c = candles as Awaited<ReturnType<typeof api.getCandles>>;
+          const h = history as Awaited<ReturnType<typeof api.getHistory>>;
+          const d = detail as Awaited<ReturnType<typeof api.getDetail>> | null;
           set(
             (s) => ({
               market: {
@@ -222,11 +241,10 @@ export const createMarketSlice: SliceCreator = (set, get) => ({
                   x.id === id
                     ? {
                         ...x,
-                        candles: { ...x.candles, [range]: candles },
-                        history: { ...x.history, [range]: history.closes },
-                        volumes: { ...x.volumes, [range]: history.volumes },
-                        description: detail.description,
-                        category: detail.category,
+                        candles: { ...x.candles, [range]: c },
+                        history: { ...x.history, [range]: h.closes },
+                        volumes: { ...x.volumes, [range]: h.volumes },
+                        ...(d ? { description: d.description, category: d.category } : {}),
                       }
                     : x,
                 ),

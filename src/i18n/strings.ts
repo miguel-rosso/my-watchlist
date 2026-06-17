@@ -71,6 +71,8 @@ export interface Strings {
   catDefi: string;
   catStablecoin: string;
   catMeme: string;
+  catExchange: string;
+  catOther: string;
   aboutLayer1: string;
   aboutDefi: string;
   aboutStablecoin: string;
@@ -186,6 +188,8 @@ export const T: Record<Lang, Strings> = {
     catDefi: 'DeFi',
     catStablecoin: 'Stablecoins',
     catMeme: 'Meme',
+    catExchange: 'Exchange',
+    catOther: 'Other',
     aboutLayer1: 'A layer-1 blockchain providing the base settlement layer for its own ecosystem of apps and tokens.',
     aboutDefi: 'A decentralized-finance protocol offering on-chain lending, trading or yield without intermediaries.',
     aboutStablecoin: 'A stablecoin designed to track a reference value, typically the US dollar, for low-volatility settlement.',
@@ -299,6 +303,8 @@ export const T: Record<Lang, Strings> = {
     catDefi: 'DeFi',
     catStablecoin: 'Estables',
     catMeme: 'Meme',
+    catExchange: 'Exchange',
+    catOther: 'Otro',
     aboutLayer1: 'Una blockchain de capa 1 que aporta la capa base de liquidación para su propio ecosistema de apps y tokens.',
     aboutDefi: 'Un protocolo de finanzas descentralizadas con préstamos, intercambio o rendimiento on-chain sin intermediarios.',
     aboutStablecoin: 'Una stablecoin diseñada para seguir un valor de referencia, normalmente el dólar, con baja volatilidad.',
