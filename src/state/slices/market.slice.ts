@@ -1,11 +1,15 @@
 import type { StateCreator } from 'zustand';
 
-import type { Instrument } from '@/models/domain/instrument';
-import { applyTick, createMockApi, type MarketApi } from '@/services/market/market-api';
+import { AppState } from 'react-native';
+import Constants from 'expo-constants';
+import type { Instrument, Range } from '@/models/domain/instrument';
+import { createCoinGeckoApi, CATEGORY_SLUGS } from '@/services/market/coingecko-api';
+import { createMockApi, type MarketApi, type SearchResult } from '@/services/market/market-api';
+import { devLog } from '@/utils/dev-log';
 import type { RootState } from '../types';
 
-// The feed: live instruments + loading/connection states. Prototype logic (loadData/refresh/tick/startFeed)
-// split across state and actions.
+// The feed: live instruments (ARRAY, deduped by id) + load/connection/search state. conn is DERIVED from
+// poll outcomes (consecutive failures -> 'recon', a success -> 'live'); there is NO synthetic recon timer.
 export type Status = 'idle' | 'loading' | 'ready' | 'error';
 export type Conn = 'live' | 'recon';
 
@@ -17,13 +21,20 @@ export interface MarketSlice {
     refreshing: boolean;
     /** Direction of the last tick per id (for the green/red 750ms flash). */
     flash: Record<string, 'up' | 'down'>;
+    /** Browse results per category key ('all'|'layer1'|...), as id lists into instruments. */
+    categoryIds: Partial<Record<string, string[]>>;
+    searchResults: SearchResult[];
+    searching: boolean;
   };
   marketActions: {
     loadData: (force?: boolean) => void;
     refresh: () => void;
-    tick: () => void;
     startFeed: () => void;
     stopFeed: () => void;
+    browseCategory: (cat: string) => void;
+    runSearch: (query: string) => void;
+    addSearched: (id: string) => void;
+    loadDetail: (id: string, range: Range) => void;
   };
 }
 
@@ -35,94 +46,112 @@ type SliceCreator = StateCreator<
 >;
 
 export const marketInitialState: Pick<MarketSlice, 'market'> = {
-  market: { instruments: [], status: 'idle', conn: 'live', refreshing: false, flash: {} },
+  market: {
+    instruments: [],
+    status: 'idle',
+    conn: 'live',
+    refreshing: false,
+    flash: {},
+    categoryIds: {},
+    searchResults: [],
+    searching: false,
+  },
 };
 
-// Feed plumbing OUTSIDE the store: timers and handles aren't serializable and must not trigger re-renders.
-// Mirrors the prototype's module-level `api`/`unsub`.
-let api: MarketApi = createMockApi();
+// Feed plumbing OUTSIDE the store: timers/handles aren't serializable and must not trigger re-renders.
+const apiKey = (Constants.expoConfig?.extra?.coingeckoApiKey as string | undefined) || undefined;
+let api: MarketApi = apiKey ? createCoinGeckoApi(apiKey) : createMockApi();
 let unsub: (() => void) | null = null;
 let flashTimer: ReturnType<typeof setTimeout> | null = null;
-let connTimer: ReturnType<typeof setTimeout> | null = null;
+let failStreak = 0; // consecutive poll failures; drives conn
 
-const RECON_EVERY = () => 24000 + Math.random() * 16000; // every 24–40s
-const RECON_FOR = 2600; // lasts 2.6s
+/** Test seam: swap the api before each test (inject createMockApi). */
+export function __setMarketApi(next: MarketApi): void {
+  api = next;
+}
+
+// Merge a batch of fresh instruments into the array, dedup by id (incoming wins, preserves lazy fields).
+function upsert(prev: Instrument[], incoming: Instrument[]): Instrument[] {
+  const byId = new Map(prev.map((x) => [x.id, x]));
+  for (const x of incoming) {
+    const old = byId.get(x.id);
+    // Keep already-fetched lazy fields (history/candles/volumes/description) on top of fresh market data.
+    byId.set(x.id, old ? { ...x, history: old.history, candles: old.candles, volumes: old.volumes, description: old.description } : x);
+  }
+  return [...byId.values()];
+}
 
 export const createMarketSlice: SliceCreator = (set, get) => ({
   ...marketInitialState,
   marketActions: {
     loadData(force) {
-      if (force) api = createMockApi(0); // retry: force success (no simulated failure)
+      const m = get().market;
+      if (m.status === 'ready' && !force) return;
       set((s) => ({ market: { ...s.market, status: 'loading' } }), false, 'market/loadData');
       api
-        .getInstruments()
+        .getMarkets({ ids: get().watchlist.ids })
         .then((list) => {
-          set((s) => ({ market: { ...s.market, status: 'ready', instruments: list } }), false, 'market/loaded');
+          failStreak = 0;
+          set(
+            (s) => ({
+              market: { ...s.market, status: 'ready', conn: 'live', instruments: upsert(s.market.instruments, list) },
+            }),
+            false,
+            'market/loaded',
+          );
           get().marketActions.startFeed();
         })
-        .catch(() => set((s) => ({ market: { ...s.market, status: 'error' } }), false, 'market/error'));
+        .catch((e) => {
+          devLog?.state('market/loadData failed', e);
+          set((s) => ({ market: { ...s.market, status: 'error' } }), false, 'market/error');
+        });
     },
 
     refresh() {
       const m = get().market;
-      if (m.refreshing || m.status !== 'ready') return;
+      if (m.refreshing) return;
       set((s) => ({ market: { ...s.market, refreshing: true } }), false, 'market/refresh');
       api
-        .getInstruments()
+        .getMarkets({ ids: get().watchlist.ids })
         .then((list) => {
+          failStreak = 0;
           const byId = Object.fromEntries(list.map((x) => [x.id, x]));
           set(
-            (s) => ({
-              market: {
-                ...s.market,
-                refreshing: false,
-                instruments: s.market.instruments.map((o) =>
-                  byId[o.id] ? { ...o, price: byId[o.id].price, spark: byId[o.id].spark } : o,
-                ),
-              },
-            }),
+            (s) => {
+              const flash: Record<string, 'up' | 'down'> = {};
+              const instruments = s.market.instruments.map((o) => {
+                const n = byId[o.id];
+                if (!n) return o;
+                if (n.price !== o.price) flash[o.id] = n.price >= o.price ? 'up' : 'down';
+                return { ...o, price: n.price, base: n.base, spark: n.spark };
+              });
+              return { market: { ...s.market, refreshing: false, conn: 'live', instruments, flash } };
+            },
             false,
             'market/refreshed',
           );
+          scheduleFlashClear(set);
         })
-        .catch(() => set((s) => ({ market: { ...s.market, refreshing: false } }), false, 'market/refreshError'));
-    },
-
-    tick() {
-      set(
-        (s) => {
-          const { list, flash } = applyTick(s.market.instruments);
-          return { market: { ...s.market, instruments: list, flash } };
-        },
-        false,
-        'market/tick',
-      );
-      if (flashTimer) clearTimeout(flashTimer);
-      flashTimer = setTimeout(
-        () => set((s) => ({ market: { ...s.market, flash: {} } }), false, 'market/flashClear'),
-        750,
-      );
+        .catch((e) => {
+          devLog?.state('market/refresh failed', e);
+          failStreak += 1;
+          set(
+            (s) => ({ market: { ...s.market, refreshing: false, conn: failStreak >= 1 ? 'recon' : s.market.conn } }),
+            false,
+            'market/refreshError',
+          );
+        });
     },
 
     startFeed() {
       unsub?.();
+      // The api drives the 5s cadence; on each tick we re-poll prices via refresh() (which derives conn/flash).
+      // Treat null (initial/cold) as active; explicit 'background'/'inactive' suppress the poll.
       unsub = api.subscribe(() => {
         const s = get();
-        if (s.market.conn === 'live' && s.market.status === 'ready' && !s.market.refreshing) {
-          s.marketActions.tick();
-        }
+        const appActive = AppState.currentState !== 'background' && AppState.currentState !== 'inactive';
+        if (s.market.status === 'ready' && !s.market.refreshing && appActive) s.marketActions.refresh();
       });
-      // Connection simulation: drops to "reconnecting" for 2.6s every 24–40s.
-      const schedule = () => {
-        connTimer = setTimeout(() => {
-          set((s) => ({ market: { ...s.market, conn: 'recon' } }), false, 'market/recon');
-          connTimer = setTimeout(() => {
-            set((s) => ({ market: { ...s.market, conn: 'live' } }), false, 'market/live');
-            schedule();
-          }, RECON_FOR);
-        }, RECON_EVERY());
-      };
-      schedule();
     },
 
     stopFeed() {
@@ -132,10 +161,88 @@ export const createMarketSlice: SliceCreator = (set, get) => ({
         clearTimeout(flashTimer);
         flashTimer = null;
       }
-      if (connTimer) {
-        clearTimeout(connTimer);
-        connTimer = null;
+    },
+
+    browseCategory(cat) {
+      const opts = cat === 'all' ? { perPage: 50 } : { category: CATEGORY_SLUGS[cat as keyof typeof CATEGORY_SLUGS] };
+      api
+        .getMarkets(opts)
+        .then((list) => {
+          set(
+            (s) => ({
+              market: {
+                ...s.market,
+                instruments: upsert(s.market.instruments, list),
+                categoryIds: { ...s.market.categoryIds, [cat]: list.map((x) => x.id) },
+              },
+            }),
+            false,
+            'market/browse',
+          );
+        })
+        .catch((e) => devLog?.state('market/browseCategory failed', e));
+    },
+
+    runSearch(query) {
+      const q = query.trim();
+      if (!q) {
+        set((s) => ({ market: { ...s.market, searchResults: [], searching: false } }), false, 'market/searchClear');
+        return;
       }
+      set((s) => ({ market: { ...s.market, searching: true } }), false, 'market/searching');
+      api
+        .search(q)
+        .then((results) =>
+          set((s) => ({ market: { ...s.market, searchResults: results, searching: false } }), false, 'market/searched'),
+        )
+        .catch((e) => {
+          devLog?.state('market/runSearch failed', e);
+          set((s) => ({ market: { ...s.market, searching: false } }), false, 'market/searchError');
+        });
+    },
+
+    addSearched(id) {
+      api
+        .getMarkets({ ids: [id] })
+        .then((list) => {
+          set((s) => ({ market: { ...s.market, instruments: upsert(s.market.instruments, list) } }), false, 'market/addSearched');
+          get().watchlistActions.addWatch(id);
+        })
+        .catch((e) => devLog?.state('market/addSearched failed', e));
+    },
+
+    loadDetail(id, range) {
+      Promise.all([api.getCandles(id, range), api.getHistory(id, range), api.getDetail(id)])
+        .then(([candles, history, detail]) => {
+          set(
+            (s) => ({
+              market: {
+                ...s.market,
+                instruments: s.market.instruments.map((x) =>
+                  x.id === id
+                    ? {
+                        ...x,
+                        candles: { ...x.candles, [range]: candles },
+                        history: { ...x.history, [range]: history.closes },
+                        volumes: { ...x.volumes, [range]: history.volumes },
+                        description: detail.description,
+                        category: detail.category,
+                      }
+                    : x,
+                ),
+              },
+            }),
+            false,
+            'market/detail',
+          );
+        })
+        .catch((e) => devLog?.state('market/loadDetail failed', e));
     },
   },
 });
+
+// Clear the per-id flash 750ms after a price update (one shared timer; reset on each update).
+function scheduleFlashClear(set: Parameters<SliceCreator>[0]): void {
+  if (flashTimer) clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => set((s) => ({ market: { ...s.market, flash: {} } }), false, 'market/flashClear'), 750);
+}
