@@ -108,8 +108,8 @@ export function mapMarket(dto: CoinMarketDTO): Instrument {
     volume24h: dto.total_volume ?? 0,
     high24h: dto.high_24h ?? 0,
     low24h: dto.low_24h ?? 0,
-    ath: dto.ath,
-    athChangePct: dto.ath_change_percentage,
+    ath: dto.ath ?? 0,
+    athChangePct: dto.ath_change_percentage ?? 0,
     circulatingSupply: dto.circulating_supply ?? 0,
     logoUrl: dto.image,
   };
