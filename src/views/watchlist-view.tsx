@@ -82,13 +82,10 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
     vm.setSort(k);
   };
 
-  // Collapsed mini-ticker is PRE-MOUNTED (vs lazy near the collapse point): the lazy mount
-  // fired on frame 1-2 of a drag from the top, building a doubled ~108-Text marquee in one
-  // frame — a hitch Android can't absorb but iOS can. Pre-mounting moves it to screen mount
-  // (behind the splash); at rest the wrapper is opacity 0, no cost.
-
-  // Collapsed bar fades in in TWO stages so the ticker never gaps out: mini-ticker EARLY (as
-  // the in-flow ticker scrolls off), title + pill LATER (once the greeting has faded).
+  // The ticker is a permanently PINNED bar (see render): it sits at the exact same spot in both
+  // the expanded and collapsed header, so instead of swapping two copies we keep ONE that never
+  // moves and just collapse the header around it. The collapsed title/pill bar slides in below
+  // it; the greeting cross-fades out underneath. So the ticker is never gone — it's always there.
   const collapsedStyle = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.get(), [16, 48], [0, 1], Extrapolation.CLAMP),
     transform: [{ translateY: interpolate(scrollY.get(), [16, 48], [-14, 0], Extrapolation.CLAMP) }],
@@ -98,31 +95,24 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
   const sentiment = vm.summary.up ? CHART_POS : CHART_NEG;
   const { entering } = useReorderableListIntro();
 
-  // In-flow ticker + greeting + summary + sort scroll away as one header block; the full-bleed
-  // ticker keeps its edge-to-edge GlassBar, the rest sits in the 22px gutter.
+  // Greeting + summary + sort scroll away as one block in the 22px gutter. The ticker is NOT here
+  // — it's pinned separately (see render) so it never scrolls off; the content just clears it.
   const header = (
-    <View>
-      <GlassBar solid style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
-        <View style={{ height: 30, justifyContent: 'center' }}>
-          <Ticker items={vm.instruments} locale={vm.locale} />
-        </View>
-      </GlassBar>
-      <View style={{ paddingHorizontal: 22 }}>
-        <Animated.View style={greetingStyle}>
-          <GreetingBlock t={vm.t} locale={vm.locale} theme={vm.theme} onToggleTheme={vm.toggleTheme} onProfile={() => router.push('/profile')} />
-        </Animated.View>
-        <SummaryCard
-          avg={vm.summary.avg}
-          gainers={vm.summary.gainers}
-          decliners={vm.summary.decliners}
-          n={vm.summary.n}
-          up={vm.summary.up}
-          live={vm.conn === 'live'}
-          t={vm.t}
-        />
-        <SortRow sort={vm.sort} sortDir={vm.sortDir} t={vm.t} onSort={handleSort} reorderMode={reorderMode} onCustom={onCustom} />
-        <View style={{ height: 6 }} />
-      </View>
+    <View style={{ paddingHorizontal: 22 }}>
+      <Animated.View style={greetingStyle}>
+        <GreetingBlock t={vm.t} locale={vm.locale} theme={vm.theme} onToggleTheme={vm.toggleTheme} onProfile={() => router.push('/profile')} />
+      </Animated.View>
+      <SummaryCard
+        avg={vm.summary.avg}
+        gainers={vm.summary.gainers}
+        decliners={vm.summary.decliners}
+        n={vm.summary.n}
+        up={vm.summary.up}
+        live={vm.conn === 'live'}
+        t={vm.t}
+      />
+      <SortRow sort={vm.sort} sortDir={vm.sortDir} t={vm.t} onSort={handleSort} reorderMode={reorderMode} onCustom={onCustom} />
+      <View style={{ height: 6 }} />
     </View>
   );
 
@@ -142,7 +132,7 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
         panGesture={reorderPan}
         dragEnabled={reorderMode}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: layout.listBottomPad }}
+        contentContainerStyle={{ paddingTop: insets.top + 30, paddingBottom: layout.listBottomPad }}
         initialNumToRender={8}
         maxToRenderPerBatch={6}
         windowSize={5}
@@ -180,19 +170,20 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
         }
       />
 
-      {/* Collapsed header — its mini ticker fades in early, its title/pill later */}
-      <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0 }, collapsedStyle]} pointerEvents="none">
-        <CollapsedHeader
-          t={vm.t}
-          avg={vm.summary.avg}
-          up={vm.summary.up}
-          items={vm.instruments}
-          locale={vm.locale}
-          insetsTop={insets.top}
-          mounted
-          scrollY={scrollY}
-        />
+      {/* Collapsed title/pill bar — slides in directly below the pinned ticker as the greeting fades */}
+      <Animated.View style={[{ position: 'absolute', top: insets.top + 30, left: 0, right: 0 }, collapsedStyle]} pointerEvents="none">
+        <CollapsedHeader t={vm.t} avg={vm.summary.avg} up={vm.summary.up} scrollY={scrollY} />
       </Animated.View>
+
+      {/* Pinned ticker — ONE permanent copy at the top, identical expanded or collapsed, so it
+          never scrolls away or cross-fades. Rendered last to stay above the list and title bar. */}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }} pointerEvents="none">
+        <GlassBar solid style={{ paddingTop: insets.top, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
+          <View style={{ height: 30, justifyContent: 'center' }}>
+            <Ticker items={vm.instruments} locale={vm.locale} />
+          </View>
+        </GlassBar>
+      </View>
     </View>
   );
 }
