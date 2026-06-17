@@ -35,7 +35,7 @@ describe('watchlist.slice', () => {
       ...favoritesInitialState,
       ...alertsInitialState,
       ...uiInitialState,
-      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {}, categoryIds: {}, searchResults: [], searching: false },
+      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {}, categoryIds: {}, searchResults: [], searching: false, browsing: false },
     });
   });
   afterEach(() => {

@@ -7,6 +7,7 @@ import {
   mapHistory,
   mapMarket,
   mapOhlc,
+  POLL_MS,
   rangeToDays,
   sampleSpark,
 } from '@/services/market/coingecko-api';
@@ -151,7 +152,6 @@ describe('coingecko-api mappers', () => {
 describe('coingecko-api subscribe', () => {
   it('POLL_MS is 30000 and subscribe schedules at that interval', () => {
     jest.useFakeTimers();
-    const { POLL_MS } = require('@/services/market/coingecko-api') as typeof import('@/services/market/coingecko-api');
     expect(POLL_MS).toBe(30_000);
 
     const onTick = jest.fn();

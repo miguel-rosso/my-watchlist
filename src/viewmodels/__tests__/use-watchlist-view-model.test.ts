@@ -18,7 +18,7 @@ describe('useWatchlistViewModel', () => {
     useStore.setState({
       watchlist: { ids: ['btc', 'eth', 'sol'], sort: 'change', sortDir: 'desc' },
       favorites: { ids: ['btc'] },
-      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {}, categoryIds: {}, searchResults: [], searching: false },
+      market: { instruments, status: 'ready', conn: 'live', refreshing: false, flash: {}, categoryIds: {}, searchResults: [], searching: false, browsing: false },
       settings: { theme: 'dark', lang: 'en' },
     });
   });
