@@ -29,6 +29,8 @@ export interface MarketSlice {
   marketActions: {
     loadData: (force?: boolean) => void;
     refresh: () => void;
+    /** Silent background tick: merges prices/spark/base/flash without touching the refreshing flag. */
+    pollPrices: () => void;
     startFeed: () => void;
     stopFeed: () => void;
     browseCategory: (cat: string) => void;
@@ -146,14 +148,57 @@ export const createMarketSlice: SliceCreator = (set, get) => ({
         });
     },
 
+    pollPrices() {
+      // Silent background tick: merges new prices/spark/base/flash WITHOUT touching refreshing.
+      api
+        .getMarkets({ ids: get().watchlist.ids })
+        .then((list) => {
+          const wasRecon = get().market.conn === 'recon';
+          failStreak = 0;
+          const byId = Object.fromEntries(list.map((x) => [x.id, x]));
+          set(
+            (s) => {
+              const flash: Record<string, 'up' | 'down'> = {};
+              let changed = 0;
+              const instruments = s.market.instruments.map((o) => {
+                const n = byId[o.id];
+                if (!n) return o;
+                if (n.price !== o.price) {
+                  flash[o.id] = n.price >= o.price ? 'up' : 'down';
+                  changed += 1;
+                }
+                return { ...o, price: n.price, base: n.base, spark: n.spark };
+              });
+              devLog?.state(`market/poll: ${changed}/${instruments.length} changed`);
+              return { market: { ...s.market, conn: 'live', instruments, flash } };
+            },
+            false,
+            'market/polled',
+          );
+          if (wasRecon) devLog?.state('market/poll: conn live');
+          scheduleFlashClear(set);
+        })
+        .catch((e) => {
+          devLog?.state('market/pollPrices failed', e);
+          const wasRecon = get().market.conn === 'recon';
+          failStreak += 1;
+          set(
+            (s) => ({ market: { ...s.market, conn: failStreak >= 2 ? 'recon' : s.market.conn } }),
+            false,
+            'market/pollError',
+          );
+          if (!wasRecon && failStreak >= 2) devLog?.state('market/poll: conn recon (streak ' + failStreak + ')');
+        });
+    },
+
     startFeed() {
       unsub?.();
-      // The api drives the 5s cadence; on each tick we re-poll prices via refresh() (which derives conn/flash).
+      // The api drives the cadence; on each tick we silently merge prices via pollPrices (no spinner).
       // Treat null (initial/cold) as active; explicit 'background'/'inactive' suppress the poll.
       unsub = api.subscribe(() => {
         const s = get();
         const appActive = AppState.currentState !== 'background' && AppState.currentState !== 'inactive';
-        if (s.market.status === 'ready' && !s.market.refreshing && appActive) s.marketActions.refresh();
+        if (s.market.status === 'ready' && appActive) s.marketActions.pollPrices();
       });
     },
 

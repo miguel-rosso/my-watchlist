@@ -140,6 +140,43 @@ describe('market.slice', () => {
     expect(useStore.getState().market.conn).toBe('live');
   });
 
+  it('background feed tick (pollPrices) updates prices but leaves refreshing === false', async () => {
+    useStore.getState().marketActions.loadData();
+    await jest.runOnlyPendingTimersAsync();
+    expect(useStore.getState().market.status).toBe('ready');
+
+    // Advance the mock timer (5s on mock) — pollPrices fires, not refresh
+    jest.advanceTimersByTime(5000);
+    await jest.runOnlyPendingTimersAsync();
+
+    // refreshing must never have been set to true during a feed tick
+    expect(useStore.getState().market.refreshing).toBe(false);
+    // prices are numbers (the feed ran)
+    const btcAfter = useStore.getState().market.instruments.find((x) => x.id === 'bitcoin')!.price;
+    expect(typeof btcAfter).toBe('number');
+  });
+
+  it('user refresh() sets refreshing true during the in-flight call', async () => {
+    useStore.getState().marketActions.loadData();
+    await jest.runOnlyPendingTimersAsync();
+
+    // Use a deferred mock so we can inspect mid-flight state
+    let resolveMarkets!: (v: import('@/models/domain/instrument').Instrument[]) => void;
+    const deferred = new Promise<import('@/models/domain/instrument').Instrument[]>((res) => { resolveMarkets = res; });
+    const mockApi = createMockApi();
+    mockApi.getMarkets = () => deferred;
+    __setMarketApi(mockApi);
+
+    useStore.getState().marketActions.refresh();
+    // Mid-flight: refreshing must be true
+    expect(useStore.getState().market.refreshing).toBe(true);
+
+    // Resolve the promise
+    resolveMarkets([]);
+    await jest.runOnlyPendingTimersAsync();
+    expect(useStore.getState().market.refreshing).toBe(false);
+  });
+
   it('the 5s feed merges price+spark and sets a flash that clears after 750ms', async () => {
     useStore.getState().marketActions.loadData();
     await jest.runOnlyPendingTimersAsync(); // resolves getMarkets + startFeed
