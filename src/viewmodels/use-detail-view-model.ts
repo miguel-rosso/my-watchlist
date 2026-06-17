@@ -17,7 +17,7 @@ const CAT_LABEL: Record<CryptoCategory, keyof Strings> = {
   defi: 'catDefi',
   stablecoin: 'catStablecoin',
   meme: 'catMeme',
-  exchange: 'catDefi',
+  exchange: 'catDefi',  // exchange/other reuse existing labels until dedicated i18n keys exist
   other: 'catLayer1',
 };
 
