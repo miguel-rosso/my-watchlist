@@ -8,7 +8,7 @@ import type { RootState } from '../types';
 // All transient (not persisted). The active tab is owned by the router (Expo Router), not the store.
 export type ChartType = 'line' | 'candle';
 export type SearchView = 'list' | 'map';
-export type Cat = 'all' | 'crypto' | 'stock' | 'forex';
+export type Cat = 'all' | 'layer1' | 'defi' | 'stablecoin' | 'meme';
 export type ToastKind = 'add' | 'remove' | 'fav' | 'favoff' | 'alert' | 'faceid';
 
 /** Toast already resolved to text. `title` is localized on trigger (titleKey + lang). */
