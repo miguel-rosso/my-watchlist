@@ -7,7 +7,7 @@ import { useStore } from '@/state/store';
 // Layer: component. Query by testID; never assert on styles (Uniwind is a no-op under Jest).
 // applyTheme delegates to Uniwind/Appearance (native); mock it so toggling only flips store state.
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }), usePathname: () => '/search' }));
 jest.mock('@/theme/use-theme-colors', () => ({
   useThemeColors: () => new Proxy({}, { get: () => '#000000' }),
 }));
@@ -22,7 +22,7 @@ jest.mock('lucide-react-native', () => ({ Sun: 'Sun', Moon: 'Moon' }));
 
 describe('AppHeader', () => {
   beforeEach(() => {
-    // AppHeader only reads settings.theme, so resetting the settings slice is sufficient here.
+    // AppHeader reads settings.theme + settings.lang, so resetting the settings slice is sufficient.
     useStore.setState({ ...settingsInitialState });
     mockPush.mockClear();
   });
@@ -32,6 +32,11 @@ describe('AppHeader', () => {
     expect(useStore.getState().settings.theme).toBe('dark');
     fireEvent.press(getByTestId('app-header-theme-toggle'));
     expect(useStore.getState().settings.theme).toBe('light');
+  });
+
+  it('shows the active tab name as the title (usePathname → /search)', () => {
+    const { getByText } = render(<AppHeader />);
+    expect(getByText('Search')).toBeTruthy();
   });
 
   it('navigates to the profile screen when the avatar is pressed', () => {
