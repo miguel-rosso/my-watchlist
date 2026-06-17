@@ -1,24 +1,53 @@
 /**
- * Domain model for a financial instrument. Stable, camelCase, app-internal — travels through state/, viewmodels/ and
- * views/. A real backend would map its DTO into this in the services layer (see services/market/market-api.ts).
+ * Domain model for a financial instrument (crypto-only). Stable, camelCase, app-internal — travels through
+ * state/, viewmodels/ and views/. The services layer maps a CoinGecko DTO into this (see services/market/).
  */
 
-export type InstrumentType = 'crypto' | 'stock' | 'forex' | 'commodity' | 'index';
+export type CryptoCategory = 'layer1' | 'defi' | 'stablecoin' | 'meme' | 'exchange' | 'other';
 export type Range = '1D' | '1W' | '1M' | '1Y';
 
+/** Raw OHLC bar straight from CoinGecko /ohlc (epoch ms + open/high/low/close). */
+export interface OhlcBar {
+  t: number;
+  o: number;
+  h: number;
+  l: number;
+  c: number;
+}
+
 export interface Instrument {
+  /** CoinGecko id, e.g. 'bitcoin'. */
   id: string;
   name: string;
+  /** Display form, e.g. 'BTC/USD'. */
   symbol: string;
-  type: InstrumentType;
+  category: CryptoCategory;
   price: number;
-  /** Yesterday's reference price, for % change. */
+  /** Reference price for % change: price / (1 + chg24h/100). */
   base: number;
-  /** Decimal places for display. */
+  /** Decimal places for display (decimalsFor(price)). */
   dp: number;
-  /** Last 24 samples of the 1D series (the row sparkline). */
+  /** 24 samples derived from sparkline_in_7d (the row sparkline). */
   spark: number[];
-  history: Record<Range, number[]>;
+  marketCap: number;
+  marketCapRank: number;
+  volume24h: number;
+  high24h: number;
+  low24h: number;
+  ath: number;
+  /** ath_change_percentage — negative when below ATH. */
+  athChangePct: number;
+  circulatingSupply: number;
+  /** CoinGecko image url. */
+  logoUrl: string;
+  /** Lazy: close series per range for the line chart. */
+  history?: Partial<Record<Range, number[]>>;
+  /** Lazy: raw OHLC per range for the candle chart. */
+  candles?: Partial<Record<Range, OhlcBar[]>>;
+  /** Lazy: per-range volume series for the candle volume bars. */
+  volumes?: Partial<Record<Range, number[]>>;
+  /** Lazy: 'about' copy. */
+  description?: string;
 }
 
 /** A watchlist/search row decorated with derived display fields. */
