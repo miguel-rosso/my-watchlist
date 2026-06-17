@@ -78,15 +78,12 @@ function hashId(id: string): number {
   return h >>> 0;
 }
 
-// Live, mutable price map so subscribe() ticks drift prices that getMarkets then reflects.
-const live: Record<string, number> = Object.fromEntries(SEED.map((s) => [s.id, s.price]));
-
 function buildSpark(id: string, price: number): number[] {
   const r = rand(hashId(id));
   return Array.from({ length: 24 }, () => price * (0.97 + r() * 0.06));
 }
 
-function toInstrument(s: Seed): Instrument {
+function toInstrument(s: Seed, live: Record<string, number>): Instrument {
   const price = live[s.id];
   return {
     id: s.id,
@@ -111,7 +108,7 @@ function toInstrument(s: Seed): Instrument {
 
 const DAYS: Record<Range, number> = { '1D': 1, '1W': 7, '1M': 30, '1Y': 365 };
 
-function synthBars(id: string, range: Range): OhlcBar[] {
+function synthBars(id: string, range: Range, live: Record<string, number>): OhlcBar[] {
   const r = rand(hashId(id) ^ range.length);
   const n = range === '1D' ? 24 : range === '1W' ? 28 : range === '1M' ? 30 : 52;
   const base = live[id] ?? 100;
@@ -128,7 +125,8 @@ function synthBars(id: string, range: Range): OhlcBar[] {
 }
 
 export function createMockApi(): MarketApi {
-  const pick = (s: Seed) => toInstrument(s);
+  // Instance-local price map — each createMockApi() starts from seed prices, so test instances don't bleed.
+  const live: Record<string, number> = Object.fromEntries(SEED.map((s) => [s.id, s.price]));
   return {
     getMarkets({ ids, category, perPage }) {
       let rows = SEED;
@@ -145,7 +143,7 @@ export function createMockApi(): MarketApi {
         const cat = slugToCat[category];
         rows = cat ? SEED.filter((s) => s.cat === cat) : SEED;
       } else if (perPage) rows = [...SEED].sort((a, b) => b.cap - a.cap).slice(0, perPage);
-      return Promise.resolve(rows.map(pick));
+      return Promise.resolve(rows.map((s) => toInstrument(s, live)));
     },
 
     search(query) {
@@ -165,11 +163,11 @@ export function createMockApi(): MarketApi {
     },
 
     getCandles(id, range) {
-      return Promise.resolve(synthBars(id, range));
+      return Promise.resolve(synthBars(id, range, live));
     },
 
     getHistory(id, range) {
-      const bars = synthBars(id, range);
+      const bars = synthBars(id, range, live);
       return Promise.resolve({ closes: bars.map((b) => b.c), volumes: bars.map((b) => b.h * 1000) });
     },
 

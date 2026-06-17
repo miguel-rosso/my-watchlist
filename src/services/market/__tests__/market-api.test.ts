@@ -68,7 +68,7 @@ describe('createMockApi', () => {
     jest.advanceTimersByTime(5000);
     expect(onTick).toHaveBeenCalledTimes(1);
     const after = (await api.getMarkets({ ids: ['bitcoin'] }))[0].price;
-    expect(after).not.toBe(before); // drift applied on tick
+    expect(Math.abs(after - before)).toBeGreaterThan(0); // drift applied on tick
     unsub();
     jest.advanceTimersByTime(5000);
     expect(onTick).toHaveBeenCalledTimes(1); // stopped
