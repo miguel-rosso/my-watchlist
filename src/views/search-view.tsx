@@ -1,15 +1,18 @@
 import { useRouter } from 'expo-router';
 import { List, TrendingUp } from 'lucide-react-native';
-import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/data-display/avatar';
 import { Heatmap } from '@/components/data-display/heatmap';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { Segmented } from '@/components/ui/segmented';
 import { layout, fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { useSearchViewModel } from '@/viewmodels/use-search-view-model';
 
 import { NoMatch } from './search/no-match';
+import { AddButton } from './search/add-button';
 import { GridGlyph, SearchField, ToggleButton } from './search/search-field';
 import { SearchResultsList } from './search/search-results-list';
 
@@ -36,9 +39,10 @@ export function SearchView() {
             variant="category"
             options={[
               { key: 'all', label: vm.t.all },
-              { key: 'crypto', label: vm.t.crypto },
-              { key: 'stock', label: vm.t.stocks },
-              { key: 'forex', label: vm.t.forex },
+              { key: 'layer1', label: vm.t.catLayer1 },
+              { key: 'defi', label: vm.t.catDefi },
+              { key: 'stablecoin', label: vm.t.catStablecoin },
+              { key: 'meme', label: vm.t.catMeme },
             ]}
             value={vm.cat}
             onChange={(k) => vm.setCat(k as typeof vm.cat)}
@@ -48,15 +52,21 @@ export function SearchView() {
         {vm.isSearching ? (
           vm.results.length > 0 ? (
             <View style={{ marginTop: 16 }}>
-              <SearchResultsList
-                rows={vm.results}
-                locale={vm.locale}
-                isWatched={vm.isWatched}
-                onOpen={(id) => router.push({ pathname: '/detail', params: { id } })}
-                onPeek={vm.openPeek}
-                onToggle={vm.toggleWatch}
-                t={vm.t}
-              />
+              {vm.results.map((r) => (
+                <PressableScale
+                  key={r.id}
+                  onPress={() => router.push({ pathname: '/detail', params: { id: r.id } })}
+                  scaleAmount={0.015}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}
+                >
+                  <Avatar id={r.id} mono={r.symbol.slice(0, 2).toUpperCase()} logoUrl={r.thumb} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text numberOfLines={1} style={{ fontFamily: fonts.manrope.semibold, fontSize: 15, color: colors.onSurface }}>{r.name}</Text>
+                    <Text numberOfLines={1} style={{ fontFamily: fonts.grotesk.regular, fontSize: 12, color: colors.onSurfaceFaint, marginTop: 2 }}>{r.symbol.toUpperCase()}</Text>
+                  </View>
+                  <AddButton added={vm.isWatched(r.id)} onPress={() => vm.addSearched(r.id)} t={vm.t} />
+                </PressableScale>
+              ))}
             </View>
           ) : (
             <NoMatch t={vm.t} />
