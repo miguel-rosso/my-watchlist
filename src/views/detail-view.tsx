@@ -25,7 +25,7 @@ import { useCountUp } from '@/hooks/use-count-up';
 import { Segmented } from '@/components/ui/segmented';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import type { Range } from '@/models/domain/instrument';
-import { layout, fonts } from '@/theme/tokens';
+import { CHART_NEG, CHART_POS, layout, fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { buildCandles, scrubIndex, scrubLabel } from '@/utils/chart';
 import { fmtNum, fmtPct, monogram } from '@/utils/format';
@@ -170,7 +170,7 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
         <View style={{ position: 'relative', marginHorizontal: -22 }}>
           {/* soft sentiment glow behind the chart */}
           <View style={{ position: 'absolute', top: 40, left: 0, right: 0, alignItems: 'center', zIndex: 0 }} pointerEvents="none">
-            <GlowBlob color={vm.up ? '#3ecf8e' : '#f0616d'} size={Math.round(width * 0.62)} height={96} opacity={0.16} />
+            <GlowBlob color={vm.up ? CHART_POS : CHART_NEG} size={Math.round(width * 0.62)} height={96} opacity={0.16} />
           </View>
 
           {/* line / candle toggle group (single border on the group; buttons are borderless) */}

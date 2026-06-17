@@ -6,7 +6,7 @@
  * The chart green/red are FIXED here (the chart area reads dark in both themes).
  */
 import type { Range } from '@/models/domain/instrument';
-import { CHART_NEG, CHART_POS } from '@/theme/tokens';
+import { CHART_NEG, CHART_NEG_RGB, CHART_POS, CHART_POS_RGB } from '@/theme/tokens';
 
 /** Line chart over a 320×148 viewBox. */
 export function buildChart(series: number[], up: boolean) {
@@ -100,7 +100,7 @@ export function buildCandles(series: number[]): Candle[] {
       byH: Math.max(0.8, Y(mn) - Y(mx)).toFixed(2),
       cy: Y(c).toFixed(2),
       col: up ? CHART_POS : CHART_NEG,
-      volCol: up ? 'rgba(62,207,142,0.45)' : 'rgba(240,97,109,0.45)',
+      volCol: up ? `rgba(${CHART_POS_RGB},0.45)` : `rgba(${CHART_NEG_RGB},0.45)`,
       vy: '0',
       vh: '0',
     });

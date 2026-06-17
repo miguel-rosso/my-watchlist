@@ -5,6 +5,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, Text, Te
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PressableScale } from '@/components/ui/pressable-scale';
+import { BRAND_GOLD, BRAND_MARK_GRADIENT } from '@/theme/brand';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { useLoginViewModel } from '@/viewmodels/use-login-view-model';
@@ -109,7 +110,7 @@ function LogoMark() {
       }}
     >
       <View style={{ width: 68, height: 68, borderRadius: 20, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-        <LinearGradient colors={['#1b1f26', '#0c0e12']} start={{ x: 0, y: 0 }} end={{ x: 0.34, y: 1 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={BRAND_MARK_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 0.34, y: 1 }} style={StyleSheet.absoluteFill} />
         {/* inset top highlight (box-shadow inset 0 1px 0 rgba(255,255,255,0.06)) */}
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.06)' }} />
         <View
@@ -124,7 +125,7 @@ function LogoMark() {
             justifyContent: 'center',
           }}
         >
-          <LinearGradient colors={['#ecd49a', colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 13, height: 13, borderRadius: 4 }} />
+          <LinearGradient colors={[BRAND_GOLD, colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 13, height: 13, borderRadius: 4 }} />
         </View>
       </View>
     </View>

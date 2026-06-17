@@ -3,6 +3,7 @@
  * functions (no RN, no DOM) so they unit-test cheaply.
  */
 import type { Instrument, InstrumentType } from '@/models/domain/instrument';
+import { CHART_NEG, CHART_NEG_RGB, CHART_POS, CHART_POS_RGB } from '@/theme/tokens';
 
 /** Price formatted to the instrument's decimal places, grouped. */
 export function fmtPrice(x: Pick<Instrument, 'price' | 'dp'>, locale = 'en-US') {
@@ -109,14 +110,14 @@ export function buildHeatmap(items: Instrument[]): HeatTile[] {
   return dec.map((h, i) => {
     const mag = Math.min(1, Math.abs(h.chg) / max);
     const a = (0.12 + mag * 0.8).toFixed(3);
-    const rgb = h.up ? '62,207,142' : '240,97,109';
+    const rgb = h.up ? CHART_POS_RGB : CHART_NEG_RGB;
     const span = i < 2 && count >= 8 ? 2 : 1;
     return {
       id: h.id,
       mono: monogram(h),
       chgFmt: fmtPct(h.chg),
       bg: `rgba(${rgb},${a})`,
-      fg: mag > 0.45 ? '#ffffff' : h.up ? '#3ecf8e' : '#f0616d',
+      fg: mag > 0.45 ? '#ffffff' : h.up ? CHART_POS : CHART_NEG,
       sub: mag > 0.45 ? 'rgba(255,255,255,0.78)' : undefined,
       span,
     };

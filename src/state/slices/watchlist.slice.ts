@@ -1,6 +1,7 @@
 import type { StateCreator } from 'zustand';
 
 import { sortIds } from '@/utils/format';
+import { nameOf } from '@/state/selectors/instrument-name';
 import type { RootState } from '../types';
 
 // The watchlist: sortable ids + sort criterion. Manual ordering (reorder) cancels
@@ -38,8 +39,6 @@ export const watchlistInitialState: Pick<WatchlistSlice, 'watchlist'> = {
     sortDir: 'desc',
   },
 };
-
-const nameOf = (s: RootState, id: string) => s.market.instruments.find((x) => x.id === id)?.name ?? '';
 
 export const createWatchlistSlice: SliceCreator = (set, get) => ({
   ...watchlistInitialState,

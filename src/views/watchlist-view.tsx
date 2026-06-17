@@ -6,7 +6,6 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 import { Gesture } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
-  FadeInDown,
   interpolate,
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -34,11 +33,12 @@ import { Ticker } from '@/components/data-display/ticker';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import type { Strings } from '@/i18n/strings';
 import type { DecoratedInstrument, Instrument } from '@/models/domain/instrument';
-import { layout, fonts, radius } from '@/theme/tokens';
+import { CHART_NEG, CHART_POS, layout, fonts, radius } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { selectHaptic } from '@/utils/haptics';
 import { dateLine, fmtPct, greetingKey } from '@/utils/format';
 import { useWatchlistViewModel } from '@/viewmodels/use-watchlist-view-model';
+import { useReorderableListIntro } from '@/hooks/use-reorderable-list-intro';
 
 const COLLAPSE = layout.collapseThreshold;
 type SortKey = 'change' | 'price' | 'name';
@@ -111,14 +111,8 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
   }));
   const greetingStyle = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.get(), [0, 64], [1, 0], Extrapolation.CLAMP) }));
 
-  const sentiment = vm.summary.up ? '#3ecf8e' : '#f0616d';
-
-  // Gate the staggered entrance to the initial mount only (rows mount lazily on scroll).
-  const [introDone, setIntroDone] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => setIntroDone(true), 720);
-    return () => clearTimeout(id);
-  }, []);
+  const sentiment = vm.summary.up ? CHART_POS : CHART_NEG;
+  const { entering } = useReorderableListIntro();
 
   // In-flow ticker + greeting + summary + sort scroll away as one header block; the
   // full-bleed ticker keeps its edge-to-edge GlassBar, the rest sits in the 22px gutter.
@@ -183,7 +177,7 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
           </View>
         }
         renderItem={({ item: row, index: i }: { item: DecoratedInstrument; index: number }) => (
-          <Animated.View entering={!introDone && i < 14 ? FadeInDown.duration(480).delay(i * 40) : undefined}>
+          <Animated.View entering={entering(i)}>
             <WatchlistRow
               row={row}
               locale={vm.locale}

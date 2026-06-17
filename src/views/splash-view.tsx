@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { BRAND_GOLD } from '@/theme/brand';
 import { EASE_BEZIER, fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
@@ -72,7 +73,7 @@ export function SplashView({ onDone }: { onDone: () => void }) {
         />
         <Animated.View style={[{ position: 'absolute' }, coreStyle]}>
           <LinearGradient
-            colors={['#ecd49a', colors.primary]}
+            colors={[BRAND_GOLD, colors.primary]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={{

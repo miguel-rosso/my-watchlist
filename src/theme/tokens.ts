@@ -63,6 +63,9 @@ export function assetGradient(id: string): readonly [string, string] {
 /** Chart green/red are FIXED (the chart area reads dark in both themes). */
 export const CHART_POS = '#3ecf8e';
 export const CHART_NEG = '#f0616d';
+/** Same chart green/red as raw "r,g,b" triples for rgba() interpolation. */
+export const CHART_POS_RGB = '62,207,142';
+export const CHART_NEG_RGB = '240,97,109';
 
 /** Radii used across the prototype. */
 export const radius = {

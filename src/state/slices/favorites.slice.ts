@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand';
 
+import { nameOf } from '@/state/selectors/instrument-name';
 import type { RootState } from '../types';
 
 // Favorites: pinned ids, reorderable. No swipe (unlike the watchlist).
@@ -23,8 +24,6 @@ type SliceCreator = StateCreator<
 export const favoritesInitialState: Pick<FavoritesSlice, 'favorites'> = {
   favorites: { ids: ['btc', 'nvda', 'eurusd'] },
 };
-
-const nameOf = (s: RootState, id: string) => s.market.instruments.find((x) => x.id === id)?.name ?? '';
 
 export const createFavoritesSlice: SliceCreator = (set, get) => ({
   ...favoritesInitialState,

@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand';
 
+import { nameOf } from '@/state/selectors/instrument-name';
 import type { RootState } from '../types';
 
 // Price alerts per instrument. `price === null` = alert with no threshold set.
@@ -28,8 +29,6 @@ type SliceCreator = StateCreator<
 export const alertsInitialState: Pick<AlertsSlice, 'alerts'> = {
   alerts: { items: [] },
 };
-
-const nameOf = (s: RootState, id: string) => s.market.instruments.find((x) => x.id === id)?.name ?? '';
 
 export const createAlertsSlice: SliceCreator = (set, get) => ({
   ...alertsInitialState,

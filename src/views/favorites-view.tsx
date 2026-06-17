@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import { Star } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import ReorderableList, {
   reorderItems,
   useReorderableDrag,
@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AssetRow } from '@/components/data-display/asset-row';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { StarButton } from '@/components/ui/star-button';
+import { useReorderableListIntro } from '@/hooks/use-reorderable-list-intro';
 import type { Strings } from '@/i18n/strings';
 import { interp } from '@/i18n/strings';
 import type { DecoratedInstrument } from '@/models/domain/instrument';
@@ -31,13 +32,7 @@ export function FavoritesView() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
-  // Same first-mount gate as the watchlist: keep the staggered entrance but don't
-  // re-fire it as virtualized rows scroll into view.
-  const [introDone, setIntroDone] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => setIntroDone(true), 720);
-    return () => clearTimeout(id);
-  }, []);
+  const { entering } = useReorderableListIntro();
 
   // Vertical-only drag pan (there is no horizontal swipe here, but this keeps the reorder
   // gesture intent unambiguous and consistent with the watchlist).
@@ -72,7 +67,7 @@ export function FavoritesView() {
         }
         ListEmptyComponent={<FavoritesEmpty t={vm.t} />}
         renderItem={({ item: row, index: i }: { item: DecoratedInstrument; index: number }) => (
-          <Animated.View entering={!introDone && i < 14 ? FadeInDown.duration(480).delay(i * 40) : undefined}>
+          <Animated.View entering={entering(i)}>
             <FavoriteRow
               row={row}
               locale={vm.locale}
