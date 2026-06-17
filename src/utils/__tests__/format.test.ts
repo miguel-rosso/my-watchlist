@@ -1,5 +1,5 @@
 import { buildInstruments } from '@/services/market/instruments-seed';
-import { changePct, fmtBig, fmtPct, monogram, sortIds } from '@/utils/format';
+import { changePct, decimalsFor, fmtBig, fmtPct, monogram, sortIds } from '@/utils/format';
 
 // Layer: pure util. No RN environment. Tests the verbatim math/formatting from the
 // prototype, which feeds the whole app.
@@ -38,5 +38,14 @@ describe('format', () => {
     expect(namesDesc).toEqual([...namesDesc].sort((a, b) => a.localeCompare(b)));
     const asc = sortIds(ids, byId, 'name', 'asc');
     expect(asc).toEqual([...desc].reverse());
+  });
+
+  it('decimalsFor picks 2/4/6 dp by price magnitude', () => {
+    expect(decimalsFor(65000)).toBe(2);
+    expect(decimalsFor(1)).toBe(2);
+    expect(decimalsFor(0.42)).toBe(4);
+    expect(decimalsFor(0.01)).toBe(4);
+    expect(decimalsFor(0.0099)).toBe(6);
+    expect(decimalsFor(0.0000012)).toBe(6);
   });
 });

@@ -1,5 +1,5 @@
 /** Formatters + derived helpers (from the prototype's renderVals). Pure (no RN/DOM) for cheap unit tests. */
-import type { Instrument, InstrumentType } from '@/models/domain/instrument';
+import type { Instrument } from '@/models/domain/instrument';
 
 /** Price formatted to the instrument's decimal places, grouped. */
 export function fmtPrice(x: Pick<Instrument, 'price' | 'dp'>, locale = 'en-US') {
@@ -27,10 +27,11 @@ export function fmtBig(n: number) {
   return n.toFixed(0);
 }
 
-/** Volume multiplier per type (prototype heuristic). */
-export function volumeFor(x: Instrument) {
-  const mul = x.type === 'crypto' ? 42000 : x.type === 'stock' ? 68000 : x.type === 'forex' ? 9200000 : 120000;
-  return x.price * mul;
+/** Display decimal places by price magnitude: >=1 -> 2, >=0.01 -> 4, else 6. */
+export function decimalsFor(price: number): number {
+  if (price >= 1) return 2;
+  if (price >= 0.01) return 4;
+  return 6;
 }
 
 /** 2–4 char monogram for the avatar (strips the /quote side of a pair). */
@@ -70,4 +71,3 @@ export function sortIds(
   return out;
 }
 
-export type { InstrumentType };
