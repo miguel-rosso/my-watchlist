@@ -30,3 +30,6 @@ export const useSearchResults = (): SearchResult[] => useStore((s) => s.market.s
 
 /** Whether a search request is in flight. */
 export const useSearching = (): boolean => useStore((s) => s.market.searching);
+
+/** Whether a browseCategory request is in flight. */
+export const useBrowsing = (): boolean => useStore((s) => s.market.browsing);

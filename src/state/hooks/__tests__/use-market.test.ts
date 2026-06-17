@@ -3,6 +3,7 @@ import { act } from 'react';
 
 import type { SearchResult } from '@/services/market/market-api';
 import {
+  useBrowsing,
   useCategoryIds,
   useSearchResults,
   useSearching,
@@ -51,5 +52,15 @@ describe('use-market hooks', () => {
   it('useInstruments stays an empty array on init (regression on the new shape)', () => {
     const { result } = renderHook(() => useInstruments());
     expect(result.current).toEqual([]);
+  });
+
+  it('useBrowsing reflects the browsing flag', () => {
+    const { result, rerender } = renderHook(() => useBrowsing());
+    expect(result.current).toBe(false);
+    act(() => {
+      useStore.setState((s) => ({ market: { ...s.market, browsing: true } }));
+    });
+    rerender({});
+    expect(result.current).toBe(true);
   });
 });

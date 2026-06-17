@@ -25,6 +25,7 @@ export interface MarketSlice {
     categoryIds: Partial<Record<string, string[]>>;
     searchResults: SearchResult[];
     searching: boolean;
+    browsing: boolean;
   };
   marketActions: {
     loadData: (force?: boolean) => void;
@@ -57,6 +58,7 @@ export const marketInitialState: Pick<MarketSlice, 'market'> = {
     categoryIds: {},
     searchResults: [],
     searching: false,
+    browsing: false,
   },
 };
 
@@ -213,6 +215,7 @@ export const createMarketSlice: SliceCreator = (set, get) => ({
 
     browseCategory(cat) {
       const opts = cat === 'all' ? { perPage: 50 } : { category: CATEGORY_SLUGS[cat as keyof typeof CATEGORY_SLUGS] };
+      set((s) => ({ market: { ...s.market, browsing: true } }), false, 'market/browsing');
       api
         .getMarkets(opts)
         .then((list) => {
@@ -226,6 +229,7 @@ export const createMarketSlice: SliceCreator = (set, get) => ({
             (s) => ({
               market: {
                 ...s.market,
+                browsing: false,
                 instruments: upsert(s.market.instruments, tagged),
                 categoryIds: { ...s.market.categoryIds, [cat]: tagged.map((x) => x.id) },
               },
@@ -234,7 +238,10 @@ export const createMarketSlice: SliceCreator = (set, get) => ({
             'market/browse',
           );
         })
-        .catch((e) => devLog?.state('market/browseCategory failed', e));
+        .catch((e) => {
+          devLog?.state('market/browseCategory failed', e);
+          set((s) => ({ market: { ...s.market, browsing: false } }), false, 'market/browseError');
+        });
     },
 
     runSearch(query) {

@@ -117,6 +117,32 @@ describe('market.slice', () => {
     expect(instruments.every((x) => x.category === 'defi')).toBe(true);
   });
 
+  it('browseCategory sets browsing true during fetch and false on success', async () => {
+    let resolveMarkets!: (v: import('@/models/domain/instrument').Instrument[]) => void;
+    const deferred = new Promise<import('@/models/domain/instrument').Instrument[]>((res) => { resolveMarkets = res; });
+    const mockApi = createMockApi();
+    mockApi.getMarkets = () => deferred;
+    __setMarketApi(mockApi);
+
+    useStore.getState().marketActions.browseCategory('layer1');
+    expect(useStore.getState().market.browsing).toBe(true);
+
+    resolveMarkets([]);
+    await jest.runOnlyPendingTimersAsync();
+    expect(useStore.getState().market.browsing).toBe(false);
+    expect(useStore.getState().market.categoryIds.layer1).toBeDefined();
+  });
+
+  it('browseCategory sets browsing false on error', async () => {
+    const mockApi = createMockApi();
+    mockApi.getMarkets = () => Promise.reject(new Error('fail'));
+    __setMarketApi(mockApi);
+
+    useStore.getState().marketActions.browseCategory('defi');
+    await jest.runOnlyPendingTimersAsync();
+    expect(useStore.getState().market.browsing).toBe(false);
+  });
+
   it('conn flips to recon after two consecutive failed polls and back to live on success', async () => {
     // Inject an api whose getMarkets rejects to simulate consecutive poll failures.
     const failing = createMockApi();
