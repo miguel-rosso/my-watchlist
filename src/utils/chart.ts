@@ -3,7 +3,7 @@
  * buildCandles / sparkP); feed the returned strings to react-native-svg <Polyline>/<Path>/<Rect>.
  * Chart green/red are FIXED (the chart area reads dark in both themes).
  */
-import type { Range } from '@/models/domain/instrument';
+import type { OhlcBar, Range } from '@/models/domain/instrument';
 import { CHART_NEG, CHART_NEG_RGB, CHART_POS, CHART_POS_RGB } from '@/theme/tokens';
 
 /** Line chart over a 320×148 viewBox. */
@@ -55,72 +55,51 @@ export interface Candle {
   volCol: string;
 }
 
-// Seeded LCG (9301/49297/233280) → deterministic candle wick jitter + volume bars.
-const makeLcg = (seed: number) => () => {
-  seed = (seed * 9301 + 49297) % 233280;
-  return seed / 233280;
-};
 
-/** Candlesticks + volume bars over the same 320×148 chart area (viewBox to 186). */
-export function buildCandles(series: number[]): Candle[] {
+/** Candlesticks + volume bars over the same 320×148 chart area (volume strip below, viewBox to 186).
+ *  Uses REAL OHLC bars and REAL per-bar volumes (normalized to the max). */
+export function buildCandles(bars: OhlcBar[], volumes: number[]): Candle[] {
   const W = 320;
   const PH = 148;
   const p = 8;
-  const lo = Math.min(...series);
-  const hi = Math.max(...series);
+  const n = bars.length;
+  const lo = Math.min(...bars.map((b) => b.l));
+  const hi = Math.max(...bars.map((b) => b.h));
   const r = hi - lo || 1;
-  const n = series.length;
   const Y = (v: number) => PH - p - ((v - lo) / r) * (PH - 2 * p);
   const slot = (W - 2 * p) / n;
   const bw = Math.max(2, slot * 0.58);
-  const rr = makeLcg(73);
   const VTOP = 156;
   const VH = 30;
+  const maxVol = Math.max(1, ...volumes);
   const out: Candle[] = [];
   for (let i = 0; i < n; i++) {
-    const c = series[i];
-    const o = i === 0 ? series[0] : series[i - 1];
-    const up = c >= o;
-    const mx = Math.max(o, c);
-    const mn = Math.min(o, c);
-    const high = mx * (1 + rr() * 0.004 + 0.001);
-    const low = mn * (1 - rr() * 0.004 - 0.001);
+    const b = bars[i];
+    const up = b.c >= b.o;
+    const mx = Math.max(b.o, b.c);
+    const mn = Math.min(b.o, b.c);
     const xc = p + (i + 0.5) * slot;
+    const vh = Math.max(0.8, (volumes[i] / maxVol) * (VH - 2));
     out.push({
       up,
-      o,
-      c,
-      h: high,
-      l: low,
+      o: b.o,
+      c: b.c,
+      h: b.h,
+      l: b.l,
       wx: xc.toFixed(2),
-      wTop: Y(high).toFixed(2),
-      wBot: Y(low).toFixed(2),
+      wTop: Y(b.h).toFixed(2),
+      wBot: Y(b.l).toFixed(2),
       bx: (xc - bw / 2).toFixed(2),
       bw: bw.toFixed(2),
       byTop: Y(mx).toFixed(2),
       byH: Math.max(0.8, Y(mn) - Y(mx)).toFixed(2),
-      cy: Y(c).toFixed(2),
+      cy: Y(b.c).toFixed(2),
       col: up ? CHART_POS : CHART_NEG,
       volCol: up ? `rgba(${CHART_POS_RGB},0.45)` : `rgba(${CHART_NEG_RGB},0.45)`,
-      vy: '0',
-      vh: '0',
+      vy: (VTOP + VH - 2 - vh).toFixed(2),
+      vh: vh.toFixed(2),
     });
   }
-  // volume bar geometry (kept faithful to the prototype's second pass)
-  let mv2 = 0;
-  const vols = series.map((c, i) => {
-    const o = i === 0 ? series[0] : series[i - 1];
-    const r2 = makeLcg(73 + i);
-    const v = Math.abs(c - o) * (0.5 + r2()) + (0.3 + r2());
-    if (v > mv2) mv2 = v;
-    return v;
-  });
-  mv2 = mv2 || 1;
-  out.forEach((d, i) => {
-    const h = (vols[i] / mv2) * (VH - 2);
-    d.vh = Math.max(0.8, h).toFixed(2);
-    d.vy = (VTOP + VH - 2 - h).toFixed(2);
-  });
   return out;
 }
 
