@@ -58,20 +58,18 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => scrollY.set(e.contentOffset.y));
 
-  // "Custom" (manual) order mode. Drag-to-reorder is ONLY available here — selected via
-  // the gold Custom pill. In this mode swipe + tap are off and a grip handle is shown.
+  // "Custom" (manual) order mode, selected via the gold Custom pill — the only place
+  // drag-to-reorder is available. Here swipe + tap are off and a grip handle is shown.
   const [reorderMode, setReorderMode] = useState(false);
 
-  // The EDIT mode must never persist across screens: leaving the tab (blur) always exits
-  // it, so returning shows the normal list (the manual ORDER itself lives in the store and
-  // is preserved — only the live drag/edit affordance is reset).
+  // Edit mode must not persist across screens: blur exits it so returning shows the normal
+  // list. The manual ORDER lives in the store and is preserved — only the affordance resets.
   useFocusEffect(useCallback(() => () => setReorderMode(false), []));
 
-  // The library drives reordering with a list-level pan. It is ENABLED ONLY in reorder
-  // mode: in normal mode an always-on reorder pan (and the long-press that started a drag)
-  // could call setScrollEnabled(false) and never re-enable it, freezing the scroll. Gating
-  // it means normal mode is a plain scroll list. The pan is vertical-only / fails on
-  // horizontal so it never competes with the row's horizontal swipe while in reorder mode.
+  // List-level reorder pan, ENABLED ONLY in reorder mode: an always-on pan (or the drag-
+  // starting long-press) could call setScrollEnabled(false) and never re-enable it, freezing
+  // scroll. Gated, normal mode is a plain scroll list. Vertical-only / fails on horizontal so
+  // it never competes with the row's horizontal swipe in reorder mode.
   const reorderPan = useMemo(
     () => Gesture.Pan().enabled(reorderMode).activeOffsetY([-12, 12]).failOffsetX([-18, 18]),
     [reorderMode],
@@ -82,8 +80,8 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
     vm.reorder(next.map((r) => r.id));
   };
 
-  // Tapping the Custom pill enters/leaves manual order: entering marks the order manual
-  // (sort = null) and turns drag on; tapping again turns drag off (order stays custom).
+  // Tapping the Custom pill enters/leaves manual order: entering marks it manual (sort =
+  // null) and turns drag on; tapping again turns drag off (order stays custom).
   const onCustom = () => {
     selectHaptic();
     if (vm.sort !== null) vm.reorder(vm.rows.map((r) => r.id));
@@ -95,16 +93,13 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
     vm.setSort(k);
   };
 
-  // The collapsed header's mini-ticker is PRE-MOUNTED (it used to mount lazily near the
-  // collapse point). That lazy mount fired on frame 1-2 of a drag FROM THE TOP — creating
-  // a doubled ~108-Text marquee + allocating its hardware texture on a single frame, a
-  // cost Android can't absorb but iOS can (the "first-frame scroll-start" hitch). Pre-
-  // mounting moves that one-time work to screen mount (behind the splash); at rest the
-  // collapsed wrapper is opacity 0, so there's no visual or scroll cost.
+  // Collapsed mini-ticker is PRE-MOUNTED (vs lazy near the collapse point): the lazy mount
+  // fired on frame 1-2 of a drag from the top, building a doubled ~108-Text marquee + its
+  // hardware texture in one frame — a hitch Android can't absorb but iOS can. Pre-mounting
+  // moves it to screen mount (behind the splash); at rest the wrapper is opacity 0, no cost.
 
-  // The collapsed bar fades in in TWO stages so there is no gap where the ticker vanishes:
-  // its mini-ticker comes in EARLY (right as the in-flow ticker scrolls off), the title +
-  // pill come in LATER (once the greeting has faded), matching the prototype's collapse.
+  // Collapsed bar fades in in TWO stages so the ticker never gaps out: mini-ticker EARLY (as
+  // the in-flow ticker scrolls off), title + pill LATER (once the greeting has faded).
   const collapsedStyle = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.get(), [16, 48], [0, 1], Extrapolation.CLAMP),
     transform: [{ translateY: interpolate(scrollY.get(), [16, 48], [-14, 0], Extrapolation.CLAMP) }],
@@ -114,8 +109,8 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
   const sentiment = vm.summary.up ? CHART_POS : CHART_NEG;
   const { entering } = useReorderableListIntro();
 
-  // In-flow ticker + greeting + summary + sort scroll away as one header block; the
-  // full-bleed ticker keeps its edge-to-edge GlassBar, the rest sits in the 22px gutter.
+  // In-flow ticker + greeting + summary + sort scroll away as one header block; the full-bleed
+  // ticker keeps its edge-to-edge GlassBar, the rest sits in the 22px gutter.
   const header = (
     <View>
       <GlassBar solid style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
@@ -144,9 +139,8 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {/* overflow:hidden clips the breathing glow so it can never bleed ABOVE the ticker
-          into the status-bar strip — from the ticker up the header reads as one opaque
-          colour (the prototype keeps the glow strictly behind the greeting/summary). */}
+      {/* overflow:hidden clips the breathing glow so it never bleeds above the ticker into the
+          status-bar strip — from the ticker up the header reads as one opaque colour. */}
       <View style={{ position: 'absolute', top: insets.top + 30, left: 0, right: 0, height: 280, overflow: 'hidden' }} pointerEvents="none">
         <HeaderGlow color={sentiment} />
       </View>
@@ -214,9 +208,9 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
   );
 }
 
-// One watchlist row. Lives inside the ReorderableList's renderItem so it can read the
-// per-cell drag handle via useReorderableDrag. Normal: swipe + tap + avatar-peek + star.
-// Reorder mode: swipe/tap off, a grip handle shown, long-press (or grip) picks it up.
+// One watchlist row. Inside ReorderableList's renderItem so it can read the per-cell drag
+// handle via useReorderableDrag. Normal: swipe + tap + avatar-peek + star. Reorder mode:
+// swipe/tap off, grip handle shown, long-press (or grip) picks it up.
 function WatchlistRow({
   row,
   locale,
@@ -366,9 +360,8 @@ function SortRow({
     <View style={{ marginTop: 18 }}>
       {/* Horizontal scroll so the pills never overflow on narrow screens. */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center', paddingRight: 6 }}>
-        {/* Custom has 3 tiers: editing (just pressed) = full gold; selected-not-editing
-            (after Done, still the manual-order "tab") = subtle, like the other active pills
-            but gold-accented; unselected = neutral like the rest. */}
+        {/* Custom has 3 tiers: editing (just pressed) = full gold; selected-not-editing (after
+            Done) = subtle, like active pills but gold-accented; unselected = neutral. */}
         <CustomPill label={t.custom} selected={sort === null} editing={reorderMode} onPress={onCustom} />
         {opts.map((o) => {
           const active = sort === o.key;
@@ -397,8 +390,8 @@ function SortRow({
         })}
       </ScrollView>
 
-      {/* While editing: the drag hint + an explicit "Done" button so finishing is obvious
-          (the gold Custom pill also toggles off, but Done makes the exit discoverable). */}
+      {/* While editing: drag hint + explicit Done button (the gold Custom pill also toggles off,
+          but Done makes the exit discoverable). */}
       {reorderMode ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 10, paddingHorizontal: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, minWidth: 0 }}>
@@ -418,10 +411,9 @@ function SortRow({
 }
 
 // The "Custom" pill — manual/drag order, in three tiers:
-//   • editing (just pressed, drag on)      → full gold gradient fill (the app's CTA gold)
-//   • selected, not editing (after Done)   → subtle: same neutral fill as the active sort
-//                                             pills, only gold-accented text/icon
-//   • unselected (a sort field is active)  → neutral, like the other inactive pills
+//   • editing (just pressed, drag on)    → full gold gradient fill (the app's CTA gold)
+//   • selected, not editing (after Done) → subtle: active-sort-pill fill, gold-accented text/icon
+//   • unselected (a sort field active)   → neutral, like the other inactive pills
 function CustomPill({ label, selected, editing, onPress }: { label: string; selected: boolean; editing: boolean; onPress: () => void }) {
   const colors = useThemeColors();
   // primaryStrong is the AA-legible gold for text/icons on a surface (vs the gradient's onPrimary).
@@ -491,8 +483,8 @@ function CollapsedHeader({
   scrollY: SharedValue<number>;
 }) {
   const colors = useThemeColors();
-  // Title + pill fade in LATER than the mini-ticker (computed here to keep the animated
-  // style local — the ticker's own earlier fade lives on the parent's collapsed wrapper).
+  // Title + pill fade in LATER than the mini-ticker (kept local; the ticker's earlier fade
+  // lives on the parent's collapsed wrapper).
   const titleStyle = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.get(), [COLLAPSE, COLLAPSE + 46], [0, 1], Extrapolation.CLAMP),
   }));

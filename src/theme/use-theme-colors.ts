@@ -1,19 +1,13 @@
 import { useCSSVariable } from 'uniwind';
 
 /**
- * Reads the global.css color tokens as runtime strings (reactive to the theme).
- * Use it for colors that CANNOT go in className: navigation tints, SVG strokes,
- * gradients, color props of native libraries.
- * Material Design 3 naming.
+ * Reads global.css color tokens as runtime strings (reactive to the theme; MD3 naming). For colors
+ * that can't go in className: navigation tints, SVG strokes, gradients, native-library color props.
  *
- * PERF: a single `useCSSVariable(array)` call = ONE subscription to Uniwind's
- * listener (instead of 28 — one per color). This is what the React Compiler CANNOT
- * do for us: it neither merges hook calls nor reduces store subscriptions.
- * The compiler stabilizes the returned object's identity (it memoizes the literal on
- * `v`, which only changes when the theme is toggled), so no `useMemo` is needed here.
- *
- * `NAMES` is a module constant (stable identity) so Uniwind's `arrayEquals` guard
- * never re-fires the name-change effect.
+ * PERF: one `useCSSVariable(array)` call = ONE Uniwind subscription (not 28). The React Compiler
+ * can't do this — it neither merges hooks nor reduces subscriptions; it does stabilize the returned
+ * object's identity (memoized on `v`, which only changes on theme toggle), so no `useMemo` needed.
+ * `NAMES` is a module constant so Uniwind's `arrayEquals` guard never re-fires the name-change effect.
  */
 const NAMES = [
   '--color-background',
@@ -48,30 +42,25 @@ const NAMES = [
 
 export function useThemeColors() {
   const v = useCSSVariable(NAMES as unknown as string[]) as string[];
-  // The index must follow EXACTLY the order of NAMES.
+  // Indices must follow the order of NAMES exactly.
   return {
-    // Surfaces
     background: v[0],
     surface: v[1],
     surfaceContainer: v[2],
     surfaceContainerHigh: v[3],
-    // Borders & dividers
     border: v[4],
     borderVariant: v[5],
     divider: v[6],
     dividerVariant: v[7],
-    // Text
     onSurface: v[8],
     onSurfaceMuted: v[9],
     onSurfaceFaint: v[10],
     onSurfaceDim: v[11],
-    // Brand
     primary: v[12],
     primaryStrong: v[13],
     onPrimary: v[14],
     primaryContainer: v[15],
     primaryGlow: v[16],
-    // States
     error: v[17],
     errorContainer: v[18],
     warning: v[19],

@@ -5,9 +5,8 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 import type { HeatTile } from '@/utils/format';
 import { PressableScale } from '@/components/ui/pressable-scale';
 
-// Search → map view. CSS grid → flex-wrap: a 4-col model where the top-2 movers span
-// 2 columns. tile = (W - 3*gap)/4; spanned tile = 2*tile + gap. Tiles tint green/red
-// by magnitude; mono symbol + %.
+// Search → map view. CSS grid → flex-wrap: a 4-col model where the top-2 movers span 2 columns.
+// tile = (W - 3*gap)/4; spanned tile = 2*tile + gap. Tiles tint green/red by magnitude; mono + %.
 export function Heatmap({
   tiles,
   containerWidth,

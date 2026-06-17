@@ -60,10 +60,10 @@ function AppShell() {
   const screen = useScreen();
   const [splashDone, setSplashDone] = useState(false);
 
-  // Branded splash until both its 2s animation AND store rehydration finish. Auth gating
-  // is a real route now: `login` and the authenticated group (tabs/detail/profile) are
-  // mutually-exclusive Stack.Protected groups, so the watchlist never mounts without a
-  // session. Peek, alert sheet and toast are store-driven overlays above the navigator.
+  // Branded splash until both its 2s animation AND store rehydration finish. Auth gating is a
+  // real route: `login` and the authenticated group (tabs/detail/profile) are mutually-exclusive
+  // Stack.Protected groups, so the watchlist never mounts without a session. Peek, alert sheet
+  // and toast are store-driven overlays above the navigator.
   const showSplash = !splashDone || !hydrated;
   const isAuthed = screen === 'app';
 

@@ -3,17 +3,16 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { assetGradient, fonts } from '@/theme/tokens';
 
-// The round instrument badge. RN has no `inset` box-shadow, so the prototype's
-// inset + gloss is faked with two overlays (bottom-inner dark gradient + top white
-// ellipse). And a clipped view can't also cast an outer shadow, so it's split: an
-// outer wrapper carries the shadow, an inner clipped child holds the gradient.
-// `elevated` adds the drop shadow (iOS) / elevation (Android). OFF by default because
-// a real shadow on every list-row badge is composited each frame on Android (×N rows)
-// for a barely-visible 42px shadow. Focal single-instance avatars (detail/peek) pass it.
+// The round instrument badge. RN has no `inset` box-shadow, so inset + gloss is faked with two
+// overlays (bottom-inner dark gradient + top white ellipse). A clipped view can't also cast an outer
+// shadow, so it's split: outer wrapper carries the shadow, inner clipped child holds the gradient.
+// `elevated` adds the drop shadow (iOS) / elevation (Android). OFF by default: a real shadow on every
+// list-row badge composites each frame on Android (×N rows) for a barely-visible 42px shadow. Focal
+// single-instance avatars (detail/peek) pass it.
 export function Avatar({ id, mono, size = 42, elevated = false }: { id: string; mono: string; size?: number; elevated?: boolean }) {
   const g = assetGradient(id);
-  // The prototype uses fixed (not proportional) values per instance: rows render at 42
-  // (mono 10.5px, drop shadow 0 2px 7px .45), the detail hero at 52 (mono 12px, 0 3px 9px .5).
+  // Prototype uses fixed (not proportional) values per instance: rows at 42 (mono 10.5px, shadow
+  // 0 2px 7px .45), detail hero at 52 (mono 12px, 0 3px 9px .5).
   const hero = size >= 50;
   const fontSize = hero ? 12 : size * 0.25; // 42 → 10.5
   const glossTop = hero ? 4 : size * 0.07;

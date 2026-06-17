@@ -4,8 +4,8 @@ import type { Instrument } from '@/models/domain/instrument';
 import { applyTick, createMockApi, type MarketApi } from '@/services/market/market-api';
 import type { RootState } from '../types';
 
-// The feed: live instruments + loading/connection states. Keeps the prototype's
-// logic (loadData/refresh/tick/startFeed) split across state and actions.
+// The feed: live instruments + loading/connection states. Prototype logic (loadData/refresh/tick/startFeed)
+// split across state and actions.
 export type Status = 'idle' | 'loading' | 'ready' | 'error';
 export type Conn = 'live' | 'recon';
 
@@ -38,8 +38,8 @@ export const marketInitialState: Pick<MarketSlice, 'market'> = {
   market: { instruments: [], status: 'idle', conn: 'live', refreshing: false, flash: {} },
 };
 
-// Feed plumbing OUTSIDE the store: timers and handles aren't serializable and must
-// not trigger re-renders. Mirrors the prototype's module-level `api`/`unsub`.
+// Feed plumbing OUTSIDE the store: timers and handles aren't serializable and must not trigger re-renders.
+// Mirrors the prototype's module-level `api`/`unsub`.
 let api: MarketApi = createMockApi();
 let unsub: (() => void) | null = null;
 let flashTimer: ReturnType<typeof setTimeout> | null = null;

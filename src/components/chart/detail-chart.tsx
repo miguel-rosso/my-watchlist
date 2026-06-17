@@ -5,13 +5,12 @@ import Svg, { Circle, Defs, Line, LinearGradient, Path, Polyline, Stop } from 'r
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { buildChart } from '@/utils/chart';
 
-// Detail line/area chart (320×186 viewBox). The line draws on via an animated
-// stroke-dash (the prototype's `drawline`), the area fades in, and an optional
-// scrub index draws a crosshair + dot. Re-keying `animateKey` replays the draw.
+// Detail line/area chart (320×186 viewBox). Line draws on via animated stroke-dash (the prototype's `drawline`),
+// the area fades in, and an optional scrub index draws a crosshair + dot. Re-keying `animateKey` replays the draw.
 const AnimatedPolyline = Animated.createAnimatedComponent(Polyline);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-// Per the prototype: line draws with cubic-bezier(.5,0,.15,1); area fades with CSS 'ease'.
+// Prototype easings: line cubic-bezier(.5,0,.15,1); area CSS 'ease'.
 const DRAW_EASE = Easing.bezier(0.5, 0, 0.15, 1);
 const AREA_EASE = Easing.bezier(0.25, 0.1, 0.25, 1);
 
@@ -50,7 +49,7 @@ export function DetailChart({
     areaIn.set(withDelay(250, withTiming(1, { duration: 900, easing: AREA_EASE })));
   }, [animateKey, draw, areaIn]);
 
-  // Idle last-point halos breathe (the prototype's @keyframes pulse: opacity .20↔.05, 2.2s).
+  // Idle last-point halos breathe (prototype @keyframes pulse: opacity .20↔.05, 2.2s).
   const pulse = useSharedValue(0);
   useEffect(() => {
     pulse.set(withRepeat(withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.ease) }), -1, true));
@@ -74,11 +73,10 @@ export function DetailChart({
       </Defs>
 
       <AnimatedPath d={c.area} fill="url(#detailArea)" animatedProps={areaProps} />
-      {/* No `vectorEffect="non-scaling-stroke"` here: with it, the dash geometry is
-          computed in SCREEN px while `length` (and strokeDasharray) is in viewBox units
-          (~320 wide). The SVG renders wider than 320, so the dash fell short of the path's
-          real length and the line stopped before the end dot. In viewBox space the dash
-          and the path share one coordinate system, so the draw reaches the last point. */}
+      {/* No `vectorEffect="non-scaling-stroke"` here: with it, dash geometry is in SCREEN px while `length`
+          (strokeDasharray) is in viewBox units (~320 wide). The SVG renders wider than 320, so the dash fell
+          short and the line stopped before the end dot. In viewBox space dash and path share one coordinate
+          system, so the draw reaches the last point. */}
       <AnimatedPolyline
         points={c.pts}
         fill="none"

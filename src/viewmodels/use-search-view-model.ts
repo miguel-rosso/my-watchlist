@@ -7,8 +7,8 @@ import { useCat, useQuery, useSearchView, useUiActions } from '@/state/hooks/use
 import { useWatchIds, useWatchlistActions } from '@/state/hooks/use-watchlist';
 import { buildHeatmap, changePct, type HeatTile } from '@/utils/format';
 
-// Search ViewModel: filters by category and query, and derives top-movers + heatmap
-// tiles. Watchlist membership feeds the Add/Added button.
+// Search ViewModel: filters by category and query; derives top-movers + heatmap tiles. Watchlist membership feeds the
+// Add/Added button.
 export function useSearchViewModel() {
   const instruments = useInstruments();
   const watchIds = useWatchIds();

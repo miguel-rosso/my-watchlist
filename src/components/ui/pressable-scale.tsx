@@ -3,9 +3,8 @@ import type { GestureResponderEvent, PressableProps, StyleProp, ViewStyle } from
 
 import { AnimatedPressable, usePressScale } from './press-scale';
 
-// The prototype puts `transform: scale(.92)` press feedback on nearly every button
-// and row. This wraps the template's usePressScale hook into a drop-in Pressable so
-// every tappable surface shares the same spring feel. scaleAmount 0.08 ≈ scale(0.92).
+// Drop-in Pressable wrapping usePressScale so every tappable surface shares the same spring feel.
+// scaleAmount 0.08 ≈ scale(0.92), the prototype's press feedback.
 type Props = Omit<PressableProps, 'style'> & {
   className?: string;
   style?: StyleProp<ViewStyle>;

@@ -1,7 +1,6 @@
 /**
- * Seed data + deterministic price-history generator. Ported verbatim from the
- * prototype's buildInstruments(). The PRNG is seeded so charts are stable across
- * runs (good for fixtures/tests). Swap for a real feed in market-api.ts.
+ * Seed data + deterministic price-history generator. Ported verbatim from the prototype's buildInstruments(). The PRNG
+ * is seeded so charts are stable across runs (good for fixtures/tests). Swap for a real feed in market-api.ts.
  */
 import type { Instrument, InstrumentType, Range } from '@/models/domain/instrument';
 

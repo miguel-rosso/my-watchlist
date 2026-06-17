@@ -7,8 +7,8 @@ import { NEWS } from '@/services/market/instruments-seed';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-// Striped placeholder thumbnail: a 140deg tinted gradient + a faint 1px diagonal hatch
-// (the prototype's repeating-linear-gradient) and a small image glyph bottom-right.
+// Striped placeholder thumbnail: a 140deg tinted gradient + a faint 1px diagonal hatch (the
+// prototype's repeating-linear-gradient) and a small image glyph bottom-right.
 function NewsThumb({ tint }: { tint: string }) {
   return (
     <View style={{ width: 62, height: 62, borderRadius: 13, overflow: 'hidden' }}>

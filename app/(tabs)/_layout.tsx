@@ -2,13 +2,11 @@ import { Tabs } from 'expo-router';
 
 import { TabBar } from '@/components/layout/tab-bar';
 
-// Bottom tabs with a custom floating glass tab bar. The three screens are thin
-// routes that each render their View.
+// Bottom tabs with a custom floating glass tab bar; the three screens are thin routes.
 //
-// PERF: `detachInactiveScreens` + `freezeOnBlur` stop blurred tabs from re-rendering
-// on every 5s market tick (and pause their off-screen animation loops). On native,
-// freezeOnBlur is a no-op unless detachInactiveScreens is enabled, so both are needed.
-// Frozen screens render their last frame and resume instantly on focus.
+// PERF: `detachInactiveScreens` + `freezeOnBlur` stop blurred tabs from re-rendering on every
+// 5s market tick (and pause off-screen animation loops). On native, freezeOnBlur is a no-op
+// without detachInactiveScreens, so both are needed. Frozen screens resume instantly on focus.
 export default function TabsLayout() {
   return (
     <Tabs

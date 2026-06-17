@@ -1,7 +1,4 @@
-/**
- * Formatters + derived helpers — ported from the prototype's renderVals(). Pure
- * functions (no RN, no DOM) so they unit-test cheaply.
- */
+/** Formatters + derived helpers (from the prototype's renderVals). Pure (no RN/DOM) for cheap unit tests. */
 import type { Instrument, InstrumentType } from '@/models/domain/instrument';
 import { CHART_NEG, CHART_NEG_RGB, CHART_POS, CHART_POS_RGB } from '@/theme/tokens';
 

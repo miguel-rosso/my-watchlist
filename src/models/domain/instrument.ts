@@ -1,7 +1,6 @@
 /**
- * Domain model for a financial instrument. Stable, camelCase, app-internal — the
- * type that travels through state/, viewmodels/ and views/. A real backend would
- * map its DTO into this in the services layer (see services/market/market-api.ts).
+ * Domain model for a financial instrument. Stable, camelCase, app-internal — travels through state/, viewmodels/ and
+ * views/. A real backend would map its DTO into this in the services layer (see services/market/market-api.ts).
  */
 
 export type InstrumentType = 'crypto' | 'stock' | 'forex' | 'commodity' | 'index';

@@ -3,8 +3,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } fr
 
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-// The connection dot on the summary card: green and slow when live, amber and faster
-// when reconnecting.
+// Connection dot on the summary card: green and slow when live, amber and faster when reconnecting.
 export function LiveDot({ live, size = 7 }: { live: boolean; size?: number }) {
   const colors = useThemeColors();
   const o = useSharedValue(1);

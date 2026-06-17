@@ -6,8 +6,8 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 import { changePct, fmtPct, fmtPrice, monogram } from '@/utils/format';
 import { Marquee } from '@/components/data-display/marquee';
 
-// The marquee ticker: symbol · price · % chips scrolling infinitely. Used in the
-// ticker bar and (compact) in the collapsed header.
+// The marquee ticker: symbol · price · % chips scrolling infinitely. Used in the ticker bar and
+// (compact) in the collapsed header.
 export function Ticker({ items, locale, compact = false }: { items: Instrument[]; locale: string; compact?: boolean }) {
   const colors = useThemeColors();
   const fontSize = compact ? 10.5 : 11.5;

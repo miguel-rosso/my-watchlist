@@ -9,12 +9,11 @@ import { fmtPct, fmtPrice, monogram } from '@/utils/format';
 import { Avatar } from '@/components/data-display/avatar';
 import { Sparkline } from '@/components/chart/sparkline';
 
-// Shared row content: avatar · name/symbol · (sparkline) · odometer price + % · trailing.
-// Reused by watchlist (inside SwipeRow), favorites and search (search hides the spark
-// and swaps the trailing for an Add button). Press/swipe wrapping is the caller's job.
-// Flash lives per-row via `useFlashDir` (not in the VM's row derivation) so the 750ms
-// flash and its clear only re-render THIS row, not the whole list. (No React.memo: the
-// React Compiler already memoizes element output; the only volatile prop is `item`,
+// Shared row content: avatar · name/symbol · (sparkline) · price + % · trailing. Reused by
+// watchlist (inside SwipeRow), favorites and search (search hides the spark, swaps trailing for an
+// Add button). Press/swipe wrapping is the caller's job. Flash lives per-row via `useFlashDir` (not
+// the VM's row derivation) so the 750ms flash + clear only re-render THIS row, not the whole list.
+// (No React.memo: the React Compiler memoizes element output; the only volatile prop is `item`,
 // which legitimately changes on a price tick.)
 export function AssetRow({
   item,
@@ -32,8 +31,8 @@ export function AssetRow({
   locale: string;
   showSparkline?: boolean;
   trailing?: ReactNode;
-  /** Tapping the avatar circle opens the quick-preview (peek). Nested inside the row's
-   *  own press, RN responder negotiation lets the avatar win over the row tap. */
+  /** Tapping the avatar opens the peek. Nested in the row's press, RN responder negotiation lets
+   *  the avatar win over the row tap. */
   onAvatarPress?: () => void;
   /** price / change font sizes differ per screen (favorites 14.5/12, search 14/11.5). */
   priceSize?: number;
@@ -46,8 +45,8 @@ export function AssetRow({
   const colors = useThemeColors();
   const flash = useFlashDir(item.id);
   const col = item.up ? colors.success : colors.error;
-  // On a tick the price flashes green/red, then eases back to the text color (the
-  // store clears `flash` after 750ms). Search rows opt out (static onSurface).
+  // On a tick the price flashes green/red, then eases back (store clears `flash` after 750ms).
+  // Search rows opt out (static onSurface).
   const priceColor = flashPrice && flash ? (flash === 'up' ? colors.success : colors.error) : colors.onSurface;
 
   return (
@@ -71,10 +70,9 @@ export function AssetRow({
       {showSparkline ? <Sparkline data={item.spark} color={col} /> : null}
 
       <View style={{ alignItems: 'flex-end', minWidth: priceMinWidth, marginRight: priceMarginRight }}>
-        {/* Plain text price (not the rolling Odometer): the row repaints on every 5s
-            tick, and ~70 Text nodes + 7 shared values per Odometer × all rows was a
-            dominant cost. The flash color keeps the live up/down feel; the rolling
-            digits are reserved for the focused detail price. */}
+        {/* Plain text price, not the rolling Odometer: the row repaints every 5s tick, and ~70 Text
+            nodes + 7 shared values per Odometer × all rows was a dominant cost. The flash color keeps
+            the live up/down feel; rolling digits are reserved for the focused detail price. */}
         <Text style={{ fontFamily: fonts.grotesk.semibold, fontSize: priceSize, color: priceColor, fontVariant: ['tabular-nums'] }}>
           {fmtPrice({ price: item.price, dp: item.dp }, locale)}
         </Text>

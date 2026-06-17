@@ -4,9 +4,9 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from '
 
 import { EASE_BEZIER, fonts } from '@/theme/tokens';
 
-// The rolling-digit price — THE signature motion. Each digit is a 0–9 vertical strip
-// that translateY-rolls to its new value (550ms, house easing). Non-digits (., ,)
-// render static. Reanimated uses .get()/.set() (React Compiler is on in this repo).
+// The rolling-digit price — THE signature motion. Each digit is a 0–9 vertical strip that
+// translateY-rolls to its new value (550ms, house easing). Non-digits (., ,) render static.
+// Reanimated uses .get()/.set() (React Compiler is on).
 const EASE = Easing.bezier(...EASE_BEZIER);
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
@@ -54,10 +54,9 @@ export function Odometer({
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
     letterSpacing,
-    // Android clips the descender/baseline glyphs (notably the decimal point) when an
-    // explicit lineHeight is tighter than the font's own line box AND includeFontPadding
-    // adds top padding. Dropping the padding aligns the metrics with iOS and stops the
-    // "." being cut off. (No-op on iOS, where the prop is ignored.)
+    // Android clips baseline glyphs (notably ".") when an explicit lineHeight is tighter than the
+    // font's line box AND includeFontPadding adds top padding. Dropping it aligns metrics with iOS.
+    // (No-op on iOS, where the prop is ignored.)
     includeFontPadding: false,
   };
   return (
@@ -66,8 +65,7 @@ export function Odometer({
         ch >= '0' && ch <= '9' ? (
           <Digit key={i} value={+ch} lineHeight={lineHeight} style={base} />
         ) : (
-          // Non-digit chars (., ,) go in the same lineHeight box as the digit strips so
-          // they share the exact vertical box and never clip against the row height.
+          // Non-digit chars (., ,) share the digit strips' exact lineHeight box so they never clip.
           <Text key={i} style={[base, { height: lineHeight, lineHeight }]}>
             {ch}
           </Text>

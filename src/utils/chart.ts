@@ -1,9 +1,7 @@
 /**
- * Chart math — line area, candles, sparkline, scrub. Pure functions ported
- * verbatim from the prototype (buildChart / buildCandles / sparkP). Feed the
- * returned strings to react-native-svg <Polyline>/<Path>/<Rect>.
- *
- * The chart green/red are FIXED here (the chart area reads dark in both themes).
+ * Chart math — line area, candles, sparkline, scrub. Pure functions from the prototype (buildChart /
+ * buildCandles / sparkP); feed the returned strings to react-native-svg <Polyline>/<Path>/<Rect>.
+ * Chart green/red are FIXED (the chart area reads dark in both themes).
  */
 import type { Range } from '@/models/domain/instrument';
 import { CHART_NEG, CHART_NEG_RGB, CHART_POS, CHART_POS_RGB } from '@/theme/tokens';

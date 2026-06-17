@@ -4,10 +4,9 @@
  *   getInstruments(): Promise<Instrument[]>
  *   subscribe(onTick): () => void   // returns an unsubscribe fn
  *
- * The mock simulates the prototype's feel (reproduce these even against a real
- * backend — they are part of the UX): a 700–1250ms fetch that fails ~16% of the
- * time, a 5s tick that drifts each price ±0.2%, and a connection that flips to
- * "reconnecting" periodically.
+ * The mock simulates the prototype's feel (reproduce these even against a real backend — they are part of the UX):
+ * a 700–1250ms fetch that fails ~16% of the time, a 5s tick that drifts each price ±0.2%, and a connection that
+ * flips to "reconnecting" periodically.
  */
 import type { Instrument } from '@/models/domain/instrument';
 import { buildInstruments } from './instruments-seed';

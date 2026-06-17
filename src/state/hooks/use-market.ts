@@ -9,10 +9,8 @@ export const useRefreshing = () => useStore((s) => s.market.refreshing);
 export const useMarketActions = () => useStore((s) => s.marketActions);
 
 /**
- * Flash direction for ONE instrument (primitive 'up'|'down'|undefined). Subscribing each
- * row to ITS id avoids tick/flashClear re-rendering the whole list: only rows whose flash
- * changed re-render. Replaces the old `useFlash()` (full map), which tied the VM's row
- * derivation to the global flash.
+ * Flash direction for ONE instrument (primitive 'up'|'down'|undefined). Per-id subscription means
+ * tick/flashClear only re-renders rows whose flash changed, not the whole list (vs. the old full-map `useFlash()`).
  */
 export const useFlashDir = (id: string | null | undefined): 'up' | 'down' | undefined =>
   useStore((s) => (id ? s.market.flash[id] : undefined));

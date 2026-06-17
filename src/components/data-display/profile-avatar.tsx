@@ -4,9 +4,8 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-// The user's gold-gradient avatar ("A"). Used in the watchlist greeting (small) and on
-// the profile screen (84, elevated). The prototype's gradient is gold -> goldDeep; the
-// profile mark renders a fixed 32px "A" with a drop shadow.
+// The user's gold-gradient avatar ("A"), gold -> goldDeep. Used in the watchlist greeting (small)
+// and on the profile screen (84, elevated, fixed 32px "A" with a drop shadow).
 export function ProfileAvatar({ size = 40, elevated = false }: { size?: number; elevated?: boolean }) {
   const colors = useThemeColors();
   const fontSize = size >= 70 ? 32 : size * 0.4;

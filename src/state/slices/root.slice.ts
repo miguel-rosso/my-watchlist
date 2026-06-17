@@ -25,9 +25,8 @@ type SliceCreator = StateCreator<
 
 export const createRootSlice: SliceCreator = (set) => ({
   rootActions: {
-    // Returns ALL slices to their initialState. When adding a new slice, spread its
-    // `xxxInitialState` here. Does not clear AsyncStorage; if needed, also call
-    // `useStore.persist.clearStorage()`.
+    // Resets ALL slices to their initialState. When adding a slice, spread its `xxxInitialState` here. Does
+    // not clear AsyncStorage; if needed, also call `useStore.persist.clearStorage()`.
     resetAll: () =>
       set(
         {

@@ -4,8 +4,7 @@ import { sortIds } from '@/utils/format';
 import { nameOf } from '@/state/selectors/instrument-name';
 import type { RootState } from '../types';
 
-// The watchlist: sortable ids + sort criterion. Manual ordering (reorder) cancels
-// the sort (sort = null), just like the prototype.
+// The watchlist: sortable ids + sort criterion. Manual ordering (reorder) cancels the sort (sort = null).
 export type SortField = 'change' | 'price' | 'name' | null;
 
 export interface WatchlistSlice {
@@ -32,8 +31,8 @@ type SliceCreator = StateCreator<
 
 export const watchlistInitialState: Pick<WatchlistSlice, 'watchlist'> = {
   watchlist: {
-    // Seeded already in the default sort (% change ↓) so the highlighted pill matches
-    // the initial row order on first launch (rows render in `ids` order; setSort reorders).
+    // Seeded already in the default sort (% change ↓) so the highlighted pill matches the initial row order on
+    // first launch (rows render in `ids` order; setSort reorders).
     ids: ['nvda', 'btc', 'eth', 'aapl', 'xau', 'msft', 'eurusd', 'googl', 'tsla', 'sol'],
     sort: 'change',
     sortDir: 'desc',
@@ -80,7 +79,6 @@ export const createWatchlistSlice: SliceCreator = (set, get) => ({
     },
 
     reorder(ids) {
-      // Manual ordering: cancels the active sort.
       set((s) => ({ watchlist: { ...s.watchlist, ids, sort: null } }), false, 'watchlist/reorder');
     },
   },

@@ -17,18 +17,17 @@ import { AnimatedPressable, usePressScale } from '@/components/ui/press-scale';
 
 // A watchlist row with swipe-to-action, tap, and an OPTIONAL long-press:
 //   swipe RIGHT (≥ +66px) → favorite     swipe LEFT (≤ −66px) → remove
-//   tap → open detail      long-press → onLongPress (opt-in; default 420ms, see longPressMs)
-// onLongPress is omitted in normal mode and only wired up in reorder mode (as the drag
-// pick-up). Travel clamps to ±118px. Gesture Handler Pan + Reanimated (.get()/.set()).
+//   tap → open detail      long-press → onLongPress (opt-in, default 420ms, see longPressMs)
+// onLongPress is wired up only in reorder mode (as the drag pick-up). Travel clamps to ±118px.
+// Gesture Handler Pan + Reanimated (.get()/.set()).
 //
-// Taps are handled by a plain RN <Pressable> (not an RNGH Tap gesture): an RNGH Tap
-// fires IN ADDITION to nested Pressables (the avatar/star), so tapping the star also
-// navigated. With a Pressable, RN responder negotiation lets the innermost target win,
-// and the pan/long-press gestures cancel the press when they activate.
+// Taps use a plain RN <Pressable>, not an RNGH Tap gesture: an RNGH Tap fires IN ADDITION to nested
+// Pressables (avatar/star), so tapping the star also navigated. With a Pressable, RN responder
+// negotiation lets the innermost target win, and the pan/long-press cancel the press on activation.
 //
-// The Pressable is animated (usePressScale) so the row gets the same subtle scale(0.985)
-// press feedback as the favorites/search rows. When the pan/long-press claims the touch,
-// RN fires onPressOut and the spring releases the scale — feedback and gesture coexist.
+// The Pressable is animated (usePressScale) for the same subtle scale(0.985) feedback as the
+// favorites/search rows. When the pan/long-press claims the touch, RN fires onPressOut and the spring
+// releases the scale — feedback and gesture coexist.
 const THRESHOLD = 66;
 const MAX = 118;
 
@@ -58,7 +57,7 @@ export function SwipeRow({
 }: Props) {
   const colors = useThemeColors();
   const x = useSharedValue(0);
-  // Subtle press feedback, matching favorites/search rows (scaleAmount 0.015 ≈ scale(0.985)).
+  // Press feedback matching favorites/search rows (0.015 ≈ scale(0.985)).
   const press = usePressScale(0.015);
 
   const pan = Gesture.Pan()
@@ -74,14 +73,12 @@ export function SwipeRow({
       x.set(withTiming(0, { duration: 200 }));
     });
 
-  // Pick-up (onLongPress) is fired by the inner RN <Pressable> below, NOT by an RNGH
-  // LongPress gesture. The reorder library drives the drag from its own list-level pan
-  // (an ancestor GestureDetector); an RNGH LongPress here would WIN/claim the touch on
-  // activation and cancel that ancestor pan, so the row only moved after lifting and
-  // re-pressing. A Pressable's onLongPress is a JS-responder timer that never claims the
-  // touch from RNGH, so the same finger keeps feeding the list pan — seamless pick-up,
-  // exactly like the favorites screen. The horizontal swipe stays an RNGH pan and
-  // coexists because it lives on the orthogonal axis.
+  // Pick-up (onLongPress) fires from the inner RN <Pressable> below, NOT an RNGH LongPress. The
+  // reorder library drives the drag from its own list-level pan (an ancestor GestureDetector); an
+  // RNGH LongPress here would claim the touch on activation and cancel that ancestor pan, so the row
+  // only moved after re-pressing. A Pressable's onLongPress is a JS-responder timer that never claims
+  // the touch from RNGH, so the same finger keeps feeding the list pan — seamless pick-up. The
+  // horizontal swipe stays an RNGH pan and coexists on the orthogonal axis.
 
   const rowStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
   const favStyle = useAnimatedStyle(() => ({

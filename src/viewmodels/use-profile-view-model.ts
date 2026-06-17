@@ -4,8 +4,8 @@ import { useStrings } from '@/i18n/use-strings';
 import { useSessionActions } from '@/state/hooks/use-session';
 import { useSettingsActions, useTheme } from '@/state/hooks/use-settings';
 
-// Profile ViewModel: language + theme + sign out (with confirmation). The confirmation
-// flag lives here (not in the view) to keep the view purely presentational.
+// Profile ViewModel: language + theme + sign out (with confirmation). The confirmation flag lives here (not in the
+// view) to keep the view purely presentational.
 export function useProfileViewModel() {
   const { t, lang } = useStrings();
   const theme = useTheme();

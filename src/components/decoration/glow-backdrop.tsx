@@ -9,10 +9,10 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-// The soft colored "breathing" glows behind the watchlist header and the detail chart.
-// RN has no filter:blur, and an SVG radial gradient reads as a hard circle — so we use a
-// real gaussian-blurred glow PNG (white, alpha falloff baked in) and recolor it with
-// tintColor. That gives the diffuse, edgeless softness the prototype gets from blur().
+// The soft colored "breathing" glows behind the watchlist header and detail chart. RN has no
+// filter:blur, and an SVG radial gradient reads as a hard circle — so we use a real gaussian-blurred
+// glow PNG (white, alpha falloff baked in) recolored with tintColor, giving the diffuse, edgeless
+// softness the prototype gets from blur().
 const GLOW = require('@/assets/images/glow.png');
 
 export function GlowBlob({
@@ -46,11 +46,10 @@ function Breathing({
   useEffect(() => {
     p.set(withDelay(delay, withRepeat(withTiming(1, { duration: period, easing: Easing.inOut(Easing.ease) }), -1, true)));
   }, [period, delay, p]);
-  // Breathe via OPACITY ONLY (no scale). Animating scale on a large tintColor PNG
-  // re-samples/re-composites the layer every frame and defeats the hardware-texture
-  // cache; opacity-only lets renderToHardwareTextureAndroid rasterize the tinted glow
-  // once and only vary alpha per frame. Wider opacity range compensates for the lost
-  // scale so the "breathing" still reads.
+  // Breathe via OPACITY ONLY (no scale). Animating scale on a large tintColor PNG re-composites the
+  // layer every frame and defeats the hardware-texture cache; opacity-only lets
+  // renderToHardwareTextureAndroid rasterize the tinted glow once and vary only alpha per frame. The
+  // wider opacity range compensates for the lost scale so the "breathing" still reads.
   const anim = useAnimatedStyle(() => ({ opacity: 0.5 + p.get() * 0.5 }));
   return (
     <Animated.View style={[style, anim]} pointerEvents="none" renderToHardwareTextureAndroid>

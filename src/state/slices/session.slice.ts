@@ -2,10 +2,9 @@ import type { StateCreator } from 'zustand';
 
 import type { RootState } from '../types';
 
-// Session + shell lifecycle. `screen` decides login vs app and IS persisted
-// (store.ts#partialize), so the session survives a restart; logout from Profile
-// resets it to `login`. `hydrated` is flipped by the persist middleware once
-// AsyncStorage finishes rehydrating; the splash waits until it's true.
+// Session + shell lifecycle. `screen` decides login vs app and IS persisted (store.ts#partialize), so the
+// session survives a restart; logout from Profile resets it to `login`. `hydrated` is flipped by the persist
+// middleware once AsyncStorage finishes rehydrating; the splash waits until it's true.
 export interface SessionSlice {
   session: {
     screen: 'login' | 'app';

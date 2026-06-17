@@ -16,13 +16,13 @@ import { Avatar } from '@/components/data-display/avatar';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { fmtNum, monogram } from '@/utils/format';
 
-// Over-estimate the sheet height so translateY fully hides it when closed (sheetUp
-// is translateY(100%) in the prototype; a too-small value would leave it peeking).
+// Over-estimate the sheet height so translateY fully hides it when closed (prototype's sheetUp is
+// translateY(100%); a too-small value would leave it peeking).
 const SHEET_H = 520;
 const DISMISS = 120;
 
-// Price-alert bottom sheet — custom (no gorhom): a translateY slide + a Pan that
-// follows the finger and dismisses past 120px. Store-driven via `ui.alertSheet`.
+// Price-alert bottom sheet — custom (no gorhom): a translateY slide + a Pan that follows the finger
+// and dismisses past 120px. Store-driven via `ui.alertSheet`.
 export function AlertSheet() {
   const id = useAlertSheet();
   const { closeAlertSheet } = useUiActions();
@@ -31,16 +31,15 @@ export function AlertSheet() {
   if (id && id !== displayId) setDisplayId(id);
   const open = useSharedValue(0);
   const dragY = useSharedValue(0);
-  // Lift the sheet above the on-screen keyboard. useAnimatedKeyboard reports the live
-  // keyboard height on BOTH platforms (the sheet is an absolute overlay outside the
-  // navigator, so neither iOS nor Android moves it for us — without this the keyboard
-  // covers the input + "Set alert" button).
+  // Lift the sheet above the keyboard. useAnimatedKeyboard reports the live height on BOTH platforms;
+  // the sheet is an absolute overlay outside the navigator, so neither iOS nor Android moves it for
+  // us — without this the keyboard covers the input + "Set alert" button.
   const keyboard = useAnimatedKeyboard();
 
   useEffect(() => {
     dragY.set(0);
-    // Prototype sheetUp ~.32s. On close-complete, drop displayId so the live-subscribed
-    // SheetBody unmounts instead of staying mounted (and re-rendering every market tick).
+    // Prototype sheetUp ~.32s. On close-complete, drop displayId so the live-subscribed SheetBody
+    // unmounts instead of re-rendering every market tick.
     open.set(
       withTiming(id ? 1 : 0, { duration: id ? 320 : 240 }, (finished) => {
         'worklet';

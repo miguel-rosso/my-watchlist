@@ -22,7 +22,7 @@ export function LoginView() {
           <View style={{ flex: 1, justifyContent: 'space-between', paddingTop: 30, paddingHorizontal: 30, paddingBottom: 36 }}>
             <View style={{ height: 8 }} />
 
-            {/* Brand — centered logo mark + wordmark + tagline */}
+            {/* Brand */}
             <View style={{ alignItems: 'center' }}>
               <LogoMark />
               <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 28, color: colors.onSurface, letterSpacing: -0.42, marginTop: 18, textAlign: 'center' }}>
@@ -95,8 +95,8 @@ export function LoginView() {
   );
 }
 
-// 68px rounded-square brand mark: dark gradient field, a gold diamond outline (32) and a
-// smaller gradient core (13). Outer wrapper carries the drop shadow; inner clips the fill.
+// 68px rounded-square brand mark: dark gradient field, gold diamond outline (32) + gradient
+// core (13). Outer wrapper carries the drop shadow; inner clips the fill.
 function LogoMark() {
   const colors = useThemeColors();
   return (
@@ -111,7 +111,7 @@ function LogoMark() {
     >
       <View style={{ width: 68, height: 68, borderRadius: 20, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
         <LinearGradient colors={BRAND_MARK_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 0.34, y: 1 }} style={StyleSheet.absoluteFill} />
-        {/* inset top highlight (box-shadow inset 0 1px 0 rgba(255,255,255,0.06)) */}
+        {/* inset top highlight */}
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.06)' }} />
         <View
           style={{
@@ -132,8 +132,7 @@ function LogoMark() {
   );
 }
 
-// Labelled input with a gold focus border + flat 3px primary-container ring (the
-// prototype's :focus box-shadow 0 0 0 3px goldsoft).
+// Labelled input with a gold focus border + flat 3px primary-container focus ring.
 function Field({ label, ...input }: { label: string } & React.ComponentProps<typeof TextInput>) {
   const colors = useThemeColors();
   const [focused, setFocused] = useState(false);

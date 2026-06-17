@@ -4,9 +4,9 @@ import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { buildCandles } from '@/utils/chart';
 
-// Candle + volume mode of the detail chart. Pure SVG; geometry from buildCandles().
-// Same 320×148 price area as the line chart, volume bars below (viewBox to 186). An
-// optional scrub index draws the shared crosshair (dashed text3 line + dot on the close).
+// Candle + volume mode of the detail chart. Geometry from buildCandles(). Same 320×148 price area as the line
+// chart, volume bars below (viewBox to 186). Optional scrub index draws the shared crosshair (dashed line + dot
+// on the close).
 export function CandleChart({
   series,
   height = 186,

@@ -1,11 +1,8 @@
 /**
- * Structural design tokens — the parts of the prototype that are NOT theme color
- * roles and therefore do not belong in global.css: per-asset brand gradients,
- * the font-file family names, and the type / radius / spacing / layout scale.
- *
- * Values lifted verbatim from design/src/theme/tokens.ts. px === dp here; do not
- * rescale. Theme COLORS live as MD3 tokens in global.css (read via className or
- * useThemeColors()).
+ * Structural design tokens — the non-color parts that don't belong in global.css: per-asset brand
+ * gradients, font-file family names, and the type / radius / spacing / layout scale. Values verbatim
+ * from design/src/theme/tokens.ts (px === dp; do not rescale). Theme COLORS are MD3 tokens in
+ * global.css (read via className or useThemeColors()).
  */
 
 /** Font-file family names (registered 1:1 in app/_layout.tsx via expo-font). */
@@ -30,9 +27,9 @@ export const fonts = {
 export const TABULAR = ['tabular-nums'] as const;
 
 /**
- * Per-instrument avatar gradients (135deg), keyed by instrument id. These are
- * brand DATA (BTC orange, ETH purple…), not theme roles — they don't flip with
- * the theme. Pass the two stops to <LinearGradient start={{x:0,y:0}} end={{x:1,y:1}}>.
+ * Per-instrument avatar gradients (135deg), keyed by id. Brand DATA (BTC orange, ETH purple…), not
+ * theme roles — they don't flip with the theme. Pass both stops to
+ * <LinearGradient start={{x:0,y:0}} end={{x:1,y:1}}>.
  */
 export const ASSET_GRADIENTS: Record<string, readonly [string, string]> = {
   btc: ['#f7931a', '#ffb347'],

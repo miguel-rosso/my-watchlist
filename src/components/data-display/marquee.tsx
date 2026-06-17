@@ -10,10 +10,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-// Infinite horizontal scroll for the ticker bar (replaces the CSS `marquee` 38s loop).
-// The children are rendered TWICE so the wrap is seamless: when the first copy has
-// fully scrolled out (translateX = -width), the second copy sits exactly where the
-// first started.
+// Infinite horizontal scroll for the ticker bar (replaces the CSS `marquee` 38s loop). Children are
+// rendered TWICE for a seamless wrap: when the first copy has fully scrolled out (translateX =
+// -width), the second copy sits exactly where the first started.
 export function Marquee({ durationMs = 38000, children }: { durationMs?: number; children: ReactNode }) {
   const [w, setW] = useState(0); // width of ONE copy
   const x = useSharedValue(0);
@@ -29,9 +28,8 @@ export function Marquee({ durationMs = 38000, children }: { durationMs?: number;
 
   return (
     <View style={{ overflow: 'hidden' }}>
-      {/* renderToHardwareTextureAndroid: rasterize the (doubled) text strip once so the
-          continuous translateX only moves a cached layer instead of re-compositing all
-          the Text every frame. */}
+      {/* renderToHardwareTextureAndroid: rasterize the (doubled) text strip once so the continuous
+          translateX moves a cached layer instead of re-compositing all the Text every frame. */}
       <Animated.View style={[{ flexDirection: 'row' }, anim]} renderToHardwareTextureAndroid>
         <View style={{ flexDirection: 'row' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
           {children}

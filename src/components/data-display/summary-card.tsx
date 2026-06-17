@@ -11,9 +11,9 @@ import { GlowBlob } from '@/components/decoration/glow-backdrop';
 import { LiveDot } from '@/components/feedback/live-dot';
 import { useCountUp } from '@/hooks/use-count-up';
 
-// WATCHLIST · 24H AVG card — rebuilt 1:1 from the prototype markup (158deg
-// surface2→surface gradient, top-left radial highlight, 55% shimmer; the avg % and
-// "across N" share one baseline row; gaining=gold / declining=faint, edge-to-edge).
+// WATCHLIST · 24H AVG card — rebuilt 1:1 from the prototype (158deg surface2→surface gradient,
+// top-left radial highlight, 55% shimmer; avg % and "across N" share one baseline row;
+// gaining=gold / declining=faint, edge-to-edge).
 export function SummaryCard({
   avg,
   gainers,
@@ -87,7 +87,6 @@ export function SummaryCard({
       </Animated.View>
 
       <View style={{ padding: 18 }}>
-        {/* label + connection */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 11, letterSpacing: 0.88, color: colors.onSurfaceFaint }}>{t.avgLabel}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
@@ -98,7 +97,6 @@ export function SummaryCard({
           </View>
         </View>
 
-        {/* big avg % + "across N" on one baseline row */}
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, marginTop: 9 }}>
           <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 34, letterSpacing: -0.68, color: avgColor, fontVariant: ['tabular-nums'] }}>
             {fmtPct(shownAvg)}

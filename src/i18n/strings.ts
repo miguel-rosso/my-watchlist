@@ -1,7 +1,4 @@
-/**
- * i18n — EN + ES. The app is fully bilingual; copy is lifted from the prototype's
- * `T` object. Strings use {n} placeholders → format with interp().
- */
+/** i18n — EN + ES (fully bilingual; copy from the prototype's `T`). {n} placeholders → format with interp(). */
 
 export type Lang = 'en' | 'es';
 

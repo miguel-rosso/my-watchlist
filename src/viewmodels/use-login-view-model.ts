@@ -7,10 +7,9 @@ import { useSessionActions } from '@/state/hooks/use-session';
 import { useUiActions } from '@/state/hooks/use-ui';
 import { resolveBiometric } from '@/utils/biometrics';
 
-// Login logic: any credentials work; "Sign in" fakes an 850ms auth with a spinner,
-// then flips the session to the app shell. The biometric button runs the REAL OS
-// prompt (expo-local-authentication): Face ID / Touch ID / fingerprint, with the
-// device passcode offered as the in-prompt fallback. No biometrics enrolled → toast.
+// Login logic: any credentials work; "Sign in" fakes an 850ms auth with a spinner, then flips the session to the app
+// shell. The biometric button runs the REAL OS prompt (expo-local-authentication): Face ID / Touch ID / fingerprint,
+// with the device passcode as in-prompt fallback. No biometrics enrolled → toast.
 export function useLoginViewModel() {
   const { login } = useSessionActions();
   const { showToast } = useUiActions();
@@ -32,9 +31,8 @@ export function useLoginViewModel() {
     };
   }, []);
 
-  // Label the button by what the OS prompt will ACTUALLY use (see resolveBiometric): on
-  // Android fingerprint wins over the hardware-reported face (face unlock isn't usable by
-  // third-party apps); iOS exposes a single biometric so its report is taken as-is.
+  // Label by what the OS prompt will ACTUALLY use (see resolveBiometric): on Android fingerprint wins over the
+  // hardware-reported face (face unlock isn't usable by third-party apps); iOS exposes one biometric, taken as-is.
   const hasFace = bioTypes.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION);
   const hasFinger = bioTypes.includes(LocalAuthentication.AuthenticationType.FINGERPRINT);
   const { kind: bioKind, labelKey } = resolveBiometric({ hasFace, hasFinger }, Platform.OS === 'ios' ? 'ios' : 'android');
@@ -49,9 +47,8 @@ export function useLoginViewModel() {
     }, 850);
   };
 
-  // Real biometric unlock. hasHardware + isEnrolled gate the prompt; if nothing is
-  // enrolled we surface a toast (per spec). disableDeviceFallback:false keeps the OS
-  // passcode option inside the native sheet. Cancel/fail → no-op, the user retries.
+  // Real biometric unlock. hasHardware + isEnrolled gate the prompt; nothing enrolled → toast (per spec).
+  // disableDeviceFallback:false keeps the OS passcode in the native sheet. Cancel/fail → no-op, user retries.
   const faceId = async () => {
     const enrolled =
       (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());

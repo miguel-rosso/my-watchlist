@@ -19,20 +19,20 @@ import { selectHaptic } from '@/utils/haptics';
 import { Avatar } from '@/components/data-display/avatar';
 import { GlassBar } from '@/components/layout/glass-bar';
 
-// Long-press peek preview: a centered card over a blurred dim backdrop. Store-driven
-// (`ui.peekId`). Tap the backdrop to close.
+// Long-press peek preview: a centered card over a blurred dim backdrop. Store-driven (`ui.peekId`).
+// Tap the backdrop to close.
 export function Peek() {
   const peekId = usePeekId();
   const { closePeek } = useUiActions();
-  // Keep the last id while closing (so the card stays during the fade-out). Adjusting
-  // state during render is the React-endorsed pattern here, not an effect.
+  // Keep the last id while closing (card stays during the fade-out). Adjusting state during render is
+  // the React-endorsed pattern here, not an effect.
   const [displayId, setDisplayId] = useState<string | null>(peekId);
   if (peekId && peekId !== displayId) setDisplayId(peekId);
 
   const open = useSharedValue(0);
   useEffect(() => {
-    // Prototype peekIn ~.34s. On close-complete, drop displayId so the live-subscribed
-    // PeekCard (useInstrument) unmounts instead of re-rendering every tick while invisible.
+    // Prototype peekIn ~.34s. On close-complete, drop displayId so the live-subscribed PeekCard
+    // (useInstrument) unmounts instead of re-rendering every tick while invisible.
     open.set(
       withTiming(peekId ? 1 : 0, { duration: peekId ? 340 : 200 }, (finished) => {
         'worklet';

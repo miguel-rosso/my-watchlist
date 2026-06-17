@@ -35,7 +35,6 @@ export function ProfileView() {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 22, paddingBottom: insets.bottom + 30 }}>
-        {/* Identity */}
         <View style={{ alignItems: 'center', marginTop: 26 }}>
           <ProfileAvatar size={84} elevated />
           <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 20, color: colors.onSurface, marginTop: 14 }}>{NAME}</Text>
@@ -48,14 +47,12 @@ export function ProfileView() {
           </View>
         </View>
 
-        {/* Language */}
         <SectionLabel text={vm.t.language} />
         <View style={{ borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>
           <LanguageRow lang="en" active={vm.lang === 'en'} name={vm.t.langEnName} sub={vm.t.langEnSub} onPress={() => vm.setLang('en')} divider />
           <LanguageRow lang="es" active={vm.lang === 'es'} name={vm.t.langEsName} sub={vm.t.langEsSub} onPress={() => vm.setLang('es')} />
         </View>
 
-        {/* Preferences */}
         <SectionLabel text={vm.t.preferences} top={24} />
         <PressableScale
           onPress={vm.toggleTheme}
@@ -93,14 +90,11 @@ export function ProfileView() {
         destructive
         onCancel={vm.dismissSignOut}
         onConfirm={() => {
-          // Order matters on Android. Leave the Profile screen FIRST (a normal pop back
-          // to the tabs root — the very transition the back chevron uses), and only THEN,
-          // once the pop has settled, sign out so the LoginView overlay mounts over the
-          // tabs root (the same state as a cold app launch). Showing that overlay BEFORE
-          // popping a pushed screen is what crashes Android: react-native-screens recycles
-          // the popped screen's native views while the overlay sibling is mounted
-          // ("child already has a parent"). Both sub-steps here are independently known-good.
-          // The dialog unmounts with the popped screen, so no explicit dismiss is needed.
+          // Order matters on Android: pop Profile FIRST (the back-chevron transition), then sign
+          // out once settled so LoginView mounts over the tabs root (as on cold launch). Showing
+          // the overlay BEFORE popping crashes Android — react-native-screens recycles the popped
+          // screen's native views while the overlay sibling is mounted ("child already has a
+          // parent"). The dialog unmounts with the popped screen, so no explicit dismiss needed.
           router.back();
           InteractionManager.runAfterInteractions(() => vm.signOut());
         }}
@@ -148,8 +142,7 @@ function LanguageRow({
   );
 }
 
-// Rounded flag chip with the prototype's soft drop shadow (outer carries the shadow,
-// inner clips the SVG to the 4px radius).
+// Rounded flag chip: outer carries the soft drop shadow, inner clips the SVG to the 4px radius.
 function FlagFrame({ children }: { children: ReactNode }) {
   return (
     <View

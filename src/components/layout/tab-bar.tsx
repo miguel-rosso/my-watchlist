@@ -10,17 +10,16 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 import { GlassBar } from '@/components/layout/glass-bar';
 import { PressableScale } from '@/components/ui/pressable-scale';
 
-// Floating frosted tab bar: Watchlist / Search / Favorites. Active = gold; the
-// favorites star fills when active. Driven by the navigator state (the router owns
-// the active tab); GlassBar gives the blur + top hairline border.
+// Floating frosted tab bar: Watchlist / Search / Favorites. Active = gold; the favorites star fills when active.
+// Driven by navigator state (router owns the active tab); GlassBar gives the blur + top hairline border.
 const META: Record<string, { key: 'tWatchlist' | 'tSearch' | 'tFav'; Icon: typeof TrendingUp }> = {
   index: { key: 'tWatchlist', Icon: TrendingUp },
   search: { key: 'tSearch', Icon: Search },
   favorites: { key: 'tFav', Icon: Star },
 };
 
-// expo-router SDK 56 vendors bottom-tabs and doesn't re-export BottomTabBarProps from
-// its root, so we derive the prop type from the Tabs navigator's own `tabBar` prop.
+// expo-router SDK 56 vendors bottom-tabs and doesn't re-export BottomTabBarProps, so we derive the prop type
+// from the Tabs navigator's own `tabBar` prop.
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 export function TabBar({ state, navigation }: TabBarProps) {

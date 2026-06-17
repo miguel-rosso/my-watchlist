@@ -9,8 +9,7 @@ import { useUiActions } from '@/state/hooks/use-ui';
 import { useSort, useSortDir, useWatchIds, useWatchlistActions } from '@/state/hooks/use-watchlist';
 import { changePct } from '@/utils/format';
 
-// Watchlist ViewModel: composes the atomic hooks and derives (useMemo) the decorated
-// rows and the 24h summary. Views never touch the store directly.
+// Watchlist ViewModel: composes the atomic hooks and derives (useMemo) the decorated rows and the 24h summary.
 export function useWatchlistViewModel() {
   const instruments = useInstruments();
   const ids = useWatchIds();

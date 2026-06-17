@@ -14,11 +14,11 @@ import { BRAND_GOLD } from '@/theme/brand';
 import { EASE_BEZIER, fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-// Branded splash (~2s) — ported 1:1 from the prototype's @keyframes:
-//   splashRing  1.3s  rotate(-70deg) scale(.3) → rotate(45deg) scale(1)   (the diamond spins in)
-//   splashCore  1.2s .25s  scale(0) → 1.3 (overshoot) → 1                  (the glowing core pops)
-//   splashWord  .7s .55s   translateY(10) → 0                              (the wordmark rises)
-//   splashOut   2s    opacity 1 until 80% (1.6s) then → 0                  (whole thing fades out)
+// Branded splash (~2s), ported 1:1 from the prototype's @keyframes:
+//   splashRing  1.3s       rotate(-70deg) scale(.3) → rotate(45deg) scale(1)  (diamond spins in)
+//   splashCore  1.2s .25s  scale(0) → 1.3 (overshoot) → 1                     (glowing core pops)
+//   splashWord  .7s .55s   translateY(10) → 0                                 (wordmark rises)
+//   splashOut   2s         opacity 1 until 80% (1.6s) then → 0                (whole thing fades)
 const EASE = Easing.bezier(...EASE_BEZIER);
 
 export function SplashView({ onDone }: { onDone: () => void }) {

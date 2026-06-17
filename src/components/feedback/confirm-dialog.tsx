@@ -18,11 +18,9 @@ interface Props {
   onCancel: () => void;
 }
 
-// Centered confirm dialog — custom (no native Alert) to keep the dark aesthetic.
-// Backdrop fade + card scale/fade via Reanimated; stays mounted only while animating
-// in or out (drops to null on close-complete so it doesn't sit in the tree). Lives
-// inside its caller screen; the caller must avoid mutating the navigator while it is
-// open on Android (see the sign-out flow in profile-view).
+// Centered confirm dialog — custom (no native Alert) to keep the dark aesthetic. Backdrop fade + card scale/fade
+// via Reanimated; mounted only while animating (drops to null on close-complete). The caller must avoid mutating
+// the navigator while it's open on Android (see the sign-out flow in profile-view).
 export function ConfirmDialog({ visible, title, message, confirmLabel, cancelLabel, destructive, onConfirm, onCancel }: Props) {
   const colors = useThemeColors();
   const open = useSharedValue(0);

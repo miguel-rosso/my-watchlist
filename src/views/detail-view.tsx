@@ -68,8 +68,8 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
 
   const scrubbing = scrubIdx != null && scrubIdx >= 0 && scrubIdx < vm.series.length;
   const displayPrice = scrubbing ? vm.series[scrubIdx as number] : introDone ? instrument.price : counted;
-  // While scrubbing, show change relative to the chart's own start (range-appropriate);
-  // the headline (non-scrub) change stays vs the 24h base.
+  // While scrubbing, change is vs the chart's own start (range-appropriate); the headline
+  // (non-scrub) change stays vs the 24h base.
   const displayPct = scrubbing ? ((vm.series[scrubIdx as number] - vm.series[0]) / vm.series[0]) * 100 : vm.chg;
   const up = displayPct >= 0;
   const priceColor = vm.flashDir && !scrubbing ? (vm.flashDir === 'up' ? colors.success : colors.error) : colors.onSurface;
@@ -78,16 +78,14 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
   const candles = useMemo(() => (vm.chartType === 'candle' ? buildCandles(vm.series) : null), [vm.chartType, vm.series]);
   const scrubCandle = scrubbing && candles ? candles[scrubIdx as number] : null;
 
-  // Scrub: a horizontal pan over the chart maps x → series index. failOffsetY lets a
-  // vertical drag scroll instead; onStart (not onBegin) so it only scrubs after intent.
-  // The chart is full-bleed: 8px wider each side than the 22-padded content (the
-  // prototype's chart frame insets 14px, the rest 22px). chartW is the SVG content width.
+  // Scrub: a horizontal pan over the chart maps x → series index. failOffsetY lets a vertical
+  // drag scroll instead; onStart (not onBegin) so it only scrubs after intent. The chart is
+  // full-bleed: 8px wider each side than the 22-padded content. chartW is the SVG content width.
   const chartW = width - 28;
-  // Match the prototype's height:auto: keep the 320×186 viewBox aspect ratio so the
-  // chart never stretches.
+  // Keep the 320×186 viewBox aspect ratio so the chart never stretches.
   const chartHeight = Math.round((chartW * 186) / 320);
-  // The chart insets its line by p=8 in a 320-wide viewBox, so the data spans
-  // 8/320..312/320 of the rendered width — normalise the gesture x to that inner range.
+  // The chart insets its line by p=8 in a 320-wide viewBox (data spans 8/320..312/320 of the
+  // rendered width) — normalise the gesture x to that inner range.
   const CHART_INSET = 8 / 320;
   // Crosshair x (px from the chart frame's left edge) for the floating scrub date label:
   // viewBox X(i) = (i/(n-1))*(320-16)+8, mapped to the SVG width, offset by the 14px inset.
@@ -126,7 +124,6 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: insets.top + 66, paddingHorizontal: 22, paddingBottom: insets.bottom + 30 }}
       >
-        {/* Hero */}
         <Animated.View style={heroStyle}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13, marginTop: 20 }}>
             <Avatar id={instrument.id} mono={monogram(instrument)} size={52} elevated />
@@ -164,9 +161,8 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
           </View>
         </Animated.View>
 
-        {/* Chart frame — full-bleed (8px wider each side than the 22-padded content, like the
-            prototype's padding:18px 14px on a full-width relative container). The glow, toggle,
-            OHLC chip and scrub label float over the chart; the SVG sits inset 18 top / 14 sides. */}
+        {/* Chart frame — full-bleed (8px wider each side than the 22-padded content). Glow, toggle,
+            OHLC chip and scrub label float over it; the SVG sits inset 18 top / 14 sides. */}
         <View style={{ position: 'relative', marginHorizontal: -22 }}>
           {/* soft sentiment glow behind the chart */}
           <View style={{ position: 'absolute', top: 40, left: 0, right: 0, alignItems: 'center', zIndex: 0 }} pointerEvents="none">
@@ -264,7 +260,6 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
           </GestureDetector>
         </View>
 
-        {/* Range tabs */}
         <View style={{ marginTop: 14 }}>
           <Segmented
             variant="range"
@@ -277,19 +272,16 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
           />
         </View>
 
-        {/* Stats */}
         <StatsGrid stats={vm.stats} />
 
-        {/* About */}
         <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 12, letterSpacing: 0.72, color: colors.onSurfaceFaint, marginTop: 24 }}>{vm.t.about}</Text>
         <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 14, lineHeight: 22, color: colors.onSurfaceMuted, marginTop: 8 }}>{vm.about}</Text>
 
-        {/* News */}
         <View style={{ marginTop: 22 }}>
           <NewsList title={vm.t.latestNews} count={2} />
         </View>
 
-        {/* Watch CTA — inline at the end of the scroll (the prototype scrolls it, not pinned) */}
+        {/* Watch CTA — inline at the end of the scroll, not pinned */}
         <View style={{ marginTop: 22 }}>
           <WatchCta
             inWatch={vm.isWatched}

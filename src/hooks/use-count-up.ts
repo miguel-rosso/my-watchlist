@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Ease-out cubic number tween (the avg % and detail price count up from 0 on open).
-// rAF-driven; returns the current value. Date.now is fine in app runtime.
+// Ease-out cubic number tween (avg % and detail price count up from 0 on open). rAF-driven; returns
+// the current value. Date.now is fine in app runtime.
 export function useCountUp(target: number, duration = 700) {
   const [val, setVal] = useState(0);
   const raf = useRef<number | undefined>(undefined);

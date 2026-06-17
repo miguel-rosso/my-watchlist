@@ -9,9 +9,8 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 import { GlassBar } from '@/components/layout/glass-bar';
 import type { ToastKind } from '@/state/slices/ui.slice';
 
-// Bottom-center frosted pill, fired on add/remove/favorite/alert. The store owns the
-// 2.1s lifetime; this just renders the current toast and animates it in. Keyed by
-// content so each new toast replays the entrance.
+// Bottom-center frosted pill, fired on add/remove/favorite/alert. Store owns the 2.1s lifetime; this renders
+// the current toast and animates it in. Keyed by content so each new toast replays the entrance.
 function iconFor(kind: ToastKind, accent: string, size = 17) {
   switch (kind) {
     case 'add':

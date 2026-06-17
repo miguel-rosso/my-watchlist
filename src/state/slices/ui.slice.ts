@@ -4,9 +4,8 @@ import { T, type Strings } from '@/i18n/strings';
 import type { Range } from '@/models/domain/instrument';
 import type { RootState } from '../types';
 
-// Cross-cutting UI: overlays (peek / alert sheet), search filters, detail-chart
-// settings and the global toast. All transient (not persisted). The active tab is
-// owned by the router (Expo Router), not the store.
+// Cross-cutting UI: overlays (peek / alert sheet), search filters, detail-chart settings and the global toast.
+// All transient (not persisted). The active tab is owned by the router (Expo Router), not the store.
 export type ChartType = 'line' | 'candle';
 export type SearchView = 'list' | 'map';
 export type Cat = 'all' | 'crypto' | 'stock' | 'forex';

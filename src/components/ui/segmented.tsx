@@ -4,8 +4,7 @@ import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { PressableScale } from '@/components/ui/pressable-scale';
 
-// Pill / range controls used across the app (sort, category filter, chart range,
-// list/map and line/candle toggles). Two flavors:
+// Pill / range controls (sort, category filter, chart range, list/map and line/candle toggles).
 //   "pill"  — outlined chip that fills (surface-container) when active
 //   "range" — solid gold fill on the active segment
 type Opt = { key: string; label: string };
@@ -27,7 +26,7 @@ export function Segmented({
       {options.map((o) => {
         const active = o.key === value;
         if (variant === 'category') {
-          // Search filter pills: active = gold fill, inactive = surface with a visible border.
+          // Search filter pills: active = gold fill, inactive = surface + visible border.
           return (
             <PressableScale
               key={o.key}
