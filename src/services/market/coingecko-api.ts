@@ -9,6 +9,7 @@ import type { CoinOhlcDTO } from '@/models/dto/coin-ohlc.dto';
 import type { CoinSearchDTO } from '@/models/dto/coin-search.dto';
 import type { CryptoCategory, Instrument, OhlcBar, Range } from '@/models/domain/instrument';
 import { decimalsFor } from '@/utils/format';
+import { devLog } from '@/utils/dev-log';
 import type { CoinDetail, HistorySeries, MarketApi, SearchResult } from './market-api';
 
 const BASE = 'https://api.coingecko.com/api/v3';
@@ -29,8 +30,13 @@ export const CATEGORY_SLUGS: Record<string, string> = {
 async function cgFetch<T>(path: string, apiKey?: string): Promise<T> {
   const headers: Record<string, string> = { accept: 'application/json' };
   if (apiKey) headers['x-cg-demo-api-key'] = apiKey;
+  devLog?.net('GET ' + path);
   const res = await fetch(`${BASE}${path}`, { headers });
-  if (!res.ok) throw new Error(`CoinGecko ${res.status}`);
+  if (!res.ok) {
+    devLog?.net(res.status + ' ' + path);
+    throw new Error(`CoinGecko ${res.status}`);
+  }
+  devLog?.net(res.status + ' ' + path);
   return res.json() as Promise<T>;
 }
 

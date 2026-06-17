@@ -114,6 +114,7 @@ export const createMarketSlice: SliceCreator = (set, get) => ({
       api
         .getMarkets({ ids: get().watchlist.ids })
         .then((list) => {
+          const wasRecon = get().market.conn === 'recon';
           failStreak = 0;
           const byId = Object.fromEntries(list.map((x) => [x.id, x]));
           set(
@@ -130,11 +131,13 @@ export const createMarketSlice: SliceCreator = (set, get) => ({
             false,
             'market/refreshed',
           );
+          if (wasRecon) devLog?.state('market/refresh: conn live');
           scheduleFlashClear(set);
         })
         .catch((e) => {
           devLog?.state('market/refresh failed', e);
           failStreak += 1;
+          if (failStreak >= 2) devLog?.state('market/refresh: conn recon (streak ' + failStreak + ')');
           set(
             (s) => ({ market: { ...s.market, refreshing: false, conn: failStreak >= 2 ? 'recon' : s.market.conn } }),
             false,
