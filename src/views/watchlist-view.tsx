@@ -170,9 +170,9 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
         }
       />
 
-      {/* Collapsed title/pill bar — slides in directly below the pinned ticker as the greeting fades */}
+      {/* Collapsed avg-pill bar — slides in directly below the pinned ticker as the greeting fades */}
       <Animated.View style={[{ position: 'absolute', top: insets.top + layout.headerBar + 30, left: 0, right: 0 }, collapsedStyle]} pointerEvents="none">
-        <CollapsedHeader t={vm.t} avg={vm.summary.avg} up={vm.summary.up} scrollY={scrollY} />
+        <CollapsedHeader avg={vm.summary.avg} up={vm.summary.up} scrollY={scrollY} />
       </Animated.View>
 
       {/* Pinned ticker — ONE permanent copy directly below the AppHeader, identical expanded or

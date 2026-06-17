@@ -1,5 +1,6 @@
 import { usePathname, useRouter } from 'expo-router';
 import { Moon, Sun } from 'lucide-react-native';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,10 +13,10 @@ import { fonts, layout } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
 // Persistent top bar across the three tabs, mounted once in (tabs)/_layout.tsx as an absolute overlay.
-// Left: the active tab's name (Search/Favorites). Watchlist self-identifies via its greeting, so it
-// shows no title here. Right: theme toggle + profile avatar. `solid` paints it in the background colour
-// so it blends in with no seam. Not shown on Detail/Profile/Login (root-Stack siblings of the tabs
-// group). Reads theme/lang/actions via atomic hooks, like GlassBar — two controls don't warrant a VM.
+// Left: the active tab's name (Watchlist/Search/Favorites). Right: theme toggle + profile avatar.
+// `solid` paints it in the background colour so it blends in with no seam. Not shown on
+// Detail/Profile/Login (root-Stack siblings of the tabs group). Reads theme/lang/actions via atomic
+// hooks, like GlassBar — two controls don't warrant a VM.
 export function AppHeader() {
   const colors = useThemeColors();
   const theme = useTheme();
@@ -25,7 +26,19 @@ export function AppHeader() {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
 
-  const title = pathname === '/search' ? t.search : pathname === '/favorites' ? t.favorites : '';
+  // The title tracks the active TAB. On a pushed route (detail/profile sit over the tabs) we keep the
+  // last tab's title instead of blanking it, so it's already correct when that screen is dismissed —
+  // otherwise usePathname reports the pushed route and the title would pop in late on the way back.
+  const tabTitle =
+    pathname === '/search'
+      ? t.search
+      : pathname === '/favorites'
+        ? t.favorites
+        : pathname === '/detail' || pathname === '/profile'
+          ? null
+          : t.tWatchlist;
+  const [title, setTitle] = useState(tabTitle ?? '');
+  if (tabTitle !== null && tabTitle !== title) setTitle(tabTitle);
 
   return (
     <GlassBar
