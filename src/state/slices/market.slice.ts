@@ -1,10 +1,10 @@
 import type { StateCreator } from 'zustand';
 
 import { AppState } from 'react-native';
-import Constants from 'expo-constants';
 import type { Instrument, Range } from '@/models/domain/instrument';
-import { createCoinGeckoApi, CATEGORY_SLUGS } from '@/services/market/coingecko-api';
-import { createMockApi, type MarketApi, type SearchResult } from '@/services/market/market-api';
+import { CATEGORY_SLUGS } from '@/services/market/coingecko-api';
+import { type MarketApi, type SearchResult } from '@/services/market/market-api';
+import { resolveMarketApi } from '@/services/market/resolve-api';
 import { devLog } from '@/utils/dev-log';
 import type { RootState } from '../types';
 
@@ -59,8 +59,7 @@ export const marketInitialState: Pick<MarketSlice, 'market'> = {
 };
 
 // Feed plumbing OUTSIDE the store: timers/handles aren't serializable and must not trigger re-renders.
-const apiKey = (Constants.expoConfig?.extra?.coingeckoApiKey as string | undefined) || undefined;
-let api: MarketApi = apiKey ? createCoinGeckoApi(apiKey) : createMockApi();
+let api: MarketApi = resolveMarketApi();
 let unsub: (() => void) | null = null;
 let flashTimer: ReturnType<typeof setTimeout> | null = null;
 let failStreak = 0; // consecutive poll failures; drives conn

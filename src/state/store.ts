@@ -10,6 +10,7 @@ import { createSessionSlice } from './slices/session.slice';
 import { createSettingsSlice } from './slices/settings.slice';
 import { createUiSlice } from './slices/ui.slice';
 import { createWatchlistSlice } from './slices/watchlist.slice';
+import { DEFAULT_FAVORITE_IDS, DEFAULT_WATCHLIST_IDS } from '@/services/market/defaults';
 import { persistStorage } from './storage';
 import type { RootState } from './types';
 
@@ -38,6 +39,18 @@ export const mergePersisted = (persisted: unknown, current: RootState): RootStat
   };
 };
 
+// Schema migration. v1 seeded ad-hoc slugs (btc/nvda/eurusd) that don't exist in CoinGecko. On any upgrade
+// from < v2 we reset watchlist + favorites to the CoinGecko defaults; sort/theme/lang/alerts/session survive.
+// Persisted may be undefined for a corrupt or empty store.
+export const migrate = (persisted: unknown, _version: number): RootState => {
+  const p = (persisted ?? {}) as Partial<RootState>;
+  return {
+    ...p,
+    watchlist: { ...p.watchlist, ids: DEFAULT_WATCHLIST_IDS },
+    favorites: { ...p.favorites, ids: DEFAULT_FAVORITE_IDS },
+  } as RootState;
+};
+
 // Global store combining all slices. The double `()` in `create<RootState>()(...)` is mandatory in Zustand v5
 // + TS. Middlewares outermost to innermost: devtools → persist → slice creators.
 export const useStore = create<RootState>()(
@@ -56,9 +69,10 @@ export const useStore = create<RootState>()(
       {
         name: 'mywatchlist-store',
         storage: persistStorage,
-        version: 1,
+        version: 2,
         partialize,
         merge: mergePersisted,
+        migrate,
         // After rehydrating: apply persisted theme, release the splash, and if the session was authenticated
         // reload the feed (not persisted; login() does this on sign-in).
         onRehydrateStorage: () => (state) => {

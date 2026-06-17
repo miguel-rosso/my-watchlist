@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand';
 
+import { DEFAULT_FAVORITE_IDS } from '@/services/market/defaults';
 import { nameOf } from '@/state/selectors/instrument-name';
 import type { RootState } from '../types';
 
@@ -22,7 +23,7 @@ type SliceCreator = StateCreator<
 >;
 
 export const favoritesInitialState: Pick<FavoritesSlice, 'favorites'> = {
-  favorites: { ids: ['btc', 'nvda', 'eurusd'] },
+  favorites: { ids: DEFAULT_FAVORITE_IDS },
 };
 
 export const createFavoritesSlice: SliceCreator = (set, get) => ({

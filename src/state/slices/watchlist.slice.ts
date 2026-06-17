@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand';
 
+import { DEFAULT_WATCHLIST_IDS } from '@/services/market/defaults';
 import { sortIds } from '@/utils/format';
 import { nameOf } from '@/state/selectors/instrument-name';
 import type { RootState } from '../types';
@@ -31,9 +32,8 @@ type SliceCreator = StateCreator<
 
 export const watchlistInitialState: Pick<WatchlistSlice, 'watchlist'> = {
   watchlist: {
-    // Seeded already in the default sort (% change ↓) so the highlighted pill matches the initial row order on
-    // first launch (rows render in `ids` order; setSort reorders).
-    ids: ['nvda', 'btc', 'eth', 'aapl', 'xau', 'msft', 'eurusd', 'googl', 'tsla', 'sol'],
+    // Seeded in default sort (% change ↓) so the highlighted pill matches initial row order on first launch.
+    ids: DEFAULT_WATCHLIST_IDS,
     sort: 'change',
     sortDir: 'desc',
   },

@@ -24,11 +24,11 @@ function makeInstrument(partial: Partial<Instrument> & Pick<Instrument, 'id' | '
   };
 }
 
+// Covers DEFAULT_FAVORITE_IDS (bitcoin/ethereum) plus extras for toggleFav/reorder tests.
 const instruments: Instrument[] = [
-  makeInstrument({ id: 'btc', name: 'Bitcoin' }),
-  makeInstrument({ id: 'eth', name: 'Ethereum' }),
-  makeInstrument({ id: 'nvda', name: 'Nvidia' }),
-  makeInstrument({ id: 'eurusd', name: 'EUR / USD' }),
+  makeInstrument({ id: 'bitcoin', name: 'Bitcoin' }),
+  makeInstrument({ id: 'ethereum', name: 'Ethereum' }),
+  makeInstrument({ id: 'solana', name: 'Solana' }),
 ];
 
 // Fake timers: showToast schedules a setTimeout(2100) that would otherwise stay pending.
@@ -46,24 +46,24 @@ describe('favorites.slice', () => {
     jest.useRealTimers();
   });
 
-  it('starts with 3 default favorites', () => {
-    expect(useStore.getState().favorites.ids).toEqual(['btc', 'nvda', 'eurusd']);
+  it('starts with 2 default favorites (bitcoin + ethereum)', () => {
+    expect(useStore.getState().favorites.ids).toEqual(['bitcoin', 'ethereum']);
   });
 
   it('toggleFav removes an existing favorite and fires a localized toast', () => {
-    useStore.getState().favoritesActions.toggleFav('btc');
-    expect(useStore.getState().favorites.ids).not.toContain('btc');
+    useStore.getState().favoritesActions.toggleFav('bitcoin');
+    expect(useStore.getState().favorites.ids).not.toContain('bitcoin');
     expect(useStore.getState().ui.toast).toMatchObject({ kind: 'favoff', title: 'Removed from Favorites', sub: 'Bitcoin' });
   });
 
   it('toggleFav adds a new one at the top', () => {
-    useStore.getState().favoritesActions.toggleFav('eth');
-    expect(useStore.getState().favorites.ids[0]).toBe('eth');
+    useStore.getState().favoritesActions.toggleFav('solana');
+    expect(useStore.getState().favorites.ids[0]).toBe('solana');
     expect(useStore.getState().ui.toast).toMatchObject({ kind: 'fav', title: 'Added to Favorites' });
   });
 
   it('reorder pins the manual order', () => {
-    useStore.getState().favoritesActions.reorder(['nvda', 'btc']);
-    expect(useStore.getState().favorites.ids).toEqual(['nvda', 'btc']);
+    useStore.getState().favoritesActions.reorder(['ethereum', 'bitcoin']);
+    expect(useStore.getState().favorites.ids).toEqual(['ethereum', 'bitcoin']);
   });
 });
