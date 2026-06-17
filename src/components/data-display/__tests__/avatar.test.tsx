@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react-native';
+import { act, render } from '@testing-library/react-native';
 
 import { Avatar } from '@/components/data-display/avatar';
 import { assetGradient } from '@/theme/tokens';
@@ -17,6 +17,20 @@ describe('Avatar', () => {
 
   it('renders an Image when logoUrl is set', () => {
     const { getByTestId } = render(<Avatar id="bitcoin" mono="BT" logoUrl="https://x/btc.png" />);
+    expect(getByTestId('avatar-image')).toBeTruthy();
+  });
+
+  it('resets imgFailed and shows the image again when logoUrl changes', () => {
+    // Simulate a recycled list cell: first render errors, then URL changes to a new coin.
+    const { getByTestId, queryByTestId, rerender } = render(
+      <Avatar id="bitcoin" mono="BT" logoUrl="https://x/btc.png" />,
+    );
+    // Trigger the error handler to set imgFailed=true.
+    act(() => { getByTestId('avatar-image').props.onError(); });
+    expect(queryByTestId('avatar-image')).toBeNull();
+
+    // Re-render with a different URL (recycled cell).
+    rerender(<Avatar id="ethereum" mono="ET" logoUrl="https://x/eth.png" />);
     expect(getByTestId('avatar-image')).toBeTruthy();
   });
 });

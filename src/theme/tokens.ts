@@ -76,7 +76,7 @@ function hslToHex(h: number, s: number, l: number): string {
 
 export function hashGradient(id: string): readonly [string, string] {
   const hue = hashId(id) % 360;
-  // s/l as 0..1 for hslToHex; deep saturated base, lighter hue-shifted second stop.
+  // s is 0–100 (hslToHex divides by 100 internally), l is 0–1; deep saturated base, lighter hue-shifted second stop.
   return [hslToHex(hue, 62, 0.5), hslToHex((hue + 24) % 360, 70, 0.66)];
 }
 
