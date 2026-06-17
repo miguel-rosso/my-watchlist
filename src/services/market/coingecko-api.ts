@@ -1,0 +1,176 @@
+/**
+ * Live market data from CoinGecko (free demo tier). The MarketApi seam; createMockApi() in market-api.ts is the
+ * offline/test impl. dto -> domain mapping lives here (only this layer touches *DTO types).
+ * Base: https://api.coingecko.com/api/v3 ; demo key sent via the 'x-cg-demo-api-key' header when provided.
+ */
+import type { CoinDetailDTO } from '@/models/dto/coin-detail.dto';
+import type { CoinMarketDTO } from '@/models/dto/coin-market.dto';
+import type { CoinOhlcDTO } from '@/models/dto/coin-ohlc.dto';
+import type { CoinSearchDTO } from '@/models/dto/coin-search.dto';
+import type { CryptoCategory, Instrument, OhlcBar, Range } from '@/models/domain/instrument';
+import { decimalsFor } from '@/utils/format';
+import type { CoinDetail, HistorySeries, MarketApi, SearchResult } from './market-api';
+
+const BASE = 'https://api.coingecko.com/api/v3';
+
+/** Browse-filter slugs for /coins/markets?category=. Verify against /coins/categories/list (see task brief). */
+export const CATEGORY_SLUGS: Record<string, string> = {
+  layer1: 'layer-1',
+  defi: 'decentralized-finance-defi',
+  stablecoin: 'stablecoins',
+  meme: 'meme-token',
+  exchange: 'centralized-exchange-token-cex',
+};
+
+/** GET helper: builds the demo-key header, throws on !ok so the slice can flip conn/status to the error UX. */
+async function cgFetch<T>(path: string, apiKey?: string): Promise<T> {
+  const headers: Record<string, string> = { accept: 'application/json' };
+  if (apiKey) headers['x-cg-demo-api-key'] = apiKey;
+  const res = await fetch(`${BASE}${path}`, { headers });
+  if (!res.ok) throw new Error(`CoinGecko ${res.status}`);
+  return res.json() as Promise<T>;
+}
+
+/** Downsample a long series to n evenly-spaced points (last point always the latest). */
+export function sampleSpark(prices: number[], n = 24): number[] {
+  if (prices.length <= n) return prices;
+  const out = new Array<number>(n);
+  for (let i = 0; i < n; i++) out[i] = prices[Math.round((i / (n - 1)) * (prices.length - 1))];
+  return out;
+}
+
+/** CoinGecko range -> /market_chart & /ohlc `days` param. */
+export function rangeToDays(range: Range): 1 | 7 | 30 | 365 {
+  return range === '1D' ? 1 : range === '1W' ? 7 : range === '1M' ? 30 : 365;
+}
+
+/** /coins/{id}/ohlc rows [t,o,h,l,c] -> OhlcBar[]. */
+export function mapOhlc(rows: number[][]): OhlcBar[] {
+  return rows.map(([t, o, h, l, c]) => ({ t, o, h, l, c }));
+}
+
+/** /market_chart prices + total_volumes ([t,value][]) -> value-only series. */
+export function mapHistory(prices: number[][], total_volumes: number[][]): HistorySeries {
+  return { closes: prices.map((p) => p[1]), volumes: total_volumes.map((v) => v[1]) };
+}
+
+/** Strip HTML tags, collapse whitespace, trim, and truncate the /coins/{id} description to ~280 chars. */
+export function cleanDescription(html: string): string {
+  const text = html
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text.length > 280 ? `${text.slice(0, 280).trimEnd()}…` : text;
+}
+
+// Human-readable categories[] from /coins/{id} -> our union, in priority order (first match wins).
+const CATEGORY_MATCHERS: [CryptoCategory, RegExp][] = [
+  ['stablecoin', /stablecoin/i],
+  ['meme', /meme/i],
+  ['exchange', /\bcex\b.*token|exchange.*token/i],
+  ['defi', /defi|decentralized finance/i],
+  ['layer1', /layer 1|smart contract platform|layer-1/i],
+];
+
+/** Pick a single CryptoCategory from the coin's category labels; 'other' when none match. */
+export function categoryFromSlugs(slugs: string[]): CryptoCategory {
+  for (const [cat, re] of CATEGORY_MATCHERS) {
+    if (slugs.some((s) => re.test(s))) return cat;
+  }
+  return 'other';
+}
+
+/** One /coins/markets row -> domain Instrument. category defaults to 'other' (filled by getDetail later). */
+export function mapMarket(dto: CoinMarketDTO): Instrument {
+  const price = dto.current_price;
+  const chg24h = dto.price_change_percentage_24h ?? 0;
+  const spark = dto.sparkline_in_7d ? sampleSpark(dto.sparkline_in_7d.price, 24) : [];
+  return {
+    id: dto.id,
+    name: dto.name,
+    symbol: `${dto.symbol.toUpperCase()}/USD`,
+    category: 'other',
+    price,
+    base: price / (1 + chg24h / 100),
+    dp: decimalsFor(price),
+    spark,
+    marketCap: dto.market_cap,
+    marketCapRank: dto.market_cap_rank ?? 0,
+    volume24h: dto.total_volume,
+    high24h: dto.high_24h ?? 0,
+    low24h: dto.low_24h ?? 0,
+    ath: dto.ath,
+    athChangePct: dto.ath_change_percentage,
+    circulatingSupply: dto.circulating_supply,
+    logoUrl: dto.image,
+  };
+}
+
+export function createCoinGeckoApi(apiKey?: string): MarketApi {
+  return {
+    async getMarkets({ ids, category, perPage = 50 }) {
+      const q = new URLSearchParams({
+        vs_currency: 'usd',
+        order: 'market_cap_desc',
+        sparkline: 'true',
+        price_change_percentage: '24h',
+      });
+      if (ids?.length) {
+        q.set('ids', ids.join(','));
+        q.set('per_page', String(ids.length));
+      } else if (category) {
+        q.set('category', category);
+        q.set('per_page', String(perPage));
+      } else {
+        q.set('per_page', String(perPage));
+      }
+      const rows = await cgFetch<CoinMarketDTO[]>(`/coins/markets?${q}`, apiKey);
+      return rows.map(mapMarket);
+    },
+
+    async search(query) {
+      const data = await cgFetch<CoinSearchDTO>(`/search?query=${encodeURIComponent(query)}`, apiKey);
+      return data.coins.map(
+        (c): SearchResult => ({
+          id: c.id,
+          name: c.name,
+          symbol: c.symbol.toUpperCase(),
+          rank: c.market_cap_rank,
+          thumb: c.thumb,
+        }),
+      );
+    },
+
+    async getCandles(id, range) {
+      const rows = await cgFetch<CoinOhlcDTO>(
+        `/coins/${id}/ohlc?vs_currency=usd&days=${rangeToDays(range)}`,
+        apiKey,
+      );
+      return mapOhlc(rows);
+    },
+
+    async getHistory(id, range) {
+      const data = await cgFetch<{ prices: number[][]; total_volumes: number[][] }>(
+        `/coins/${id}/market_chart?vs_currency=usd&days=${rangeToDays(range)}`,
+        apiKey,
+      );
+      return mapHistory(data.prices, data.total_volumes);
+    },
+
+    async getDetail(id) {
+      const d = await cgFetch<CoinDetailDTO>(
+        `/coins/${id}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false`,
+        apiKey,
+      );
+      return {
+        description: cleanDescription(d.description?.en ?? ''),
+        category: categoryFromSlugs(d.categories ?? []),
+      } satisfies CoinDetail;
+    },
+
+    subscribe(onTick) {
+      const t = setInterval(onTick, 5000);
+      return () => clearInterval(t);
+    },
+  };
+}
