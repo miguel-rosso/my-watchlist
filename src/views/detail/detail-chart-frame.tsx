@@ -1,5 +1,5 @@
 import { CandlestickChart, LineChart } from 'lucide-react-native';
-import { Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { CandleChart } from '@/components/chart/candle-chart';
@@ -15,7 +15,8 @@ import { fmtNum } from '@/utils/format';
 type DetailChartFrameProps = {
   instrument: Instrument;
   width: number;
-  series: number[];
+  series: number[] | undefined;
+  loading: boolean;
   range: Range;
   up: boolean;
   chartType: 'line' | 'candle';
@@ -38,6 +39,7 @@ export function DetailChartFrame({
   instrument,
   width,
   series,
+  loading,
   range,
   up,
   chartType,
@@ -143,10 +145,14 @@ export function DetailChartFrame({
       {/* chart SVG + scrub gesture (inset 18 top / 14 sides within the full-bleed frame) */}
       <GestureDetector gesture={pan}>
         <View style={{ marginTop: 18, marginHorizontal: 14, height: chartHeight, zIndex: 1 }} collapsable={false}>
-          {chartType === 'line' ? (
-            <DetailChart series={series} up={up} height={chartHeight} scrubIdx={scrubIdx} animateKey={`${instrument.id}:${range}`} />
+          {loading ? (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+              <ActivityIndicator color={colors.onSurfaceFaint} />
+            </View>
+          ) : chartType === 'line' ? (
+            <DetailChart series={series ?? []} up={up} height={chartHeight} scrubIdx={scrubIdx} animateKey={`${instrument.id}:${range}`} />
           ) : (
-            <CandleChart series={series} height={chartHeight} scrubIdx={scrubIdx} />
+            <CandleChart series={series ?? []} height={chartHeight} scrubIdx={scrubIdx} />
           )}
         </View>
       </GestureDetector>

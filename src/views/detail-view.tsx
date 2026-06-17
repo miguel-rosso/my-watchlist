@@ -61,7 +61,7 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
         <Animated.View style={heroStyle}>
           <DetailHero
             instrument={instrument}
-            typeLabel={vm.typeLabel}
+            categoryLabel={vm.categoryLabel}
             openLabel={vm.openLabel}
             locale={vm.locale}
             displayPrice={chart.displayPrice}
@@ -75,6 +75,7 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
           instrument={instrument}
           width={width}
           series={vm.series}
+          loading={vm.loading}
           range={vm.range}
           up={vm.up}
           chartType={vm.chartType}

@@ -27,16 +27,25 @@ export function useDetailChart(vm: DetailVM, instrument: Instrument, width: numb
     return () => clearTimeout(t);
   }, []);
 
-  const scrubbing = scrubIdx != null && scrubIdx >= 0 && scrubIdx < vm.series.length;
-  const displayPrice = scrubbing ? vm.series[scrubIdx as number] : introDone ? instrument.price : counted;
+  // Guard: series may be undefined while loadDetail is in flight.
+  const series = vm.series ?? [];
+
+  const scrubbing = scrubIdx != null && scrubIdx >= 0 && scrubIdx < series.length;
+  const displayPrice = scrubbing ? series[scrubIdx as number] : introDone ? instrument.price : counted;
   // While scrubbing, change is vs the chart's own start (range-appropriate); the headline
   // (non-scrub) change stays vs the 24h base.
-  const displayPct = scrubbing ? ((vm.series[scrubIdx as number] - vm.series[0]) / vm.series[0]) * 100 : vm.chg;
+  const displayPct = scrubbing ? ((series[scrubIdx as number] - series[0]) / series[0]) * 100 : vm.chg;
   const up = displayPct >= 0;
   const priceColor = vm.flashDir && !scrubbing ? (vm.flashDir === 'up' ? colors.success : colors.error) : colors.onSurface;
-  const dateLabel = scrubbing ? scrubLabel(vm.range, scrubIdx as number, vm.series.length, vm.locale) : null;
+  const dateLabel = scrubbing ? scrubLabel(vm.range, scrubIdx as number, series.length, vm.locale) : null;
 
-  const candles = useMemo(() => (vm.chartType === 'candle' ? buildCandles(vm.series) : null), [vm.chartType, vm.series]);
+  const candles = useMemo(
+    () =>
+      vm.chartType === 'candle'
+        ? buildCandles(instrument.candles?.[vm.range] ?? [], instrument.volumes?.[vm.range] ?? [])
+        : null,
+    [vm.chartType, instrument, vm.range],
+  );
   const scrubCandle = scrubbing && candles ? candles[scrubIdx as number] : null;
 
   // Scrub: a horizontal pan over the chart maps x → series index. failOffsetY lets a vertical
@@ -50,12 +59,12 @@ export function useDetailChart(vm: DetailVM, instrument: Instrument, width: numb
   const CHART_INSET = 8 / 320;
   // Crosshair x (px from the chart frame's left edge) for the floating scrub date label:
   // viewBox X(i) = (i/(n-1))*(320-16)+8, mapped to the SVG width, offset by the 14px inset.
-  const sN = vm.series.length;
+  const sN = series.length;
   const scrubVbX = scrubbing ? (((scrubIdx as number) / (sN - 1)) * (320 - 16) + 8) : 0;
   const scrubLabelLeft = 14 + (scrubVbX / 320) * chartW;
   const onScrub = (x: number) => {
     const f = (x / chartW - CHART_INSET) / (1 - 2 * CHART_INSET);
-    setScrubIdx(scrubIndex(f, vm.series.length));
+    setScrubIdx(scrubIndex(f, series.length));
   };
   const pan = Gesture.Pan()
     .activeOffsetX([-6, 6])

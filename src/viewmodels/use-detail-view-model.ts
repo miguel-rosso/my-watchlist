@@ -1,26 +1,28 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { useStrings } from '@/i18n/use-strings';
-import type { InstrumentType } from '@/models/domain/instrument';
+import type { Strings } from '@/i18n/strings';
+import type { CryptoCategory } from '@/models/domain/instrument';
 import { aboutFor } from '@/services/market/about-copy';
 import { useAlertFor } from '@/state/hooks/use-alerts';
 import { useFavoritesActions, useIsFav } from '@/state/hooks/use-favorites';
-import { useFlashDir, useInstrument } from '@/state/hooks/use-market';
+import { useFlashDir, useInstrument, useMarketActions } from '@/state/hooks/use-market';
 import { useChartType, useRange, useUiActions } from '@/state/hooks/use-ui';
 import { useIsWatched, useWatchlistActions } from '@/state/hooks/use-watchlist';
 import { changePct } from '@/utils/format';
 import { statRows } from '@/utils/instrument-display';
 
-const TYPE_LABEL: Record<InstrumentType, keyof ReturnType<typeof useStrings>['t']> = {
-  crypto: 'tCrypto',
-  stock: 'tEquity',
-  forex: 'tForex',
-  commodity: 'tCommodity',
-  index: 'tIndex',
+const CAT_LABEL: Record<CryptoCategory, keyof Strings> = {
+  layer1: 'catLayer1',
+  defi: 'catDefi',
+  stablecoin: 'catStablecoin',
+  meme: 'catMeme',
+  exchange: 'catDefi',
+  other: 'catLayer1',
 };
 
-// Detail ViewModel: resolves the instrument by id; derives series (by range), stats, "about" copy,
-// type/market labels, and fav/watch/alert state.
+// Detail ViewModel: resolves the instrument by id; lazily loads per-range candles/history/about via
+// loadDetail; derives stats, category label and "about" copy. Crypto trades 24/7 → openLabel is fixed.
 export function useDetailViewModel(id: string) {
   const instrument = useInstrument(id);
   const flashDir = useFlashDir(id);
@@ -32,31 +34,33 @@ export function useDetailViewModel(id: string) {
   const { t, locale, lang } = useStrings();
 
   const { setRange, setChartType, openAlertSheet } = useUiActions();
+  const { loadDetail } = useMarketActions();
   const { toggleFav } = useFavoritesActions();
   const { toggleWatch } = useWatchlistActions();
 
+  // Lazy-load the per-range series + about/category on mount and whenever the range changes.
+  useEffect(() => {
+    if (id) loadDetail(id, range);
+  }, [id, range, loadDetail]);
+
   const chg = instrument ? changePct(instrument) : 0;
-  const series = instrument ? instrument.history[range] : [];
-  const about = instrument ? aboutFor(instrument) : '';
-  const typeLabel = instrument ? t[TYPE_LABEL[instrument.type]] : '';
-  const openLabel = instrument
-    ? instrument.type === 'crypto'
-      ? t.market24
-      : instrument.type === 'forex'
-        ? t.fxOpen
-        : t.marketOpen
-    : '';
+  const series = instrument?.history?.[range];
+  const loading = !series;
+  const category = instrument?.category;
+  const about = instrument ? (instrument.description ?? aboutFor(category!, t)) : '';
+  const categoryLabel = category ? t[CAT_LABEL[category]] : '';
+  const openLabel = t.market24;
 
   const stats = useMemo(
     () =>
       instrument
         ? statRows(instrument, {
-            open: t.open,
-            dayHigh: t.dayHigh,
-            dayLow: t.dayLow,
-            wHigh: t.wHigh,
-            wLow: t.wLow,
+            marketCap: t.marketCap,
             volume: t.volume,
+            high24h: t.high24h,
+            low24h: t.low24h,
+            ath: t.ath,
+            supply: t.supply,
           })
         : [],
     [instrument, t],
@@ -70,6 +74,7 @@ export function useDetailViewModel(id: string) {
     chg,
     up: chg >= 0,
     series,
+    loading,
     range,
     chartType,
     isFav,
@@ -77,7 +82,7 @@ export function useDetailViewModel(id: string) {
     alert,
     flashDir,
     about,
-    typeLabel,
+    categoryLabel,
     openLabel,
     stats,
     setRange,

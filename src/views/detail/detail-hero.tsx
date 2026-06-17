@@ -9,7 +9,7 @@ import { fmtNum, fmtPct, monogram } from '@/utils/format';
 
 type DetailHeroProps = {
   instrument: Instrument;
-  typeLabel: string;
+  categoryLabel: string;
   openLabel: string;
   locale: string;
   displayPrice: number;
@@ -18,8 +18,8 @@ type DetailHeroProps = {
   displayPct: number;
 };
 
-// Hero block: avatar + name + type/open label + count-up/scrub Odometer price + change pill.
-export function DetailHero({ instrument, typeLabel, openLabel, locale, displayPrice, priceColor, up, displayPct }: DetailHeroProps) {
+// Hero block: avatar + name + category/open label + count-up/scrub Odometer price + change pill.
+export function DetailHero({ instrument, categoryLabel, openLabel, locale, displayPrice, priceColor, up, displayPct }: DetailHeroProps) {
   const colors = useThemeColors();
   return (
     <>
@@ -31,7 +31,7 @@ export function DetailHero({ instrument, typeLabel, openLabel, locale, displayPr
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 3 }}>
             <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: colors.onSurfaceFaint }}>
-              {typeLabel}
+              {categoryLabel}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <View style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: colors.success }} />
