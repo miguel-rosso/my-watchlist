@@ -68,6 +68,7 @@ let failStreak = 0; // consecutive poll failures; drives conn
 /** Test seam: swap the api before each test (inject createMockApi). */
 export function __setMarketApi(next: MarketApi): void {
   api = next;
+  failStreak = 0; // reset streak with the api to prevent cross-test contamination
 }
 
 // Merge a batch of fresh instruments into the array, dedup by id (incoming wins, preserves lazy fields).
