@@ -5,7 +5,7 @@ import { runOnJS } from 'react-native-reanimated';
 import type { Instrument } from '@/models/domain/instrument';
 import { useCountUp } from '@/hooks/use-count-up';
 import { useThemeColors } from '@/theme/use-theme-colors';
-import { buildCandles, scrubIndex, scrubLabel } from '@/utils/chart';
+import { buildCandles, scrubCandleIndex, scrubIndex, scrubLabel } from '@/utils/chart';
 import type { useDetailViewModel } from '@/viewmodels/use-detail-view-model';
 
 type DetailVM = ReturnType<typeof useDetailViewModel>;
@@ -30,15 +30,6 @@ export function useDetailChart(vm: DetailVM, instrument: Instrument, width: numb
   // Guard: series may be undefined while loadDetail is in flight.
   const series = vm.series ?? [];
 
-  const scrubbing = scrubIdx != null && scrubIdx >= 0 && scrubIdx < series.length;
-  const displayPrice = scrubbing ? series[scrubIdx as number] : introDone ? instrument.price : counted;
-  // While scrubbing, change is vs the chart's own start (range-appropriate); the headline
-  // (non-scrub) change stays vs the 24h base.
-  const displayPct = scrubbing ? ((series[scrubIdx as number] - series[0]) / series[0]) * 100 : vm.chg;
-  const up = displayPct >= 0;
-  const priceColor = vm.flashDir && !scrubbing ? (vm.flashDir === 'up' ? colors.success : colors.error) : colors.onSurface;
-  const dateLabel = scrubbing ? scrubLabel(vm.range, scrubIdx as number, series.length, vm.locale) : null;
-
   const candles = useMemo(
     () =>
       vm.chartType === 'candle'
@@ -46,6 +37,37 @@ export function useDetailChart(vm: DetailVM, instrument: Instrument, width: numb
         : null,
     [vm.chartType, instrument, vm.range],
   );
+
+  // Scrub count depends on chart type: candle mode uses candle slots, line mode uses series points.
+  const isCandle = vm.chartType === 'candle';
+  const scrubN = isCandle ? (candles?.length ?? 0) : series.length;
+  const scrubbing = scrubIdx != null && scrubIdx >= 0 && scrubIdx < scrubN;
+
+  // displayPrice/displayPct: in candle mode derive from the scrubbed candle's close.
+  const firstCandleClose = candles && candles.length > 0 ? candles[0].c : 0;
+  const scrubbedCandleClose = scrubbing && isCandle && candles ? candles[scrubIdx as number].c : 0;
+  const displayPrice = scrubbing
+    ? isCandle
+      ? scrubbedCandleClose
+      : series[scrubIdx as number]
+    : introDone
+      ? instrument.price
+      : counted;
+  // While scrubbing, change is vs the chart's own start (range-appropriate); the headline
+  // (non-scrub) change stays vs the 24h base.
+  const displayPct = scrubbing
+    ? isCandle
+      ? firstCandleClose !== 0
+        ? ((scrubbedCandleClose - firstCandleClose) / firstCandleClose) * 100
+        : 0
+      : series[0] !== 0
+        ? ((series[scrubIdx as number] - series[0]) / series[0]) * 100
+        : 0
+    : vm.chg;
+  const up = displayPct >= 0;
+  const priceColor = vm.flashDir && !scrubbing ? (vm.flashDir === 'up' ? colors.success : colors.error) : colors.onSurface;
+  const dateLabel = scrubbing ? scrubLabel(vm.range, scrubIdx as number, scrubN, vm.locale) : null;
+
   const scrubCandle = scrubbing && candles ? candles[scrubIdx as number] : null;
 
   // Scrub: a horizontal pan over the chart maps x → series index. failOffsetY lets a vertical
@@ -54,17 +76,26 @@ export function useDetailChart(vm: DetailVM, instrument: Instrument, width: numb
   const chartW = width - 28;
   // Keep the 320×186 viewBox aspect ratio so the chart never stretches.
   const chartHeight = Math.round((chartW * 186) / 320);
-  // The chart insets its line by p=8 in a 320-wide viewBox (data spans 8/320..312/320 of the
-  // rendered width) — normalise the gesture x to that inner range.
+  // The chart insets its content by p=8 in a 320-wide viewBox (data spans 8/320..312/320).
   const CHART_INSET = 8 / 320;
-  // Crosshair x (px from the chart frame's left edge) for the floating scrub date label:
-  // viewBox X(i) = (i/(n-1))*(320-16)+8, mapped to the SVG width, offset by the 14px inset.
+  // Crosshair x (viewBox units) for the floating label. Line: edge-to-edge formula; candle: slot-centered.
   const sN = series.length;
-  const scrubVbX = scrubbing ? (((scrubIdx as number) / (sN - 1)) * (320 - 16) + 8) : 0;
+  const p = 8;
+  const scrubVbX = scrubbing
+    ? isCandle && candles && candles.length > 0
+      ? p + ((scrubIdx as number) + 0.5) * ((320 - 2 * p) / candles.length)
+      : sN > 1
+        ? ((scrubIdx as number) / (sN - 1)) * (320 - 16) + 8
+        : 8
+    : 0;
   const scrubLabelLeft = 14 + (scrubVbX / 320) * chartW;
   const onScrub = (x: number) => {
     const f = (x / chartW - CHART_INSET) / (1 - 2 * CHART_INSET);
-    setScrubIdx(scrubIndex(f, series.length));
+    if (isCandle && candles) {
+      setScrubIdx(scrubCandleIndex(f, candles.length));
+    } else {
+      setScrubIdx(scrubIndex(f, series.length));
+    }
   };
   const pan = Gesture.Pan()
     .activeOffsetX([-6, 6])

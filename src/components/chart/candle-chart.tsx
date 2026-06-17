@@ -21,6 +21,7 @@ export function CandleChart({
 }) {
   const colors = useThemeColors();
   const candles = buildCandles(bars, volumes);
+  if (candles.length === 0) return null;
   const showScrub = scrubIdx != null && scrubIdx >= 0 && scrubIdx < candles.length;
   const sc = showScrub ? candles[scrubIdx as number] : null;
   const scrubX = sc ? +sc.wx : 0;
