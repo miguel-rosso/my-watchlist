@@ -78,7 +78,16 @@ export function useDetailChart(vm: DetailVM, instrument: Instrument, width: numb
     : restingPct;
   const up = displayPct >= 0;
   const priceColor = vm.flashDir && !scrubbing ? (vm.flashDir === 'up' ? colors.success : colors.error) : colors.onSurface;
-  const dateLabel = scrubbing ? scrubLabel(vm.range, scrubIdx as number, scrubN, vm.locale) : null;
+  // Real per-point timestamp for the scrub label: candle mode reads the bar's own `t`, line mode the
+  // parallel historyTimes series. Both come straight from CoinGecko; scrubLabel falls back to the i/n
+  // reconstruction if a timestamp is missing (e.g. pre-timestamp cached data).
+  const histTimes = instrument.historyTimes?.[vm.range];
+  const scrubTimeMs = scrubbing
+    ? isCandle
+      ? candleBars?.[scrubIdx as number]?.t
+      : histTimes?.[scrubIdx as number]
+    : undefined;
+  const dateLabel = scrubbing ? scrubLabel(vm.range, scrubIdx as number, scrubN, vm.locale, scrubTimeMs) : null;
 
   const scrubCandle = scrubbing && candles ? candles[scrubIdx as number] : null;
 

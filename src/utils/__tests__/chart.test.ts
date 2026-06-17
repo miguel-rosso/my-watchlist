@@ -29,6 +29,25 @@ describe('chart', () => {
     expect(label.length).toBeGreaterThan(0);
   });
 
+  it('scrubLabel uses the real timestamp when given (ignores the i/n reconstruction)', () => {
+    // 12:00 UTC keeps the month stable across any runner timezone (UTC-12..+14).
+    const jan = Date.UTC(2026, 0, 15, 12, 0);
+    const mar = Date.UTC(2026, 2, 20, 12, 0);
+    // i/n are deliberately the same; only the real timestamp differs → labels must differ.
+    const a = scrubLabel('1M', 0, 10, 'en-US', jan);
+    const b = scrubLabel('1M', 0, 10, 'en-US', mar);
+    expect(a).toContain('Jan');
+    expect(b).toContain('Mar');
+    expect(a).not.toBe(b);
+  });
+
+  it('scrubLabel falls back to the index reconstruction when no timestamp is given', () => {
+    // Non-finite timeMs must not poison the date (no "Invalid Date").
+    const label = scrubLabel('1Y', 3, 12, 'en-US', undefined);
+    expect(label).not.toBe('Invalid Date');
+    expect(label.length).toBeGreaterThan(0);
+  });
+
   it('sparkPoints returns points and the Y of the last one', () => {
     const { pts, endY } = sparkPoints(series, 46, 20);
     expect(pts.split(' ')).toHaveLength(series.length);

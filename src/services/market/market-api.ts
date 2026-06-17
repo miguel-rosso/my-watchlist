@@ -23,6 +23,8 @@ export interface SearchResult {
 export interface HistorySeries {
   closes: number[];
   volumes: number[];
+  /** Epoch-ms timestamp per close (parallel to `closes`) — CoinGecko's real market_chart x-values. */
+  times: number[];
 }
 
 export interface CoinDetail {
@@ -178,7 +180,7 @@ export function createMockApi(opts: MockApiOptions = {}): MarketApi {
     getHistory(id, range) {
       if (opts.failAll) return reject();
       const bars = synthBars(id, range, live);
-      return Promise.resolve({ closes: bars.map((b) => b.c), volumes: bars.map((b) => b.h * 1000) });
+      return Promise.resolve({ closes: bars.map((b) => b.c), volumes: bars.map((b) => b.h * 1000), times: bars.map((b) => b.t) });
     },
 
     getDetail(id) {

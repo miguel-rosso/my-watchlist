@@ -45,6 +45,8 @@ export interface Instrument {
   logoUrl: string;
   /** Lazy: close series per range for the line chart. */
   history?: Partial<Record<Range, number[]>>;
+  /** Lazy: epoch-ms timestamp per history point (parallel to `history`), for the real scrub date label. */
+  historyTimes?: Partial<Record<Range, number[]>>;
   /** Lazy: raw OHLC per range for the candle chart. */
   candles?: Partial<Record<Range, OhlcBar[]>>;
   /** Lazy: per-range volume series for the candle volume bars. */

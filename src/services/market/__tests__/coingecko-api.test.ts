@@ -129,6 +129,8 @@ describe('coingecko-api mappers', () => {
     );
     expect(h.closes).toEqual([100, 110]);
     expect(h.volumes).toEqual([5000, 6000]);
+    // Real per-point timestamps preserved from the prices' t column (drives the scrub date label).
+    expect(h.times).toEqual([1700000000000, 1700003600000]);
   });
 
   it('categoryFromSlugs picks by priority over the slug set', () => {

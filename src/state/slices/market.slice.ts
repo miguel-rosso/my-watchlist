@@ -107,7 +107,7 @@ function upsert(prev: Instrument[], incoming: Instrument[]): Instrument[] {
   for (const x of incoming) {
     const old = byId.get(x.id);
     // Keep already-fetched lazy fields (history/candles/volumes/description) on top of fresh market data.
-    byId.set(x.id, old ? { ...x, history: old.history, candles: old.candles, volumes: old.volumes, description: old.description } : x);
+    byId.set(x.id, old ? { ...x, history: old.history, historyTimes: old.historyTimes, candles: old.candles, volumes: old.volumes, description: old.description } : x);
   }
   return [...byId.values()];
 }
@@ -460,6 +460,7 @@ export const createMarketSlice: SliceCreator = (set, get) => {
                         ...x,
                         candles: { ...x.candles, [range]: candles },
                         history: { ...x.history, [range]: history.closes },
+                        historyTimes: { ...x.historyTimes, [range]: history.times },
                         volumes: { ...x.volumes, [range]: history.volumes },
                         ...(detail ? { description: detail.description, category: detail.category } : {}),
                       }

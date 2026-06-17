@@ -38,18 +38,42 @@ export class RateLimitError extends Error {
 async function cgFetch<T>(path: string, apiKey?: string): Promise<T> {
   const headers: Record<string, string> = { accept: 'application/json' };
   if (apiKey) headers['x-cg-demo-api-key'] = apiKey;
-  devLog?.net('GET ' + path);
-  const res = await fetch(`${BASE}${path}`, { headers });
+  const url = `${BASE}${path}`;
+  devLog?.net('→ GET ' + url);
+  const res = await fetch(url, { headers });
   if (!res.ok) {
-    devLog?.net(res.status + ' ' + path);
+    devLog?.net('← ' + res.status + ' ' + url);
     if (res.status === 429) {
       const ra = Number(res.headers.get('retry-after'));
       throw new RateLimitError(Number.isFinite(ra) && ra > 0 ? ra * 1000 : undefined);
     }
     throw new Error(`CoinGecko ${res.status}`);
   }
-  devLog?.net(res.status + ' ' + path);
+  devLog?.net('← ' + res.status + ' ' + url);
   return res.json() as Promise<T>;
+}
+
+/**
+ * DEV-only: describe a timestamp series so you can SEE the real granularity CoinGecko returned.
+ * Reports point count, first→last date, and the median gap between points (≈5m / 1h / 1d reveals
+ * intraday vs hourly vs daily auto-granularity — the API picks it from the `days` param, we don't fake it).
+ */
+function describeSeries(label: string, timestamps: number[]): void {
+  if (!timestamps.length) {
+    devLog?.net(`${label}: 0 pts (empty)`);
+    return;
+  }
+  const first = timestamps[0];
+  const last = timestamps[timestamps.length - 1];
+  const gaps = timestamps.slice(1).map((t, i) => t - timestamps[i]).sort((a, b) => a - b);
+  const medGap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 0;
+  const fmtGap = medGap >= 86400000 ? `${(medGap / 86400000).toFixed(1)}d`
+    : medGap >= 3600000 ? `${(medGap / 3600000).toFixed(1)}h`
+    : `${Math.round(medGap / 60000)}m`;
+  devLog?.net(
+    `${label}: ${timestamps.length} pts · ${new Date(first).toISOString().slice(0, 16)} → ` +
+    `${new Date(last).toISOString().slice(0, 16)} · ~${fmtGap}/pt`,
+  );
 }
 
 /** Downsample a long series to n evenly-spaced points (last point always the latest). */
@@ -70,9 +94,9 @@ export function mapOhlc(rows: number[][]): OhlcBar[] {
   return rows.map(([t, o, h, l, c]) => ({ t, o, h, l, c }));
 }
 
-/** /market_chart prices + total_volumes ([t,value][]) -> value-only series. */
+/** /market_chart prices + total_volumes ([t,value][]) -> closes/volumes + the real per-point timestamps. */
 export function mapHistory(prices: number[][], total_volumes: number[][]): HistorySeries {
-  return { closes: prices.map((p) => p[1]), volumes: total_volumes.map((v) => v[1]) };
+  return { closes: prices.map((p) => p[1]), volumes: total_volumes.map((v) => v[1]), times: prices.map((p) => p[0]) };
 }
 
 /** Strip HTML tags, collapse whitespace, trim, and truncate the /coins/{id} description to ~280 chars. */
@@ -150,6 +174,10 @@ export function createCoinGeckoApi(apiKey?: string): MarketApi {
         q.set('per_page', String(perPage));
       }
       const rows = await cgFetch<CoinMarketDTO[]>(`/coins/markets?${q}`, apiKey);
+      // Row sparkline is CoinGecko's real 7d price array (sampled to 24 pts in mapMarket for the mini chart).
+      if (sparkline && rows[0]?.sparkline_in_7d) {
+        devLog?.net(`markets: ${rows.length} coins · row spark = ${rows[0].sparkline_in_7d.price.length} real 7d pts`);
+      }
       return rows.map(mapMarket);
     },
 
@@ -171,6 +199,7 @@ export function createCoinGeckoApi(apiKey?: string): MarketApi {
         `/coins/${id}/ohlc?vs_currency=usd&days=${rangeToDays(range)}`,
         apiKey,
       );
+      describeSeries(`candles ${id} ${range}`, rows.map((r) => r[0]));
       return mapOhlc(rows);
     },
 
@@ -179,6 +208,7 @@ export function createCoinGeckoApi(apiKey?: string): MarketApi {
         `/coins/${id}/market_chart?vs_currency=usd&days=${rangeToDays(range)}`,
         apiKey,
       );
+      describeSeries(`history ${id} ${range}`, data.prices.map((p) => p[0]));
       return mapHistory(data.prices, data.total_volumes);
     },
 

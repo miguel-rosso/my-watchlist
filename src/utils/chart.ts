@@ -134,13 +134,22 @@ export function scrubIndex(x01: number, n: number) {
   return Math.max(0, Math.min(n - 1, Math.round(x01 * (n - 1))));
 }
 
-/** Human label for a scrub point given range. */
-export function scrubLabel(range: Range, i: number, n: number, locale = 'en-US') {
-  const now = new Date();
-  const span = RANGE_DAYS[range];
-  // Guard n<=1: (n-1) is 0 → 0/0 = NaN → Invalid Date. A single-point series labels as "now"/today.
-  const daysAgo = n > 1 ? ((n - 1 - i) / (n - 1)) * span : 0;
-  const d = new Date(now.getTime() - daysAgo * 86400000);
+/**
+ * Human label for a scrub point given range. Prefers the REAL timestamp of the point (timeMs, from
+ * CoinGecko's market_chart/ohlc rows); falls back to reconstructing it from i/n over the range span when
+ * no timestamp is available (e.g. a degenerate single-point series, or pre-timestamp cached data).
+ */
+export function scrubLabel(range: Range, i: number, n: number, locale = 'en-US', timeMs?: number) {
+  let d: Date;
+  if (Number.isFinite(timeMs)) {
+    d = new Date(timeMs as number);
+  } else {
+    const now = new Date();
+    const span = RANGE_DAYS[range];
+    // Guard n<=1: (n-1) is 0 → 0/0 = NaN → Invalid Date. A single-point series labels as "now"/today.
+    const daysAgo = n > 1 ? ((n - 1 - i) / (n - 1)) * span : 0;
+    d = new Date(now.getTime() - daysAgo * 86400000);
+  }
   if (range === '1D') return d.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
   if (range === '1Y') return d.toLocaleDateString(locale, { month: 'short', year: '2-digit' });
   return d.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
