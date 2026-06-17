@@ -3,7 +3,7 @@ import { Image as ImageIcon } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
-import { NEWS } from '@/services/market/instruments-seed';
+import { NEWS } from '@/services/market/news';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 

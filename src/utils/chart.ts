@@ -55,6 +55,12 @@ export interface Candle {
   volCol: string;
 }
 
+// Seeded LCG (9301/49297/233280) → deterministic candle wick jitter + volume bars.
+const makeLcg = (seed: number) => () => {
+  seed = (seed * 9301 + 49297) % 233280;
+  return seed / 233280;
+};
+
 /** Candlesticks + volume bars over the same 320×148 chart area (viewBox to 186). */
 export function buildCandles(series: number[]): Candle[] {
   const W = 320;
@@ -67,10 +73,7 @@ export function buildCandles(series: number[]): Candle[] {
   const Y = (v: number) => PH - p - ((v - lo) / r) * (PH - 2 * p);
   const slot = (W - 2 * p) / n;
   const bw = Math.max(2, slot * 0.58);
-  const rr = ((s) => () => {
-    s = (s * 9301 + 49297) % 233280;
-    return s / 233280;
-  })(73);
+  const rr = makeLcg(73);
   const VTOP = 156;
   const VH = 30;
   const out: Candle[] = [];
@@ -107,10 +110,7 @@ export function buildCandles(series: number[]): Candle[] {
   let mv2 = 0;
   const vols = series.map((c, i) => {
     const o = i === 0 ? series[0] : series[i - 1];
-    const r2 = ((s) => () => {
-      s = (s * 9301 + 49297) % 233280;
-      return s / 233280;
-    })(73 + i);
+    const r2 = makeLcg(73 + i);
     const v = Math.abs(c - o) * (0.5 + r2()) + (0.3 + r2());
     if (v > mv2) mv2 = v;
     return v;

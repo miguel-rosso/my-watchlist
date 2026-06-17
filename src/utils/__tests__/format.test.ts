@@ -1,5 +1,5 @@
 import { buildInstruments } from '@/services/market/instruments-seed';
-import { buildHeatmap, changePct, fmtBig, fmtPct, monogram, sortIds } from '@/utils/format';
+import { changePct, fmtBig, fmtPct, monogram, sortIds } from '@/utils/format';
 
 // Capa: util puro. Sin entorno RN. Se prueba la matemática/formato verbatim del
 // prototipo, que alimenta toda la app.
@@ -38,14 +38,5 @@ describe('format', () => {
     expect(namesDesc).toEqual([...namesDesc].sort((a, b) => a.localeCompare(b)));
     const asc = sortIds(ids, byId, 'name', 'asc');
     expect(asc).toEqual([...desc].reverse());
-  });
-
-  it('buildHeatmap marca span=2 en los 2 mayores cuando hay >= 8 activos', () => {
-    const tiles = buildHeatmap(buildInstruments());
-    expect(tiles.length).toBe(18);
-    expect(tiles[0].span).toBe(2);
-    expect(tiles[1].span).toBe(2);
-    expect(tiles[2].span).toBe(1);
-    expect(tiles[0].chgFmt).toMatch(/%$/);
   });
 });

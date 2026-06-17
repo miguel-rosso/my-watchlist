@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
-import type { HeatTile } from '@/utils/format';
+import type { HeatTile } from '@/utils/instrument-display';
 import { PressableScale } from '@/components/ui/pressable-scale';
 
 // Search → map view. CSS grid → flex-wrap: a 4-col model where the top-2 movers span 2 columns.

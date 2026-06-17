@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
 
 import { useStrings } from '@/i18n/use-strings';
-import type { DecoratedInstrument, Instrument } from '@/models/domain/instrument';
 import { useFavIds, useFavoritesActions } from '@/state/hooks/use-favorites';
 import { useInstruments } from '@/state/hooks/use-market';
 import { useUiActions } from '@/state/hooks/use-ui';
-import { changePct } from '@/utils/format';
+import { decorateRows } from '@/utils/instrument-display';
 
 // Favorites ViewModel: decorated rows in favIds order (always isFav=true).
 export function useFavoritesViewModel() {
@@ -15,19 +14,7 @@ export function useFavoritesViewModel() {
   const { toggleFav, reorder } = useFavoritesActions();
   const { openPeek } = useUiActions();
 
-  const byId = useMemo(() => new Map<string, Instrument>(instruments.map((x) => [x.id, x])), [instruments]);
-
-  const rows = useMemo<DecoratedInstrument[]>(
-    () =>
-      favIds
-        .map((id) => byId.get(id))
-        .filter((x): x is Instrument => Boolean(x))
-        .map((x) => {
-          const chg = changePct(x);
-          return { ...x, chg, up: chg >= 0, isFav: true };
-        }),
-    [favIds, byId],
-  );
+  const rows = useMemo(() => decorateRows(favIds, instruments, () => true), [favIds, instruments]);
 
   return { t, locale, rows, toggleFav, reorder, openPeek };
 }

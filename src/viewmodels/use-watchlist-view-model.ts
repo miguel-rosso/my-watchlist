@@ -1,13 +1,12 @@
 import { useMemo } from 'react';
 
 import { useStrings } from '@/i18n/use-strings';
-import type { DecoratedInstrument, Instrument } from '@/models/domain/instrument';
 import { useFavoritesActions, useFavIds } from '@/state/hooks/use-favorites';
 import { useConn, useInstruments, useMarketActions, useRefreshing, useStatus } from '@/state/hooks/use-market';
 import { useSettingsActions, useTheme } from '@/state/hooks/use-settings';
 import { useUiActions } from '@/state/hooks/use-ui';
 import { useSort, useSortDir, useWatchIds, useWatchlistActions } from '@/state/hooks/use-watchlist';
-import { changePct } from '@/utils/format';
+import { decorateRows } from '@/utils/instrument-display';
 
 // Watchlist ViewModel: composes the atomic hooks and derives (useMemo) the decorated rows and the 24h summary.
 export function useWatchlistViewModel() {
@@ -28,19 +27,7 @@ export function useWatchlistViewModel() {
   const { refresh, loadData } = useMarketActions();
   const { openPeek } = useUiActions();
 
-  const byId = useMemo(() => new Map<string, Instrument>(instruments.map((x) => [x.id, x])), [instruments]);
-
-  const rows = useMemo<DecoratedInstrument[]>(
-    () =>
-      ids
-        .map((id) => byId.get(id))
-        .filter((x): x is Instrument => Boolean(x))
-        .map((x) => {
-          const chg = changePct(x);
-          return { ...x, chg, up: chg >= 0, isFav: favIds.includes(x.id) };
-        }),
-    [ids, byId, favIds],
-  );
+  const rows = useMemo(() => decorateRows(ids, instruments, (id) => favIds.includes(id)), [ids, instruments, favIds]);
 
   const summary = useMemo(() => {
     const n = rows.length;

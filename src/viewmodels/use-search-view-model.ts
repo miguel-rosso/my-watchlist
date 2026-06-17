@@ -5,7 +5,8 @@ import type { DecoratedInstrument } from '@/models/domain/instrument';
 import { useInstruments } from '@/state/hooks/use-market';
 import { useCat, useQuery, useSearchView, useUiActions } from '@/state/hooks/use-ui';
 import { useWatchIds, useWatchlistActions } from '@/state/hooks/use-watchlist';
-import { buildHeatmap, changePct, type HeatTile } from '@/utils/format';
+import { changePct } from '@/utils/format';
+import { buildHeatmap, type HeatTile } from '@/utils/instrument-display';
 
 // Search ViewModel: filters by category and query; derives top-movers + heatmap tiles. Watchlist membership feeds the
 // Add/Added button.

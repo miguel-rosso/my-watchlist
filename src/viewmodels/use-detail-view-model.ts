@@ -2,13 +2,14 @@ import { useMemo } from 'react';
 
 import { useStrings } from '@/i18n/use-strings';
 import type { InstrumentType } from '@/models/domain/instrument';
-import { aboutFor } from '@/services/market/instruments-seed';
+import { aboutFor } from '@/services/market/about-copy';
 import { useAlertFor } from '@/state/hooks/use-alerts';
 import { useFavoritesActions, useIsFav } from '@/state/hooks/use-favorites';
 import { useFlashDir, useInstrument } from '@/state/hooks/use-market';
 import { useChartType, useRange, useUiActions } from '@/state/hooks/use-ui';
 import { useIsWatched, useWatchlistActions } from '@/state/hooks/use-watchlist';
-import { changePct, statRows } from '@/utils/format';
+import { changePct } from '@/utils/format';
+import { statRows } from '@/utils/instrument-display';
 
 const TYPE_LABEL: Record<InstrumentType, keyof ReturnType<typeof useStrings>['t']> = {
   crypto: 'tCrypto',
