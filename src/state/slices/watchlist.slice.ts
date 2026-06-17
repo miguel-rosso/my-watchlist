@@ -3,8 +3,8 @@ import type { StateCreator } from 'zustand';
 import { sortIds } from '@/utils/format';
 import type { RootState } from '../types';
 
-// La watchlist: ids ordenables + criterio de orden. El orden manual (reorder) anula
-// el sort (sort = null), igual que el prototipo.
+// The watchlist: sortable ids + sort criterion. Manual ordering (reorder) cancels
+// the sort (sort = null), just like the prototype.
 export type SortField = 'change' | 'price' | 'name' | null;
 
 export interface WatchlistSlice {
@@ -81,7 +81,7 @@ export const createWatchlistSlice: SliceCreator = (set, get) => ({
     },
 
     reorder(ids) {
-      // Orden manual: anula el sort activo.
+      // Manual ordering: cancels the active sort.
       set((s) => ({ watchlist: { ...s.watchlist, ids, sort: null } }), false, 'watchlist/reorder');
     },
   },

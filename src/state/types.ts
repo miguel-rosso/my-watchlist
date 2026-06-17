@@ -7,8 +7,8 @@ import type { SettingsSlice } from './slices/settings.slice';
 import type { UiSlice } from './slices/ui.slice';
 import type { WatchlistSlice } from './slices/watchlist.slice';
 
-// Estado global = intersección (`&`) de todos los slices.
-// Al añadir un slice nuevo, impórtalo y añádelo aquí con `&`.
+// Global state = intersection (`&`) of all slices.
+// When adding a new slice, import it and add it here with `&`.
 export type RootState = RootSlice &
   SessionSlice &
   MarketSlice &

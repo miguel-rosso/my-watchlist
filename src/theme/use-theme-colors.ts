@@ -1,19 +1,19 @@
 import { useCSSVariable } from 'uniwind';
 
 /**
- * Lee los tokens de color del global.css como strings en runtime (reactivo al tema).
- * Úsalo para colores que NO pueden ir en className: tints de navegación,
- * strokes de SVG, gradientes, props de color de librerías nativas.
- * Nomenclatura Material Design 3.
+ * Reads the global.css color tokens as runtime strings (reactive to the theme).
+ * Use it for colors that CANNOT go in className: navigation tints, SVG strokes,
+ * gradients, color props of native libraries.
+ * Material Design 3 naming.
  *
- * PERF: una sola llamada `useCSSVariable(array)` = UNA suscripción al listener de
- * Uniwind (en vez de 28 — una por color). Esto es lo que el React Compiler NO puede
- * hacer por nosotros: no fusiona llamadas a hooks ni reduce suscripciones al store.
- * La identidad del objeto devuelto la estabiliza el compiler (memoiza el literal sobre
- * `v`, que solo cambia al togglear el tema), así que no hace falta `useMemo` aquí.
+ * PERF: a single `useCSSVariable(array)` call = ONE subscription to Uniwind's
+ * listener (instead of 28 — one per color). This is what the React Compiler CANNOT
+ * do for us: it neither merges hook calls nor reduces store subscriptions.
+ * The compiler stabilizes the returned object's identity (it memoizes the literal on
+ * `v`, which only changes when the theme is toggled), so no `useMemo` is needed here.
  *
- * `NAMES` es una constante de módulo (identidad estable) para que el guard `arrayEquals`
- * de Uniwind nunca re-dispare el effect de cambio de nombre.
+ * `NAMES` is a module constant (stable identity) so Uniwind's `arrayEquals` guard
+ * never re-fires the name-change effect.
  */
 const NAMES = [
   '--color-background',
@@ -48,30 +48,30 @@ const NAMES = [
 
 export function useThemeColors() {
   const v = useCSSVariable(NAMES as unknown as string[]) as string[];
-  // El índice debe seguir EXACTAMENTE el orden de NAMES.
+  // The index must follow EXACTLY the order of NAMES.
   return {
-    // Superficies
+    // Surfaces
     background: v[0],
     surface: v[1],
     surfaceContainer: v[2],
     surfaceContainerHigh: v[3],
-    // Bordes y divisores
+    // Borders & dividers
     border: v[4],
     borderVariant: v[5],
     divider: v[6],
     dividerVariant: v[7],
-    // Texto
+    // Text
     onSurface: v[8],
     onSurfaceMuted: v[9],
     onSurfaceFaint: v[10],
     onSurfaceDim: v[11],
-    // Marca
+    // Brand
     primary: v[12],
     primaryStrong: v[13],
     onPrimary: v[14],
     primaryContainer: v[15],
     primaryGlow: v[16],
-    // Estados
+    // States
     error: v[17],
     errorContainer: v[18],
     warning: v[19],
@@ -80,7 +80,7 @@ export function useThemeColors() {
     infoContainer: v[22],
     success: v[23],
     successContainer: v[24],
-    // Prototype extras sin rol MD3: stops del gradiente dorado y relleno del cristal.
+    // Prototype extras with no MD3 role: gold gradient stops + glass fill.
     goldLight: v[25],
     goldDeep: v[26],
     bar: v[27],

@@ -1,12 +1,9 @@
-// Logging dev-only para seguir el flujo MVVM (init → view → viewmodel → state →
-// store → persist). Un método por canal; prefija el mensaje con [<canal>].
+// Dev-only logging to trace the MVVM flow (init → view → viewmodel → state → store →
+// persist); one method per channel, prefixing the message with [<channel>].
 //
-// Coste cero en producción: en release Babel pliega `__DEV__` a `false`, el ternario
-// colapsa y `devLog` queda como `undefined`, así que la fábrica y los `console.log`
-// se eliminan del bundle (dead code elimination). En los call sites se usa siempre
-// `devLog?.canal(...)`: al ser `undefined`, el optional chaining hace short-circuit y
-// no se llama ni se evalúan los argumentos. TS tipa `devLog` como `Logger | undefined`,
-// así que obliga a usar `?.` y garantiza el short-circuit.
+// Zero cost in release: the factory returns `undefined`, so `__DEV__` folding strips it
+// from the bundle. Call sites use `devLog?.channel(...)`, where optional chaining
+// short-circuits — neither the call nor its arguments are evaluated.
 type Channel = 'init' | 'view' | 'viewmodel' | 'state' | 'store' | 'persist' | 'net';
 
 function createDevLog() {

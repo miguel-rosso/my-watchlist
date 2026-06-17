@@ -2,7 +2,7 @@ import type { StateCreator } from 'zustand';
 
 import type { RootState } from '../types';
 
-// Alertas de precio por instrumento. `price === null` = alerta sin umbral fijado.
+// Price alerts per instrument. `price === null` = alert with no threshold set.
 export interface PriceAlert {
   id: string;
   price: number | null;

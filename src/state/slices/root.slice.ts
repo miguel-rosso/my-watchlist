@@ -9,7 +9,7 @@ import { uiInitialState } from './ui.slice';
 import { watchlistInitialState } from './watchlist.slice';
 import type { RootState } from '../types';
 
-// Slice raíz para acciones que tocan varios slices a la vez (logout duro, tests…).
+// Root slice for actions that touch several slices at once (hard logout, tests…).
 export interface RootSlice {
   rootActions: {
     resetAll: () => void;
@@ -25,9 +25,9 @@ type SliceCreator = StateCreator<
 
 export const createRootSlice: SliceCreator = (set) => ({
   rootActions: {
-    // Devuelve TODOS los slices a su initialState. Al añadir un slice nuevo,
-    // spreadéa aquí su `xxxInitialState`. No limpia AsyncStorage; si hace falta,
-    // llamar además a `useStore.persist.clearStorage()`.
+    // Returns ALL slices to their initialState. When adding a new slice, spread its
+    // `xxxInitialState` here. Does not clear AsyncStorage; if needed, also call
+    // `useStore.persist.clearStorage()`.
     resetAll: () =>
       set(
         {

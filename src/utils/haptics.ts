@@ -1,14 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 
-// Haptics centralizados: único sitio donde se decide "cómo se siente" cada
-// intención y su split por plataforma. En Android `impactAsync` usa el motor
-// de vibración pesado (se siente fuerte), así que preferimos los efectos finos
-// de `performAndroidHapticsAsync`.
+// Centralized haptics: the single place where we decide "how it feels" for each
+// intent and its platform split. On Android `impactAsync` uses the heavy vibration
+// motor (feels strong), so we prefer the fine-grained effects of
+// `performAndroidHapticsAsync`.
 
 const isAndroid = Platform.OS === 'android';
 
-// Tap de acción: pulsar un botón que ejecuta algo. El feel base de la app.
+// Action tap: pressing a button that runs something. The app's base feel.
 export function softHaptic() {
   if (isAndroid) {
     Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Confirm);
@@ -17,8 +17,8 @@ export function softHaptic() {
   }
 }
 
-// Selección / tick fino: toggles, desmarcar, quitar item.
-// Segment_Frequent_Tick está pensado para sliders/pickers.
+// Selection / fine tick: toggles, unchecking, removing an item.
+// Segment_Frequent_Tick is meant for sliders/pickers.
 export function selectHaptic() {
   if (isAndroid) {
     Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Segment_Frequent_Tick);
@@ -27,10 +27,10 @@ export function selectHaptic() {
   }
 }
 
-// Scrubbing de valores: +/- repetidos de un stepper. Es una micro-interacción
-// que se repite rápido, así que buscamos el tick MÁS tenue posible. En Android
-// Text_Handle_Move (feedback de arrastrar el cursor) suele ser más sutil que
-// Segment_Frequent_Tick; en iOS selectionAsync ya es muy ligero.
+// Value scrubbing: repeated +/- on a stepper. It's a micro-interaction that
+// repeats fast, so we want the FAINTEST tick possible. On Android
+// Text_Handle_Move (cursor-drag feedback) is usually subtler than
+// Segment_Frequent_Tick; on iOS selectionAsync is already very light.
 export function stepHaptic() {
   if (isAndroid) {
     Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Text_Handle_Move);
@@ -39,15 +39,15 @@ export function stepHaptic() {
   }
 }
 
-// Algo se completó (un flujo o una tarea larga). Patrón Success nativo en ambas
-// plataformas: es el feedback de "logro" y se quiere notar como tal.
+// Something completed (a flow or a long task). Native Success pattern on both
+// platforms: it's the "achievement" feedback and should be noticed as such.
 export function successHaptic() {
   Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 }
 
-// Aviso intencional de una acción destructiva. Un golpe único y firme (señal
-// de seguridad), no el patrón de notificación Warning de iOS, que hace un
-// "pum pum" doble que molesta al aparecer el diálogo.
+// Intentional warning for a destructive action. A single firm hit (a safety
+// signal), not iOS's Warning notification pattern, which does a double
+// "bump bump" that's annoying when the dialog appears.
 export function warnHaptic() {
   if (isAndroid) {
     Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Reject);

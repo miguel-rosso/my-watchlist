@@ -13,10 +13,10 @@ import { createWatchlistSlice } from './slices/watchlist.slice';
 import { persistStorage } from './storage';
 import type { RootState } from './types';
 
-// Qué persistir. NUNCA acciones (funciones no serializables) ni estado transitorio
-// (instruments, overlays, toast). `session.screen` SÍ se persiste para que la sesión
-// sobreviva al reinicio; `hydrated` NO (siempre arranca en false y lo activa el
-// middleware al terminar de rehidratar). Exportadas (no closures) para poder testearlas.
+// What to persist. NEVER actions (non-serializable functions) nor transient state
+// (instruments, overlays, toast). `session.screen` IS persisted so the session survives
+// a restart; `hydrated` is NOT (always starts false and the middleware flips it once
+// rehydration finishes). Exported (not closures) so they can be tested.
 export const partialize = (s: RootState) => ({
   session: { screen: s.session.screen },
   watchlist: { ids: s.watchlist.ids, sort: s.watchlist.sort, sortDir: s.watchlist.sortDir },
@@ -25,9 +25,9 @@ export const partialize = (s: RootState) => ({
   settings: { theme: s.settings.theme, lang: s.settings.lang },
 });
 
-// El merge por defecto de persist es shallow al primer nivel: reemplazaría el objeto
-// de cada slice entero y perdería los campos no persistidos. Mergeamos slice a slice.
-// `session` toma `screen` de lo persistido y conserva `hydrated: false` del estado fresco.
+// persist's default merge is shallow at the top level: it would replace each slice's
+// whole object and lose the non-persisted fields. We merge slice by slice. `session`
+// takes `screen` from the persisted state and keeps `hydrated: false` from the fresh state.
 export const mergePersisted = (persisted: unknown, current: RootState): RootState => {
   const p = (persisted ?? {}) as Partial<RootState>;
   return {
@@ -40,10 +40,10 @@ export const mergePersisted = (persisted: unknown, current: RootState): RootStat
   };
 };
 
-// Store global combinando todos los slices.
+// Global store combining all slices.
 //
-// `create<RootState>()(...)` con doble `()` es obligatorio en Zustand v5 + TS.
-// Middlewares (de fuera hacia dentro): devtools → persist → creadores de slices.
+// `create<RootState>()(...)` with the double `()` is mandatory in Zustand v5 + TS.
+// Middlewares (outermost to innermost): devtools → persist → slice creators.
 export const useStore = create<RootState>()(
   devtools(
     persist(
@@ -63,9 +63,9 @@ export const useStore = create<RootState>()(
         version: 1,
         partialize,
         merge: mergePersisted,
-        // Tras rehidratar: aplica el tema persistido (dark-first si no hay nada),
-        // libera el splash y, si la sesión persistida ya estaba autenticada, recarga
-        // el feed (no se persiste; en login() esto ocurre al iniciar sesión).
+        // After rehydrating: apply the persisted theme (dark-first if there's nothing),
+        // release the splash and, if the persisted session was already authenticated,
+        // reload the feed (it isn't persisted; in login() this happens on sign-in).
         onRehydrateStorage: () => (state) => {
           if (!state) return;
           applyTheme(state.settings.theme);

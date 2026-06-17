@@ -7,7 +7,7 @@ import { useInstruments } from '@/state/hooks/use-market';
 import { useUiActions } from '@/state/hooks/use-ui';
 import { changePct } from '@/utils/format';
 
-// ViewModel de favoritos: filas decoradas en el orden de favIds (siempre isFav=true).
+// Favorites ViewModel: decorated rows in favIds order (always isFav=true).
 export function useFavoritesViewModel() {
   const instruments = useInstruments();
   const favIds = useFavIds();

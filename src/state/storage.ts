@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createJSONStorage } from 'zustand/middleware';
 
-// Adaptador de almacenamiento para el middleware `persist`.
-// `createJSONStorage` se encarga de serializar/deserializar JSON por nosotros.
-// Abstraerlo aquí permite cambiar el motor sin tocar el store.
+// Storage adapter for the `persist` middleware.
+// `createJSONStorage` handles JSON serialize/deserialize for us.
+// Abstracting it here lets us swap the engine without touching the store.
 //
-// Para escrituras muy frecuentes, swap a `react-native-mmkv` (~30x más rápido):
+// For very frequent writes, swap to `react-native-mmkv` (~30x faster):
 //   import { MMKV } from 'react-native-mmkv';
 //   const mmkv = new MMKV();
 //   export const persistStorage = createJSONStorage(() => ({

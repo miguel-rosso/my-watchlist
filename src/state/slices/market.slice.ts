@@ -4,8 +4,8 @@ import type { Instrument } from '@/models/domain/instrument';
 import { applyTick, createMockApi, type MarketApi } from '@/services/market/market-api';
 import type { RootState } from '../types';
 
-// El feed: instrumentos en vivo + estados de carga/conexión. Mantiene la lógica
-// del prototipo (loadData/refresh/tick/startFeed) repartida en estado y acciones.
+// The feed: live instruments + loading/connection states. Keeps the prototype's
+// logic (loadData/refresh/tick/startFeed) split across state and actions.
 export type Status = 'idle' | 'loading' | 'ready' | 'error';
 export type Conn = 'live' | 'recon';
 
@@ -15,7 +15,7 @@ export interface MarketSlice {
     status: Status;
     conn: Conn;
     refreshing: boolean;
-    /** Dirección del último tick por id (para el flash verde/rojo de 750ms). */
+    /** Direction of the last tick per id (for the green/red 750ms flash). */
     flash: Record<string, 'up' | 'down'>;
   };
   marketActions: {
@@ -38,21 +38,21 @@ export const marketInitialState: Pick<MarketSlice, 'market'> = {
   market: { instruments: [], status: 'idle', conn: 'live', refreshing: false, flash: {} },
 };
 
-// Fontanería del feed FUERA del store: timers y handles no son serializables y no
-// deben provocar re-renders. Espeja el `api`/`unsub` a nivel de módulo del prototipo.
+// Feed plumbing OUTSIDE the store: timers and handles aren't serializable and must
+// not trigger re-renders. Mirrors the prototype's module-level `api`/`unsub`.
 let api: MarketApi = createMockApi();
 let unsub: (() => void) | null = null;
 let flashTimer: ReturnType<typeof setTimeout> | null = null;
 let connTimer: ReturnType<typeof setTimeout> | null = null;
 
-const RECON_EVERY = () => 24000 + Math.random() * 16000; // cada 24–40s
-const RECON_FOR = 2600; // dura 2.6s
+const RECON_EVERY = () => 24000 + Math.random() * 16000; // every 24–40s
+const RECON_FOR = 2600; // lasts 2.6s
 
 export const createMarketSlice: SliceCreator = (set, get) => ({
   ...marketInitialState,
   marketActions: {
     loadData(force) {
-      if (force) api = createMockApi(0); // retry: fuerza éxito (sin fallo simulado)
+      if (force) api = createMockApi(0); // retry: force success (no simulated failure)
       set((s) => ({ market: { ...s.market, status: 'loading' } }), false, 'market/loadData');
       api
         .getInstruments()
@@ -112,7 +112,7 @@ export const createMarketSlice: SliceCreator = (set, get) => ({
           s.marketActions.tick();
         }
       });
-      // Simulación de conexión: cae a "reconnecting" 2.6s cada 24–40s.
+      // Connection simulation: drops to "reconnecting" for 2.6s every 24–40s.
       const schedule = () => {
         connTimer = setTimeout(() => {
           set((s) => ({ market: { ...s.market, conn: 'recon' } }), false, 'market/recon');

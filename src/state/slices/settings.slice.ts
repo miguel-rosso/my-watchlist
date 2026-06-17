@@ -4,8 +4,8 @@ import type { Lang } from '@/i18n/strings';
 import { applyTheme, type Theme } from '@/theme/apply-theme';
 import type { RootState } from '../types';
 
-// Preferencias persistidas: tema (dark-first) e idioma. setTheme delega en
-// applyTheme → Uniwind.setTheme, que sincroniza className + useThemeColors + nav.
+// Persisted preferences: theme (dark-first) and language. setTheme delegates to
+// applyTheme → Uniwind.setTheme, which syncs className + useThemeColors + nav.
 export interface SettingsSlice {
   settings: {
     theme: Theme;

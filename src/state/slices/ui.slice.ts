@@ -4,15 +4,15 @@ import { T, type Strings } from '@/i18n/strings';
 import type { Range } from '@/models/domain/instrument';
 import type { RootState } from '../types';
 
-// UI transversal: overlays (peek / alert sheet), filtros de búsqueda, ajustes del
-// gráfico de detalle y el toast global. Todo transitorio (no se persiste). La pestaña
-// activa la posee el router (Expo Router), no el store.
+// Cross-cutting UI: overlays (peek / alert sheet), search filters, detail-chart
+// settings and the global toast. All transient (not persisted). The active tab is
+// owned by the router (Expo Router), not the store.
 export type ChartType = 'line' | 'candle';
 export type SearchView = 'list' | 'map';
 export type Cat = 'all' | 'crypto' | 'stock' | 'forex';
 export type ToastKind = 'add' | 'remove' | 'fav' | 'favoff' | 'alert' | 'faceid';
 
-/** Toast ya resuelto a texto. `title` se localiza al dispararse (titleKey + lang). */
+/** Toast already resolved to text. `title` is localized on trigger (titleKey + lang). */
 export interface Toast {
   kind: ToastKind;
   title: string;

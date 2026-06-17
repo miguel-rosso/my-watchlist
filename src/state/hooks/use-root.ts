@@ -1,5 +1,5 @@
 import { useStore } from '../store';
 
-// Acciones globales del store. Devolver el objeto entero es seguro porque
-// las acciones son estables (su referencia no cambia entre renders).
+// Global store actions. Returning the whole object is safe because the
+// actions are stable (their reference does not change between renders).
 export const useRootActions = () => useStore((s) => s.rootActions);

@@ -18,8 +18,8 @@ const TYPE_LABEL: Record<InstrumentType, keyof ReturnType<typeof useStrings>['t'
   index: 'tIndex',
 };
 
-// ViewModel de detalle: resuelve el instrumento por id y deriva serie (por rango),
-// stats, copy "about", etiquetas de tipo/mercado y estado de fav/watch/alerta.
+// Detail ViewModel: resolves the instrument by id and derives the series (by range),
+// stats, "about" copy, type/market labels, and fav/watch/alert state.
 export function useDetailViewModel(id: string) {
   const instrument = useInstrument(id);
   const flashDir = useFlashDir(id);

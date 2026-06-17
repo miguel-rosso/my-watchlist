@@ -1,6 +1,6 @@
 import { useStore } from '../store';
 
-// Hooks atómicos del slice `ui`.
+// Atomic hooks for the `ui` slice.
 export const usePeekId = () => useStore((s) => s.ui.peekId);
 export const useAlertSheet = () => useStore((s) => s.ui.alertSheet);
 export const useRange = () => useStore((s) => s.ui.range);

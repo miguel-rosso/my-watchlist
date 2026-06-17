@@ -2,7 +2,7 @@ import type { StateCreator } from 'zustand';
 
 import type { RootState } from '../types';
 
-// Favoritos: ids fijados, reordenables. Sin swipe (a diferencia de la watchlist).
+// Favorites: pinned ids, reorderable. No swipe (unlike the watchlist).
 export interface FavoritesSlice {
   favorites: {
     ids: string[];

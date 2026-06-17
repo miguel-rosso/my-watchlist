@@ -2,24 +2,24 @@ import { useEffect } from 'react';
 import { Pressable } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
-// Pressable animable: necesario para que `style` acepte estilos de Reanimated.
+// Animatable Pressable: needed so `style` accepts Reanimated styles.
 export const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-// Spring de press: damping alto evita oscilación; mass baja lo hace snappy.
+// Press spring: high damping avoids oscillation; low mass makes it snappy.
 const PRESS_SPRING = { damping: 18, stiffness: 280, mass: 0.6 } as const;
-// Cuánto baja la opacidad cuando `disabled=true` (1.0 → 0.55).
+// How much opacity drops when `disabled=true` (1.0 → 0.55).
 const DISABLED_OPACITY_DROP = 0.45;
 
-// Hook de feedback al pulsar: scale (siempre) + opacity (opcional al pulsar) +
-// transición a estado disabled (opcional). `amount` reduce escala
-// Todo corre en UI thread vía Reanimated; el animatedStyle se debepasar SIEMPRE al view (incluso disabled)
-// si lo quitas, Reanimated deja colgado el último valor escrito.
+// Press-feedback hook: returns animatedStyle + onPressIn/onPressOut (scale always,
+// opacity optional on press, plus an optional transition to disabled). Caveat:
+// animatedStyle must ALWAYS be passed to the Animated component (even when disabled);
+// drop it and Reanimated leaves the last written value stuck.
 export function usePressScale(amount: number, opacityAmount = 0, disabled = false) {
   const pressed = useSharedValue(0);
   const disabledProgress = useSharedValue(disabled ? 1 : 0);
 
-  // `.get()`/`.set()` en vez de `.value`: React Compiler (activado en este repo) no permite
-  // mutar el retorno de un hook. Reanimated expone estos accesores para ser compiler-friendly.
+  // `.get()`/`.set()` instead of `.value`: React Compiler (enabled in this repo) forbids
+  // mutating a hook's return value. Reanimated exposes these accessors to be compiler-friendly.
   useEffect(() => {
     disabledProgress.set(withTiming(disabled ? 1 : 0, { duration: 150 }));
   }, [disabled, disabledProgress]);
