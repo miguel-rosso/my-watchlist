@@ -1,4 +1,4 @@
-import { buildCandles, buildChart, scrubIndex, sparkPoints } from '@/utils/chart';
+import { buildCandles, buildChart, scrubCandleIndex, scrubIndex, sparkPoints } from '@/utils/chart';
 import type { OhlcBar } from '@/models/domain/instrument';
 
 describe('chart', () => {
@@ -25,6 +25,63 @@ describe('chart', () => {
     expect(scrubIndex(0.5, series.length)).toBe(3);
     expect(scrubIndex(-5, series.length)).toBe(0);
     expect(scrubIndex(5, series.length)).toBe(series.length - 1);
+  });
+
+  describe('scrubCandleIndex', () => {
+    it('f=0 returns 0', () => {
+      expect(scrubCandleIndex(0, 4)).toBe(0);
+    });
+
+    it('f just under 1 returns n-1', () => {
+      expect(scrubCandleIndex(0.9999, 4)).toBe(3);
+    });
+
+    it('midpoints land in the expected bucket (n=4)', () => {
+      expect(scrubCandleIndex(0.2, 4)).toBe(0);
+      expect(scrubCandleIndex(0.3, 4)).toBe(1);
+      expect(scrubCandleIndex(0.6, 4)).toBe(2);
+      expect(scrubCandleIndex(0.9, 4)).toBe(3);
+    });
+
+    it('n<=0 returns 0', () => {
+      expect(scrubCandleIndex(0.5, 0)).toBe(0);
+      expect(scrubCandleIndex(0.5, -1)).toBe(0);
+    });
+
+    it('round-trip: candle center fraction returns original index', () => {
+      // slot-centered: xc = p + (i+0.5)*slot, where slot=(W-2p)/n, W=320, p=8
+      const W = 320;
+      const p = 8;
+      const n = 6;
+      const slot = (W - 2 * p) / n;
+      for (let i = 0; i < n; i++) {
+        const xc = p + (i + 0.5) * slot;
+        // x01 is (xc - p) / (W - 2p) — the normalised inner-range fraction
+        const x01 = (xc - p) / (W - 2 * p);
+        expect(scrubCandleIndex(x01, n)).toBe(i);
+      }
+    });
+  });
+
+  it('buildCandles([], []) returns [] without NaN geometry', () => {
+    const result = buildCandles([], []);
+    expect(result).toEqual([]);
+  });
+
+  describe('sparkPoints edge cases', () => {
+    it('empty array returns no NaN in pts', () => {
+      const { pts, endY } = sparkPoints([]);
+      expect(pts).toBe('');
+      expect(Number.isFinite(endY)).toBe(true);
+      expect(pts).not.toContain('NaN');
+    });
+
+    it('single-element array returns no NaN in pts', () => {
+      const { pts, endY } = sparkPoints([5]);
+      expect(pts).toBe('');
+      expect(Number.isFinite(endY)).toBe(true);
+      expect(pts).not.toContain('NaN');
+    });
   });
 
   it('buildCandles uses real OHLC + volumes for body/wick/volume geometry', () => {

@@ -56,9 +56,16 @@ export interface Candle {
 }
 
 
+/** Candlestick inverse: slot-centered layout `xc = p + (i+0.5)*slot` → candle index. */
+export function scrubCandleIndex(x01: number, n: number): number {
+  if (n <= 0) return 0;
+  return Math.max(0, Math.min(n - 1, Math.floor(x01 * n)));
+}
+
 /** Candlesticks + volume bars over the same 320×148 chart area (volume strip below, viewBox to 186).
  *  Uses REAL OHLC bars and REAL per-bar volumes (normalized to the max). */
 export function buildCandles(bars: OhlcBar[], volumes: number[]): Candle[] {
+  if (bars.length === 0) return [];
   const W = 320;
   const PH = 148;
   const p = 8;
@@ -103,8 +110,9 @@ export function buildCandles(bars: OhlcBar[], volumes: number[]): Candle[] {
   return out;
 }
 
-/** Row sparkline → w×h polyline points + end-dot Y. */
+/** Row sparkline → w×h polyline points + end-dot Y. Returns empty pts when data is insufficient. */
 export function sparkPoints(arr: number[], w = 46, h = 20) {
+  if (arr.length < 2) return { pts: '', endY: h };
   const mn = Math.min(...arr);
   const mx = Math.max(...arr);
   const r = mx - mn || 1;
