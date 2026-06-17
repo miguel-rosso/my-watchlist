@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 
 import { useStrings } from '@/i18n/use-strings';
 import type { Strings } from '@/i18n/strings';
@@ -6,7 +6,7 @@ import type { CryptoCategory } from '@/models/domain/instrument';
 import { aboutFor } from '@/services/market/about-copy';
 import { useAlertFor } from '@/state/hooks/use-alerts';
 import { useFavoritesActions, useIsFav } from '@/state/hooks/use-favorites';
-import { useFlashDir, useInstrument, useMarketActions } from '@/state/hooks/use-market';
+import { useDetailError, useFlashDir, useInstrument, useMarketActions } from '@/state/hooks/use-market';
 import { useChartType, useRange, useUiActions } from '@/state/hooks/use-ui';
 import { useIsWatched, useWatchlistActions } from '@/state/hooks/use-watchlist';
 import { changePct } from '@/utils/format';
@@ -31,6 +31,7 @@ export function useDetailViewModel(id: string) {
   const alert = useAlertFor(id);
   const range = useRange();
   const chartType = useChartType();
+  const chartError = useDetailError(id, range);
   const { t, locale, lang } = useStrings();
 
   const { setRange, setChartType, openAlertSheet } = useUiActions();
@@ -45,9 +46,17 @@ export function useDetailViewModel(id: string) {
 
   const chg = instrument ? changePct(instrument) : 0;
   const series = instrument?.history?.[range];
-  const loading = !series;
+  // Loading only while the series is genuinely pending; a fetch error stops the spinner and shows retry.
+  const loading = !series && !chartError;
+  const retry = useCallback(() => loadDetail(id, range), [id, range, loadDetail]);
   const category = instrument?.category;
-  const about = instrument ? (instrument.description ?? aboutFor(category!, t)) : '';
+  // CoinGecko descriptions are English-only (we read description.en), so only prefer the API copy in EN;
+  // ES (and any other locale) gets the localized per-category fallback instead of an English paragraph.
+  const about = instrument
+    ? lang === 'en' && instrument.description
+      ? instrument.description
+      : aboutFor(category!, t)
+    : '';
   const categoryLabel = category ? t[CAT_LABEL[category]] : '';
   const openLabel = t.market24;
 
@@ -55,6 +64,7 @@ export function useDetailViewModel(id: string) {
     () =>
       instrument
         ? statRows(instrument, {
+            rank: t.rank,
             marketCap: t.marketCap,
             volume: t.volume,
             high24h: t.high24h,
@@ -75,6 +85,8 @@ export function useDetailViewModel(id: string) {
     up: chg >= 0,
     series,
     loading,
+    chartError,
+    retry,
     range,
     chartType,
     isFav,

@@ -5,6 +5,7 @@ export type Lang = 'en' | 'es';
 export interface Strings {
   tagline: string;
   email: string;
+  emailPh: string;
   password: string;
   signIn: string;
   faceId: string;
@@ -25,7 +26,6 @@ export interface Strings {
   gaining: string;
   declining: string;
   sort: string;
-  reorder: string;
   custom: string;
   done: string;
   dragHint: string;
@@ -40,9 +40,6 @@ export interface Strings {
   search: string;
   searchPh: string;
   all: string;
-  crypto: string;
-  stocks: string;
-  forex: string;
   add: string;
   added: string;
   noMatchT: string;
@@ -52,16 +49,11 @@ export interface Strings {
   favEmptyT: string;
   favEmptyS: string;
   about: string;
-  latestNews: string;
   removeWl: string;
   addWl: string;
-  open: string;
   openBtn: string;
-  dayHigh: string;
-  dayLow: string;
-  wHigh: string;
-  wLow: string;
   volume: string;
+  rank: string;
   marketCap: string;
   high24h: string;
   low24h: string;
@@ -77,6 +69,7 @@ export interface Strings {
   aboutDefi: string;
   aboutStablecoin: string;
   aboutMeme: string;
+  aboutExchange: string;
   aboutOther: string;
   tWatchlist: string;
   tSearch: string;
@@ -89,6 +82,11 @@ export interface Strings {
   errT: string;
   errS: string;
   tryAgain: string;
+  chartErr: string;
+  searchErr: string;
+  tAddFailed: string;
+  notFoundTitle: string;
+  notFoundCta: string;
   profile: string;
   language: string;
   preferences: string;
@@ -105,13 +103,6 @@ export interface Strings {
   tAlertSet: string;
   tAlertRemoved: string;
   market24: string;
-  fxOpen: string;
-  marketOpen: string;
-  tCrypto: string;
-  tEquity: string;
-  tForex: string;
-  tCommodity: string;
-  tIndex: string;
   langEnName: string;
   langEnSub: string;
   langEsName: string;
@@ -123,6 +114,7 @@ export const T: Record<Lang, Strings> = {
   en: {
     tagline: 'Markets, in sharp focus.',
     email: 'EMAIL',
+    emailPh: 'you@email.com',
     password: 'PASSWORD',
     signIn: 'Sign in',
     faceId: 'Use Face ID',
@@ -143,7 +135,6 @@ export const T: Record<Lang, Strings> = {
     gaining: '{n} gaining',
     declining: '{n} declining',
     sort: 'Sort',
-    reorder: 'Reorder',
     custom: 'Custom',
     done: 'Done',
     dragHint: 'Hold and drag a row to reorder',
@@ -153,33 +144,25 @@ export const T: Record<Lang, Strings> = {
     marketNews: 'MARKET NEWS',
     topMovers: 'TOP MOVERS',
     wlEmptyT: 'Your watchlist is empty',
-    wlEmptyS: 'Add instruments from Search to track them here.',
+    wlEmptyS: 'Add coins from Search to track them here.',
     browse: 'Browse markets',
     search: 'Search',
     searchPh: 'Search markets, symbols…',
     all: 'All',
-    crypto: 'Crypto',
-    stocks: 'Stocks',
-    forex: 'Forex',
     add: 'Add',
     added: 'Added',
     noMatchT: 'No matches found',
     noMatchS: 'Try a different name, symbol or category.',
     favorites: 'Favorites',
-    pinned: '{n} pinned assets',
+    pinned: '{n} pinned',
     favEmptyT: 'No favorites yet',
     favEmptyS: 'Tap the star on any asset to pin it here for quick access.',
     about: 'ABOUT',
-    latestNews: 'LATEST NEWS',
     removeWl: 'Remove from watchlist',
     addWl: 'Add to watchlist',
-    open: 'Open',
     openBtn: 'Open',
-    dayHigh: 'Day High',
-    dayLow: 'Day Low',
-    wHigh: '52W High',
-    wLow: '52W Low',
     volume: 'Volume',
+    rank: 'Rank',
     marketCap: 'Market Cap',
     high24h: '24h High',
     low24h: '24h Low',
@@ -195,6 +178,7 @@ export const T: Record<Lang, Strings> = {
     aboutDefi: 'A decentralized-finance protocol offering on-chain lending, trading or yield without intermediaries.',
     aboutStablecoin: 'A stablecoin designed to track a reference value, typically the US dollar, for low-volatility settlement.',
     aboutMeme: 'A community-driven meme token whose value is largely social, with high volatility and speculative trading.',
+    aboutExchange: 'A native exchange token used for trading-fee discounts, staking and access to its centralized exchange ecosystem.',
     aboutOther: 'A digital asset traded on global cryptocurrency markets, available to trade around the clock.',
     tWatchlist: 'Watchlist',
     tSearch: 'Search',
@@ -207,6 +191,11 @@ export const T: Record<Lang, Strings> = {
     errT: "Couldn't load markets",
     errS: "We couldn't reach the live feed. Check your connection and try again.",
     tryAgain: 'Try again',
+    chartErr: "Couldn't load chart",
+    searchErr: 'Search failed. Tap to retry.',
+    tAddFailed: "Couldn't add — try again",
+    notFoundTitle: 'Page not found',
+    notFoundCta: 'Go home',
     profile: 'Profile',
     language: 'LANGUAGE',
     preferences: 'PREFERENCES',
@@ -223,13 +212,6 @@ export const T: Record<Lang, Strings> = {
     tAlertSet: 'Price alert set',
     tAlertRemoved: 'Alert removed',
     market24: '24/7 market',
-    fxOpen: 'FX open',
-    marketOpen: 'Market open',
-    tCrypto: 'Cryptocurrency',
-    tEquity: 'Equity',
-    tForex: 'Forex',
-    tCommodity: 'Commodity',
-    tIndex: 'Index',
     langEnName: 'English',
     langEnSub: 'United States',
     langEsName: 'Español',
@@ -239,6 +221,7 @@ export const T: Record<Lang, Strings> = {
   es: {
     tagline: 'Mercados, con total claridad.',
     email: 'CORREO',
+    emailPh: 'tu@correo.com',
     password: 'CONTRASEÑA',
     signIn: 'Iniciar sesión',
     faceId: 'Usar Face ID',
@@ -259,43 +242,34 @@ export const T: Record<Lang, Strings> = {
     gaining: '{n} suben',
     declining: '{n} bajan',
     sort: 'Orden',
-    reorder: 'Reordenar',
-    custom: 'Custom',
+    custom: 'Manual',
     done: 'Listo',
     dragHint: 'Mantén pulsada y arrastra una fila para reordenar',
-    sChange: '% Camb.',
+    sChange: '% Cambio',
     sPrice: 'Precio',
     sName: 'Nombre',
     marketNews: 'NOTICIAS',
-    topMovers: 'MÁS ACTIVOS',
+    topMovers: 'DESTACADOS',
     wlEmptyT: 'Tu lista está vacía',
-    wlEmptyS: 'Añade instrumentos desde Buscar para seguirlos aquí.',
+    wlEmptyS: 'Añade monedas desde Buscar para seguirlas aquí.',
     browse: 'Explorar mercados',
     search: 'Buscar',
     searchPh: 'Busca mercados, símbolos…',
     all: 'Todos',
-    crypto: 'Cripto',
-    stocks: 'Acciones',
-    forex: 'Forex',
     add: 'Añadir',
     added: 'Añadido',
     noMatchT: 'Sin resultados',
     noMatchS: 'Prueba otro nombre, símbolo o categoría.',
     favorites: 'Favoritos',
-    pinned: '{n} activos fijados',
+    pinned: '{n} fijados',
     favEmptyT: 'Aún no hay favoritos',
     favEmptyS: 'Toca la estrella en cualquier activo para fijarlo aquí.',
     about: 'ACERCA DE',
-    latestNews: 'ÚLTIMAS NOTICIAS',
     removeWl: 'Quitar de la lista',
     addWl: 'Añadir a la lista',
-    open: 'Apertura',
     openBtn: 'Abrir',
-    dayHigh: 'Máx. día',
-    dayLow: 'Mín. día',
-    wHigh: 'Máx. 52s',
-    wLow: 'Mín. 52s',
     volume: 'Volumen',
+    rank: 'Ranking',
     marketCap: 'Cap. de mercado',
     high24h: 'Máx. 24h',
     low24h: 'Mín. 24h',
@@ -311,6 +285,7 @@ export const T: Record<Lang, Strings> = {
     aboutDefi: 'Un protocolo de finanzas descentralizadas con préstamos, intercambio o rendimiento on-chain sin intermediarios.',
     aboutStablecoin: 'Una stablecoin diseñada para seguir un valor de referencia, normalmente el dólar, con baja volatilidad.',
     aboutMeme: 'Un token meme impulsado por la comunidad cuyo valor es social, con alta volatilidad y operativa especulativa.',
+    aboutExchange: 'Un token nativo de un exchange, usado para descuentos en comisiones, staking y acceso a su ecosistema centralizado.',
     aboutOther: 'Un activo digital negociado en los mercados cripto globales, disponible para operar las 24 horas.',
     tWatchlist: 'Lista',
     tSearch: 'Buscar',
@@ -321,8 +296,13 @@ export const T: Record<Lang, Strings> = {
     setAlert: 'Crear alerta',
     removeAlert: 'Quitar alerta',
     errT: 'No se pudieron cargar los mercados',
-    errS: 'No pudimos conectar con el feed. Revisa tu conexión e inténtalo de nuevo.',
+    errS: 'No pudimos conectar con los datos en vivo. Revisa tu conexión e inténtalo de nuevo.',
     tryAgain: 'Reintentar',
+    chartErr: 'No se pudo cargar el gráfico',
+    searchErr: 'Error al buscar. Toca para reintentar.',
+    tAddFailed: 'No se pudo añadir — reinténtalo',
+    notFoundTitle: 'Página no encontrada',
+    notFoundCta: 'Ir al inicio',
     profile: 'Perfil',
     language: 'IDIOMA',
     preferences: 'PREFERENCIAS',
@@ -339,13 +319,6 @@ export const T: Record<Lang, Strings> = {
     tAlertSet: 'Alerta creada',
     tAlertRemoved: 'Alerta eliminada',
     market24: 'Mercado 24/7',
-    fxOpen: 'FX abierto',
-    marketOpen: 'Mercado abierto',
-    tCrypto: 'Criptomoneda',
-    tEquity: 'Acción',
-    tForex: 'Forex',
-    tCommodity: 'Materia prima',
-    tIndex: 'Índice',
     langEnName: 'English',
     langEnSub: 'United States',
     langEsName: 'Español',
