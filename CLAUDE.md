@@ -49,17 +49,20 @@ The configured test framework is JEST (see the **Testing** section). New Archite
 ```
 app/                    ← routes (file-based, Expo Router) — they are just "thin screens"
   _layout.tsx             Root Stack + ThemeProvider (@react-navigation/native)
-  (tabs)/_layout.tsx      Tabs with HapticTab + IconSymbol
+  (tabs)/_layout.tsx      Tabs rendered through the custom floating TabBar
   detail.tsx              modal/push route using useLocalSearchParams
 
 src/
   views/                ← pure UI (JSX + className). Consumes a ViewModel, never touches the store.
+                          Big screens colocate their sub-components in views/<feature>/.
   viewmodels/           ← use<Feature>ViewModel() hook that composes atomic hooks from state/
-  state/                ← Zustand: store, slices, atomic hooks, persistence adapter
+  state/                ← Zustand: store, slices, atomic hooks, selectors, persistence adapter
   models/               ← shared types
     dto/                  shape of external data (API, GraphQL): snake_case, nullables, extra fields
     domain/               stable types consumed by views, viewmodels, and store
-  components/           ← reusable components (haptic-tab, ui/icon-symbol, …)
+  components/           ← reusable components, grouped by role: ui/ layout/ chart/
+                          data-display/ feedback/ overlay/ decoration/
+  hooks/                ← shared non-component hooks (use-count-up, use-reorderable-list-intro)
   utils/cn.ts           ← clsx + tailwind-merge
 ```
 
@@ -110,8 +113,10 @@ Screens in `app/` must only render their corresponding `View` (see `app/(tabs)/i
 
 - **kebab-case for all files** (components, views, viewmodels, hooks, slices). `use-home-view-model.ts`, `home-view.tsx`, `counter.slice.ts`, `use-counter.ts`.
 - **Typed routes enabled** (`experiments.typedRoutes`): `expo-router` generates types for `href`, use them (`href={{ pathname: '/detail', params: { id: '42' } }}`).
-- Tab icons: `src/components/ui/icon-symbol.tsx` maps SF Symbol names → Material Icons for iOS/Android parity. Add entries to `MAPPING` when you use a new symbol. The `.ios.tsx` file uses native SF Symbols on iOS.
-- `HapticTab` wraps `PlatformPressable` with haptics on iOS only (`process.env.EXPO_OS === 'ios'`).
+- Icons: use `lucide-react-native` directly. The bottom tabs render through the custom
+  `src/components/layout/tab-bar.tsx` (a frosted GlassBar), not the default React Navigation tab bar.
+- Haptics are centralized in `src/utils/haptics.ts` (one place that decides the per-intent feel and its
+  iOS/Android split).
 
 ## Testing (Jest)
 
