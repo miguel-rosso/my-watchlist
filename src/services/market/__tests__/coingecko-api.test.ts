@@ -148,6 +148,27 @@ describe('coingecko-api mappers', () => {
   });
 });
 
+describe('coingecko-api subscribe', () => {
+  it('POLL_MS is 30000 and subscribe schedules at that interval', () => {
+    jest.useFakeTimers();
+    const { POLL_MS } = require('@/services/market/coingecko-api') as typeof import('@/services/market/coingecko-api');
+    expect(POLL_MS).toBe(30_000);
+
+    const onTick = jest.fn();
+    const api = createCoinGeckoApi();
+    const unsub = api.subscribe(onTick);
+
+    jest.advanceTimersByTime(29_999);
+    expect(onTick).not.toHaveBeenCalled();
+
+    jest.advanceTimersByTime(1);
+    expect(onTick).toHaveBeenCalledTimes(1);
+
+    unsub();
+    jest.useRealTimers();
+  });
+});
+
 describe('coingecko-api fetching', () => {
   const okJson = (body: unknown) =>
     Promise.resolve({ ok: true, json: () => Promise.resolve(body) } as Response);

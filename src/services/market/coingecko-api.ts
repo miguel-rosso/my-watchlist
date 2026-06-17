@@ -13,6 +13,9 @@ import type { CoinDetail, HistorySeries, MarketApi, SearchResult } from './marke
 
 const BASE = 'https://api.coingecko.com/api/v3';
 
+/** Background poll interval for the live CoinGecko api. The mock stays at 5s for lively offline/test feedback. */
+export const POLL_MS = 30_000;
+
 /** Browse-filter slugs for /coins/markets?category=. Verify against /coins/categories/list (see task brief). */
 export const CATEGORY_SLUGS: Record<string, string> = {
   layer1: 'layer-1',
@@ -169,7 +172,7 @@ export function createCoinGeckoApi(apiKey?: string): MarketApi {
     },
 
     subscribe(onTick) {
-      const t = setInterval(onTick, 5000);
+      const t = setInterval(onTick, POLL_MS);
       return () => clearInterval(t);
     },
   };
