@@ -100,7 +100,7 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
   const header = (
     <View style={{ paddingHorizontal: 22 }}>
       <Animated.View style={greetingStyle}>
-        <GreetingBlock t={vm.t} locale={vm.locale} theme={vm.theme} onToggleTheme={vm.toggleTheme} onProfile={() => router.push('/profile')} />
+        <GreetingBlock t={vm.t} locale={vm.locale} />
       </Animated.View>
       <SummaryCard
         avg={vm.summary.avg}
@@ -120,7 +120,7 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       {/* overflow:hidden clips the breathing glow so it never bleeds above the ticker into the
           status-bar strip — from the ticker up the header reads as one opaque colour. */}
-      <View style={{ position: 'absolute', top: insets.top + 30, left: 0, right: 0, height: 280, overflow: 'hidden' }} pointerEvents="none">
+      <View style={{ position: 'absolute', top: insets.top + layout.headerBar + 30, left: 0, right: 0, height: 280, overflow: 'hidden' }} pointerEvents="none">
         <HeaderGlow color={sentiment} />
       </View>
 
@@ -132,7 +132,7 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
         panGesture={reorderPan}
         dragEnabled={reorderMode}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top + 30, paddingBottom: layout.listBottomPad }}
+        contentContainerStyle={{ paddingTop: insets.top + layout.headerBar + 30, paddingBottom: layout.listBottomPad }}
         initialNumToRender={8}
         maxToRenderPerBatch={6}
         windowSize={5}
@@ -166,19 +166,19 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
           </Animated.View>
         )}
         refreshControl={
-          <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.primary} colors={[colors.primary]} progressViewOffset={insets.top + 30} />
+          <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.primary} colors={[colors.primary]} progressViewOffset={insets.top + layout.headerBar + 30} />
         }
       />
 
       {/* Collapsed title/pill bar — slides in directly below the pinned ticker as the greeting fades */}
-      <Animated.View style={[{ position: 'absolute', top: insets.top + 30, left: 0, right: 0 }, collapsedStyle]} pointerEvents="none">
+      <Animated.View style={[{ position: 'absolute', top: insets.top + layout.headerBar + 30, left: 0, right: 0 }, collapsedStyle]} pointerEvents="none">
         <CollapsedHeader t={vm.t} avg={vm.summary.avg} up={vm.summary.up} scrollY={scrollY} />
       </Animated.View>
 
-      {/* Pinned ticker — ONE permanent copy at the top, identical expanded or collapsed, so it
-          never scrolls away or cross-fades. Rendered last to stay above the list and title bar. */}
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }} pointerEvents="none">
-        <GlassBar solid style={{ paddingTop: insets.top, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
+      {/* Pinned ticker — ONE permanent copy directly below the AppHeader, identical expanded or
+          collapsed, so it never scrolls away. Rendered last to stay above the list and title bar. */}
+      <View style={{ position: 'absolute', top: insets.top + layout.headerBar, left: 0, right: 0 }} pointerEvents="none">
+        <GlassBar solid style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
           <View style={{ height: 30, justifyContent: 'center' }}>
             <Ticker items={vm.rows} locale={vm.locale} />
           </View>
