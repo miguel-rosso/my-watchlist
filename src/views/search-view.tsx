@@ -28,7 +28,7 @@ export function SearchView() {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 16, paddingBottom: layout.listBottomPad }}
+        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 16 + layout.headerBar, paddingBottom: layout.listBottomPad }}
       >
         <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 24, letterSpacing: -0.36, color: colors.onSurface }}>{vm.t.search}</Text>
 
