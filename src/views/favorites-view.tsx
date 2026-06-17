@@ -55,7 +55,7 @@ export function FavoritesView() {
         onReorder={onReorder}
         panGesture={reorderPan}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 16 + layout.headerBar, paddingBottom: layout.listBottomPad }}
+        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 0 + layout.headerBar, paddingBottom: layout.listBottomPad }}
         initialNumToRender={10}
         maxToRenderPerBatch={8}
         windowSize={5}
