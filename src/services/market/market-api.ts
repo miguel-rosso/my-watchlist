@@ -3,8 +3,14 @@
  * createCoinGeckoApi (coingecko-api.ts) and createMockApi is the test/offline impl. The mock keeps a
  * private price drift so subscribe() ticks move prices (the live path has NO synthetic drift).
  */
-import type { CryptoCategory, Instrument, OhlcBar, Range } from '@/models/domain/instrument';
+import { RANGE_DAYS, type CryptoCategory, type Instrument, type OhlcBar, type Range } from '@/models/domain/instrument';
+import { CATEGORY_SLUGS } from './coingecko-api';
 import { decimalsFor } from '@/utils/format';
+
+// Inverse of the live CATEGORY_SLUGS (slug -> domain cat), derived so the two can't silently drift.
+const SLUG_TO_CAT: Record<string, CryptoCategory> = Object.fromEntries(
+  Object.entries(CATEGORY_SLUGS).map(([cat, slug]) => [slug, cat as CryptoCategory]),
+);
 
 export interface SearchResult {
   id: string;
@@ -26,12 +32,13 @@ export interface CoinDetail {
 
 export interface MarketApi {
   // ids=watchlist/hydrate; category=browse; neither + perPage = All (top by market cap).
-  getMarkets(opts: { ids?: string[]; category?: string; perPage?: number }): Promise<Instrument[]>;
+  // sparkline defaults true; the price-only poll passes false to drop the heavy 7d array.
+  getMarkets(opts: { ids?: string[]; category?: string; perPage?: number; sparkline?: boolean }): Promise<Instrument[]>;
   search(query: string): Promise<SearchResult[]>;
   getCandles(id: string, range: Range): Promise<OhlcBar[]>;
   getHistory(id: string, range: Range): Promise<HistorySeries>;
   getDetail(id: string): Promise<CoinDetail>;
-  subscribe(onTick: () => void): () => void; // 5000ms timer
+  subscribe(onTick: () => void): () => void; // provider-driven tick (live POLL_MS=30s, mock 5s)
 }
 
 // Minimal built-in fixture for tests/offline. Enough breadth to cover ids/category/search/All browse.
@@ -106,14 +113,12 @@ function toInstrument(s: Seed, live: Record<string, number>): Instrument {
   };
 }
 
-const DAYS: Record<Range, number> = { '1D': 1, '1W': 7, '1M': 30, '1Y': 365 };
-
 function synthBars(id: string, range: Range, live: Record<string, number>): OhlcBar[] {
   const r = rand(hashId(id) ^ range.length);
   const n = range === '1D' ? 24 : range === '1W' ? 28 : range === '1M' ? 30 : 52;
   const base = live[id] ?? 100;
   const now = Date.now();
-  const stepMs = (DAYS[range] * 86400000) / n;
+  const stepMs = (RANGE_DAYS[range] * 86400000) / n;
   let c = base * 0.9;
   return Array.from({ length: n }, (_, i) => {
     const o = c;
@@ -124,29 +129,32 @@ function synthBars(id: string, range: Range, live: Record<string, number>): Ohlc
   });
 }
 
-export function createMockApi(): MarketApi {
+/** Test/offline seam options. `failAll` makes every call reject so slice error/recon paths get coverage. */
+export interface MockApiOptions {
+  failAll?: boolean;
+}
+
+export function createMockApi(opts: MockApiOptions = {}): MarketApi {
   // Instance-local price map — each createMockApi() starts from seed prices, so test instances don't bleed.
   const live: Record<string, number> = Object.fromEntries(SEED.map((s) => [s.id, s.price]));
+  const reject = () => Promise.reject(new Error('mock: forced failure'));
   return {
     getMarkets({ ids, category, perPage }) {
+      if (opts.failAll) return reject();
+      // A passed-but-empty ids array means "nothing to load" (matches the live seam contract).
+      if (ids && ids.length === 0) return Promise.resolve([]);
       let rows = SEED;
       if (ids) rows = SEED.filter((s) => ids.includes(s.id));
       else if (category) {
         // category here is a CoinGecko slug ('layer-1', 'meme-token', ...); match by the seed's domain cat.
-        const slugToCat: Record<string, CryptoCategory> = {
-          'layer-1': 'layer1',
-          'decentralized-finance-defi': 'defi',
-          stablecoins: 'stablecoin',
-          'meme-token': 'meme',
-          'centralized-exchange-token-cex': 'exchange',
-        };
-        const cat = slugToCat[category];
+        const cat = SLUG_TO_CAT[category];
         rows = cat ? SEED.filter((s) => s.cat === cat) : SEED;
       } else if (perPage) rows = [...SEED].sort((a, b) => b.cap - a.cap).slice(0, perPage);
       return Promise.resolve(rows.map((s) => toInstrument(s, live)));
     },
 
     search(query) {
+      if (opts.failAll) return reject();
       const q = query.trim().toLowerCase();
       const rows = q
         ? SEED.filter((s) => s.name.toLowerCase().includes(q) || s.sym.toLowerCase().includes(q))
@@ -163,15 +171,18 @@ export function createMockApi(): MarketApi {
     },
 
     getCandles(id, range) {
+      if (opts.failAll) return reject();
       return Promise.resolve(synthBars(id, range, live));
     },
 
     getHistory(id, range) {
+      if (opts.failAll) return reject();
       const bars = synthBars(id, range, live);
       return Promise.resolve({ closes: bars.map((b) => b.c), volumes: bars.map((b) => b.h * 1000) });
     },
 
     getDetail(id) {
+      if (opts.failAll) return reject();
       const s = SEED.find((x) => x.id === id);
       return Promise.resolve({
         description: DESC[id] ?? `${s?.name ?? id} is a crypto asset tracked on MyWatchlist.`,

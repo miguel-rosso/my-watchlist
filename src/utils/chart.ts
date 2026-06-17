@@ -3,7 +3,7 @@
  * buildCandles / sparkP); feed the returned strings to react-native-svg <Polyline>/<Path>/<Rect>.
  * Chart green/red are FIXED (the chart area reads dark in both themes).
  */
-import type { OhlcBar, Range } from '@/models/domain/instrument';
+import { RANGE_DAYS, type OhlcBar, type Range } from '@/models/domain/instrument';
 import { CHART_NEG, CHART_NEG_RGB, CHART_POS, CHART_POS_RGB } from '@/theme/tokens';
 
 /** Line chart over a 320×148 viewBox. */
@@ -137,7 +137,7 @@ export function scrubIndex(x01: number, n: number) {
 /** Human label for a scrub point given range. */
 export function scrubLabel(range: Range, i: number, n: number, locale = 'en-US') {
   const now = new Date();
-  const span = ({ '1D': 1, '1W': 7, '1M': 30, '1Y': 365 } as const)[range] || 7;
+  const span = RANGE_DAYS[range];
   // Guard n<=1: (n-1) is 0 → 0/0 = NaN → Invalid Date. A single-point series labels as "now"/today.
   const daysAgo = n > 1 ? ((n - 1 - i) / (n - 1)) * span : 0;
   const d = new Date(now.getTime() - daysAgo * 86400000);

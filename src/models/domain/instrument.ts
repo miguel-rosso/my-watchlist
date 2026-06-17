@@ -6,6 +6,9 @@
 export type CryptoCategory = 'layer1' | 'defi' | 'stablecoin' | 'meme' | 'exchange' | 'other';
 export type Range = '1D' | '1W' | '1M' | '1Y';
 
+/** Single source of truth for a Range → number-of-days mapping (CoinGecko `days` param, chart spans, etc.). */
+export const RANGE_DAYS: Record<Range, number> = { '1D': 1, '1W': 7, '1M': 30, '1Y': 365 };
+
 /** Raw OHLC bar straight from CoinGecko /ohlc (epoch ms + open/high/low/close). */
 export interface OhlcBar {
   t: number;

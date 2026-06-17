@@ -7,7 +7,7 @@ import type { CoinDetailDTO } from '@/models/dto/coin-detail.dto';
 import type { CoinMarketDTO } from '@/models/dto/coin-market.dto';
 import type { CoinOhlcDTO } from '@/models/dto/coin-ohlc.dto';
 import type { CoinSearchDTO } from '@/models/dto/coin-search.dto';
-import type { CryptoCategory, Instrument, OhlcBar, Range } from '@/models/domain/instrument';
+import { RANGE_DAYS, type CryptoCategory, type Instrument, type OhlcBar, type Range } from '@/models/domain/instrument';
 import { decimalsFor } from '@/utils/format';
 import { devLog } from '@/utils/dev-log';
 import type { CoinDetail, HistorySeries, MarketApi, SearchResult } from './market-api';
@@ -26,6 +26,14 @@ export const CATEGORY_SLUGS: Record<string, string> = {
   exchange: 'centralized-exchange-token-cex',
 };
 
+/** Thrown on a 429 so the slice can back off instead of hammering. retryAfterMs from the Retry-After header. */
+export class RateLimitError extends Error {
+  constructor(public retryAfterMs?: number) {
+    super('CoinGecko 429');
+    this.name = 'RateLimitError';
+  }
+}
+
 /** GET helper: builds the demo-key header, throws on !ok so the slice can flip conn/status to the error UX. */
 async function cgFetch<T>(path: string, apiKey?: string): Promise<T> {
   const headers: Record<string, string> = { accept: 'application/json' };
@@ -34,6 +42,10 @@ async function cgFetch<T>(path: string, apiKey?: string): Promise<T> {
   const res = await fetch(`${BASE}${path}`, { headers });
   if (!res.ok) {
     devLog?.net(res.status + ' ' + path);
+    if (res.status === 429) {
+      const ra = Number(res.headers.get('retry-after'));
+      throw new RateLimitError(Number.isFinite(ra) && ra > 0 ? ra * 1000 : undefined);
+    }
     throw new Error(`CoinGecko ${res.status}`);
   }
   devLog?.net(res.status + ' ' + path);
@@ -48,9 +60,9 @@ export function sampleSpark(prices: number[], n = 24): number[] {
   return out;
 }
 
-/** CoinGecko range -> /market_chart & /ohlc `days` param. */
-export function rangeToDays(range: Range): 1 | 7 | 30 | 365 {
-  return range === '1D' ? 1 : range === '1W' ? 7 : range === '1M' ? 30 : 365;
+/** CoinGecko range -> /market_chart & /ohlc `days` param (reads the shared RANGE_DAYS map). */
+export function rangeToDays(range: Range): number {
+  return RANGE_DAYS[range];
 }
 
 /** /coins/{id}/ohlc rows [t,o,h,l,c] -> OhlcBar[]. */
@@ -94,13 +106,15 @@ export function mapMarket(dto: CoinMarketDTO): Instrument {
   const price = dto.current_price ?? 0;
   const chg24h = dto.price_change_percentage_24h ?? 0;
   const spark = dto.sparkline_in_7d ? sampleSpark(dto.sparkline_in_7d.price, 24) : [];
+  // Reconstruct the 24h reference price. Guard chg24h <= -100 (denom 0 / negative → Infinity/NaN downstream).
+  const denom = 1 + chg24h / 100;
   return {
     id: dto.id,
     name: dto.name,
     symbol: `${dto.symbol.toUpperCase()}/USD`,
     category: 'other',
     price,
-    base: price / (1 + chg24h / 100),
+    base: denom > 0 ? price / denom : price,
     dp: decimalsFor(price),
     spark,
     marketCap: dto.market_cap ?? 0,
@@ -117,13 +131,15 @@ export function mapMarket(dto: CoinMarketDTO): Instrument {
 
 export function createCoinGeckoApi(apiKey?: string): MarketApi {
   return {
-    async getMarkets({ ids, category, perPage = 50 }) {
+    async getMarkets({ ids, category, perPage = 50, sparkline = true }) {
+      // A passed-but-empty ids array means "nothing to load" — never fall through to the top-N branch.
+      if (ids && ids.length === 0) return [];
       const q = new URLSearchParams({
         vs_currency: 'usd',
         order: 'market_cap_desc',
-        sparkline: 'true',
+        sparkline: sparkline ? 'true' : 'false',
         price_change_percentage: '24h',
-      });
+      })
       if (ids?.length) {
         q.set('ids', ids.join(','));
         q.set('per_page', String(ids.length));

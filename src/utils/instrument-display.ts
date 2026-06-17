@@ -6,6 +6,12 @@ import type { DecoratedInstrument, Instrument } from '@/models/domain/instrument
 import { CHART_NEG, CHART_NEG_RGB, CHART_POS, CHART_POS_RGB } from '@/theme/tokens';
 import { changePct, fmtBig, fmtNum, fmtPct, monogram } from './format';
 
+/** Derive the display fields (chg, up, isFav) onto an instrument. Single source for the row-decoration shape. */
+export function decorate(x: Instrument, isFav = false): DecoratedInstrument {
+  const chg = changePct(x);
+  return { ...x, chg, up: chg >= 0, isFav };
+}
+
 /** Decorate ids → rows in their given order, dropping unknown ids; `isFav` flags each row. */
 export function decorateRows(
   ids: string[],
@@ -16,22 +22,23 @@ export function decorateRows(
   return ids
     .map((id) => byId.get(id))
     .filter((x): x is Instrument => Boolean(x))
-    .map((x) => {
-      const chg = changePct(x);
-      return { ...x, chg, up: chg >= 0, isFav: isFav(x.id) };
-    });
+    .map((x) => decorate(x, isFav(x.id)));
 }
 
 /** Detail "Stats" grid rows for a crypto asset. `labels` keyed by
- *  marketCap/volume/high24h/low24h/ath/supply. */
+ *  rank/marketCap/volume/high24h/low24h/ath/supply. Rank is skipped when unknown (API null → 0). */
 export function statRows(x: Instrument, labels: Record<string, string>) {
   return [
+    // Market-cap rank is the #1 crypto-native signal; skip the '#0' sentinel for unranked coins.
+    ...(x.marketCapRank > 0 ? [{ l: labels.rank, v: `#${x.marketCapRank}` }] : []),
     { l: labels.marketCap, v: fmtBig(x.marketCap) },
     { l: labels.volume, v: fmtBig(x.volume24h) },
     { l: labels.high24h, v: fmtNum(x.high24h, x.dp) },
     { l: labels.low24h, v: fmtNum(x.low24h, x.dp) },
-    { l: labels.ath, v: fmtNum(x.ath, x.dp) },
-    { l: labels.supply, v: fmtBig(x.circulatingSupply) },
+    // ATH paired with its drawdown (negative when below peak) — the point of the stat.
+    { l: labels.ath, v: `${fmtNum(x.ath, x.dp)} (${fmtPct(x.athChangePct)})` },
+    // Supply needs the FULL base ticker (e.g. "19.70M BTC", "8.5B MATIC") — monogram clips to 4 chars.
+    { l: labels.supply, v: `${fmtBig(x.circulatingSupply)} ${x.symbol.split('/')[0]}` },
   ];
 }
 
@@ -48,9 +55,7 @@ export interface HeatTile {
 
 /** Heatmap tile model (search → map view). Top-2 movers span 2 columns. */
 export function buildHeatmap(items: Instrument[]): HeatTile[] {
-  const dec = items
-    .map((x) => ({ ...x, chg: changePct(x), up: changePct(x) >= 0 }))
-    .sort((a, b) => b.chg - a.chg);
+  const dec = items.map((x) => decorate(x)).sort((a, b) => b.chg - a.chg);
   const max = Math.max(2.5, ...dec.map((h) => Math.abs(h.chg)));
   const count = dec.length;
   return dec.map((h, i) => {

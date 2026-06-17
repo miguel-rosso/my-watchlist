@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { useStrings } from '@/i18n/use-strings';
 import type { DecoratedInstrument } from '@/models/domain/instrument';
-import { useBrowsing, useCategoryIds, useInstruments, useMarketActions, useSearchResults, useSearching } from '@/state/hooks/use-market';
+import { useBrowseError, useBrowsing, useCategoryIds, useInstruments, useMarketActions, useSearchError, useSearchResults, useSearching } from '@/state/hooks/use-market';
 import { useCat, useQuery, useSearchView, useUiActions } from '@/state/hooks/use-ui';
 import { useWatchIds, useWatchlistActions } from '@/state/hooks/use-watchlist';
-import { changePct } from '@/utils/format';
-import { buildHeatmap, type HeatTile } from '@/utils/instrument-display';
+import { buildHeatmap, decorate, type HeatTile } from '@/utils/instrument-display';
 
 // Search ViewModel: tab = crypto category (browseCategory on change); /search drives `results`
 // (debounced). top-movers + heatmap are computed over the active tab's coins. Watchlist membership
@@ -20,6 +19,8 @@ export function useSearchViewModel() {
   const searchResults = useSearchResults();
   const searching = useSearching();
   const browsing = useBrowsing();
+  const searchError = useSearchError();
+  const browseError = useBrowseError();
   const searchView = useSearchView();
   const { t, locale } = useStrings();
   const { setQuery, setCat, setSearchView, openPeek } = useUiActions();
@@ -53,16 +54,19 @@ export function useSearchViewModel() {
 
   const topMovers = useMemo<DecoratedInstrument[]>(
     () =>
-      [...tabCoins]
-        .sort((a, b) => Math.abs(changePct(b)) - Math.abs(changePct(a)))
-        .slice(0, 7)
-        .map((x) => ({ ...x, chg: changePct(x), up: changePct(x) >= 0, isFav: false })),
+      tabCoins
+        .map((x) => decorate(x))
+        .sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg))
+        .slice(0, 7),
     [tabCoins],
   );
 
   const heatTiles = useMemo<HeatTile[]>(() => buildHeatmap(tabCoins), [tabCoins]);
 
   const watchedSet = useMemo(() => new Set(watchIds), [watchIds]);
+
+  const retrySearch = useCallback(() => runSearch(q), [q, runSearch]);
+  const retryBrowse = useCallback(() => browseCategory(cat), [cat, browseCategory]);
 
   return {
     t,
@@ -73,6 +77,8 @@ export function useSearchViewModel() {
     isSearching: q.length > 0,
     searching,
     browsing,
+    searchError,
+    browseError,
     results: searchResults,
     topMovers,
     heatTiles,
@@ -83,5 +89,7 @@ export function useSearchViewModel() {
     addSearched,
     toggleWatch,
     openPeek,
+    retrySearch,
+    retryBrowse,
   };
 }
