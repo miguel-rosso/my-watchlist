@@ -55,4 +55,10 @@ describe('useSearchViewModel', () => {
       expect(useStore.getState().watchlist.ids).toContain('bitcoin');
     });
   });
+
+  it('exposes browsing flag from the market slice', () => {
+    useStore.setState({ market: { ...marketInitialState.market, browsing: true } });
+    const { result } = renderHook(() => useSearchViewModel());
+    expect(result.current.browsing).toBe(true);
+  });
 });

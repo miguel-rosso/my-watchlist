@@ -22,6 +22,7 @@ import { layout, fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { selectHaptic } from '@/utils/haptics';
 import { useFavoritesViewModel } from '@/viewmodels/use-favorites-view-model';
+import { WatchlistError, WatchlistSkeleton } from '@/views/watchlist/watchlist-states';
 
 // Favorites: same row layout as the watchlist but no swipe. Tap → detail, long-press → drag
 // to reorder, avatar → quick preview, gold star removes it. Reorderable + virtualized.
@@ -30,12 +31,15 @@ export function FavoritesView() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-
   const { entering } = useReorderableListIntro();
 
   // Vertical-only drag pan — no horizontal swipe here, but keeps intent unambiguous and
   // consistent with the watchlist.
   const reorderPan = useMemo(() => Gesture.Pan().activeOffsetY([-12, 12]), []);
+
+  // Gate on market status before rendering rows (hooks must be called first).
+  if (vm.status === 'idle' || vm.status === 'loading') return <WatchlistSkeleton />;
+  if (vm.status === 'error') return <WatchlistError t={vm.t} onRetry={vm.retry} />;
 
   const onReorder = ({ from, to }: ReorderableListReorderEvent) => {
     const next = reorderItems(vm.rows, from, to);

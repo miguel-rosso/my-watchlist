@@ -92,7 +92,15 @@ export function SearchView() {
               </View>
             </View>
 
-            {vm.searchView === 'list' ? (
+            {vm.browsing && vm.topMovers.length === 0 ? (
+              <View style={{ marginTop: 32, alignItems: 'center', justifyContent: 'center' }}>
+                <ActivityIndicator size="large" color={colors.primary} />
+              </View>
+            ) : !vm.browsing && vm.topMovers.length === 0 ? (
+              <View style={{ marginTop: 32, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 14, color: colors.onSurfaceFaint }}>{vm.t.noData}</Text>
+              </View>
+            ) : vm.searchView === 'list' ? (
               <View>
                 <SearchResultsList
                   rows={vm.topMovers}

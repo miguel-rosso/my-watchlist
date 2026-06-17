@@ -116,6 +116,7 @@ export interface Strings {
   langEnSub: string;
   langEsName: string;
   langEsSub: string;
+  noData: string;
 }
 
 export const T: Record<Lang, Strings> = {
@@ -233,6 +234,7 @@ export const T: Record<Lang, Strings> = {
     langEnSub: 'United States',
     langEsName: 'Español',
     langEsSub: 'España',
+    noData: 'No data available',
   },
   es: {
     tagline: 'Mercados, con total claridad.',
@@ -348,6 +350,7 @@ export const T: Record<Lang, Strings> = {
     langEnSub: 'United States',
     langEsName: 'Español',
     langEsSub: 'España',
+    noData: 'Sin datos disponibles',
   },
 };
 

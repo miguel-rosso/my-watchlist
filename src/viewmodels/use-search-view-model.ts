@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 
 import { useStrings } from '@/i18n/use-strings';
 import type { DecoratedInstrument } from '@/models/domain/instrument';
-import { useCategoryIds, useInstruments, useMarketActions, useSearchResults, useSearching } from '@/state/hooks/use-market';
+import { useBrowsing, useCategoryIds, useInstruments, useMarketActions, useSearchResults, useSearching } from '@/state/hooks/use-market';
 import { useCat, useQuery, useSearchView, useUiActions } from '@/state/hooks/use-ui';
 import { useWatchIds, useWatchlistActions } from '@/state/hooks/use-watchlist';
 import { changePct } from '@/utils/format';
@@ -19,6 +19,7 @@ export function useSearchViewModel() {
   const catIds = useCategoryIds(cat);
   const searchResults = useSearchResults();
   const searching = useSearching();
+  const browsing = useBrowsing();
   const searchView = useSearchView();
   const { t, locale } = useStrings();
   const { setQuery, setCat, setSearchView, openPeek } = useUiActions();
@@ -71,6 +72,7 @@ export function useSearchViewModel() {
     searchView,
     isSearching: q.length > 0,
     searching,
+    browsing,
     results: searchResults,
     topMovers,
     heatTiles,
