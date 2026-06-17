@@ -3,10 +3,10 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useStore } from '@/state/store';
 import { useLoginViewModel } from '@/viewmodels/use-login-view-model';
 
-// Capa: ViewModel. Probamos la lógica del botón biométrico (las 3 ramas) y la
-// etiqueta que se adapta al hardware. `expo-local-authentication` es un módulo
-// nativo: se mockea (en Jest no hay lector de huella/cara). Las acciones del store
-// (login / showToast) se mockean en su hook para aislar el VM de sus efectos.
+// Layer: ViewModel. We test the biometric button logic (the 3 branches) and the
+// label that adapts to the hardware. `expo-local-authentication` is a native module:
+// it's mocked (Jest has no fingerprint/face reader). The store actions (login /
+// showToast) are mocked in their hook to isolate the VM from its effects.
 const mockLogin = jest.fn();
 const mockShowToast = jest.fn();
 const mockHasHardware = jest.fn();
@@ -34,21 +34,21 @@ describe('useLoginViewModel — Face ID', () => {
     mockSupportedTypes.mockResolvedValue([2]); // FACIAL_RECOGNITION
   });
 
-  it('etiqueta el botón como Face ID cuando el hardware soporta reconocimiento facial', async () => {
+  it('labels the button as Face ID when the hardware supports facial recognition', async () => {
     mockSupportedTypes.mockResolvedValue([2]);
     const { result } = renderHook(() => useLoginViewModel());
     await waitFor(() => expect(result.current.bioLabel).toBe('Use Face ID'));
     expect(result.current.bioKind).toBe('face');
   });
 
-  it('etiqueta como Touch ID en iOS cuando solo hay huella', async () => {
+  it('labels as Touch ID on iOS when only fingerprint is available', async () => {
     mockSupportedTypes.mockResolvedValue([1]); // FINGERPRINT
     const { result } = renderHook(() => useLoginViewModel());
     await waitFor(() => expect(result.current.bioLabel).toBe('Use Touch ID'));
     expect(result.current.bioKind).toBe('fingerprint');
   });
 
-  it('sin biometría enrollada: muestra toast y NO entra', async () => {
+  it('no biometrics enrolled: shows toast and does NOT enter', async () => {
     mockIsEnrolled.mockResolvedValue(false);
     const { result } = renderHook(() => useLoginViewModel());
     await act(async () => {
@@ -60,7 +60,7 @@ describe('useLoginViewModel — Face ID', () => {
     expect(mockLogin).not.toHaveBeenCalled();
   });
 
-  it('biometría OK: lanza el prompt con fallback a PIN y entra a la app', async () => {
+  it('biometrics OK: launches the prompt with PIN fallback and enters the app', async () => {
     mockAuthenticate.mockResolvedValue({ success: true });
     const { result } = renderHook(() => useLoginViewModel());
     await act(async () => {
@@ -71,7 +71,7 @@ describe('useLoginViewModel — Face ID', () => {
     expect(mockShowToast).not.toHaveBeenCalled();
   });
 
-  it('biometría cancelada/fallida: no entra ni avisa', async () => {
+  it('biometrics cancelled/failed: neither enters nor warns', async () => {
     mockAuthenticate.mockResolvedValue({ success: false, error: 'user_cancel' });
     const { result } = renderHook(() => useLoginViewModel());
     await act(async () => {

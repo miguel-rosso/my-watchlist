@@ -2,8 +2,8 @@ import { applyTheme } from '@/theme/apply-theme';
 import { settingsInitialState } from '@/state/slices/settings.slice';
 import { useStore } from '@/state/store';
 
-// applyTheme delega en Uniwind/Appearance (efecto nativo); lo mockeamos para aislar
-// la lógica del slice y verificar que se invoca. babel-jest hoistea jest.mock arriba.
+// applyTheme delegates to Uniwind/Appearance (native effect); we mock it to isolate
+// the slice logic and verify it gets called. babel-jest hoists jest.mock to the top.
 jest.mock('@/theme/apply-theme', () => ({ applyTheme: jest.fn() }));
 
 describe('settings.slice', () => {
@@ -12,24 +12,24 @@ describe('settings.slice', () => {
     (applyTheme as jest.Mock).mockClear();
   });
 
-  it('arranca dark + en (dark-first)', () => {
+  it('starts dark + en (dark-first)', () => {
     expect(useStore.getState().settings).toEqual({ theme: 'dark', lang: 'en' });
   });
 
-  it('setTheme actualiza el estado y aplica el tema', () => {
+  it('setTheme updates the state and applies the theme', () => {
     useStore.getState().settingsActions.setTheme('light');
     expect(useStore.getState().settings.theme).toBe('light');
     expect(applyTheme).toHaveBeenCalledWith('light');
   });
 
-  it('toggleTheme alterna dark/light', () => {
+  it('toggleTheme toggles dark/light', () => {
     useStore.getState().settingsActions.toggleTheme();
     expect(useStore.getState().settings.theme).toBe('light');
     useStore.getState().settingsActions.toggleTheme();
     expect(useStore.getState().settings.theme).toBe('dark');
   });
 
-  it('setLang cambia el idioma', () => {
+  it('setLang changes the language', () => {
     useStore.getState().settingsActions.setLang('es');
     expect(useStore.getState().settings.lang).toBe('es');
   });

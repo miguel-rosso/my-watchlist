@@ -2,8 +2,8 @@ import { act, renderHook } from '@testing-library/react-native';
 
 import { useProfileViewModel } from '@/viewmodels/use-profile-view-model';
 
-// Capa: ViewModel. Probamos el flujo de confirmación de logout (abrir / cancelar /
-// delegar). Las acciones del store y los strings se mockean para aislar la lógica.
+// Layer: ViewModel. We test the logout confirmation flow (open / cancel / delegate).
+// The store actions and strings are mocked to isolate the logic.
 const mockSignOut = jest.fn();
 
 jest.mock('@/state/hooks/use-session', () => ({ useSessionActions: () => ({ signOut: mockSignOut }) }));
@@ -15,15 +15,15 @@ jest.mock('@/i18n/use-strings', () => ({
   useStrings: () => ({ t: { signOut: 'Sign out' }, lang: 'en', locale: 'en-US' }),
 }));
 
-describe('useProfileViewModel — confirmación de logout', () => {
+describe('useProfileViewModel — logout confirmation', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('no está confirmando por defecto', () => {
+  it('is not confirming by default', () => {
     const { result } = renderHook(() => useProfileViewModel());
     expect(result.current.confirmingSignOut).toBe(false);
   });
 
-  it('askSignOut abre la confirmación SIN cerrar sesión todavía', () => {
+  it('askSignOut opens the confirmation WITHOUT signing out yet', () => {
     const { result } = renderHook(() => useProfileViewModel());
     act(() => {
       result.current.askSignOut();
@@ -32,7 +32,7 @@ describe('useProfileViewModel — confirmación de logout', () => {
     expect(mockSignOut).not.toHaveBeenCalled();
   });
 
-  it('dismissSignOut cierra la confirmación', () => {
+  it('dismissSignOut closes the confirmation', () => {
     const { result } = renderHook(() => useProfileViewModel());
     act(() => {
       result.current.askSignOut();
@@ -43,7 +43,7 @@ describe('useProfileViewModel — confirmación de logout', () => {
     expect(result.current.confirmingSignOut).toBe(false);
   });
 
-  it('signOut delega en la acción del store', () => {
+  it('signOut delegates to the store action', () => {
     const { result } = renderHook(() => useProfileViewModel());
     act(() => {
       result.current.signOut();

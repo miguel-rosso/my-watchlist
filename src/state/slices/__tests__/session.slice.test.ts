@@ -3,8 +3,8 @@ import { sessionInitialState } from '@/state/slices/session.slice';
 import { uiInitialState } from '@/state/slices/ui.slice';
 import { useStore } from '@/state/store';
 
-// Fake timers: login() arranca el feed (subscribe + reconexión con setTimeout) que
-// de otro modo quedaría colgado entre tests.
+// Fake timers: login() starts the feed (subscribe + reconnect via setTimeout) that
+// would otherwise stay pending between tests.
 describe('session.slice', () => {
   beforeEach(() => {
     jest.useFakeTimers();
@@ -15,17 +15,17 @@ describe('session.slice', () => {
     jest.useRealTimers();
   });
 
-  it('arranca en login y sin hidratar', () => {
+  it('starts at login and not hydrated', () => {
     expect(useStore.getState().session).toEqual({ screen: 'login', hydrated: false });
   });
 
-  it('login entra a la app y dispara la carga del feed', () => {
+  it('login enters the app and triggers the feed load', () => {
     useStore.getState().sessionActions.login();
     expect(useStore.getState().session.screen).toBe('app');
     expect(useStore.getState().market.status).toBe('loading');
   });
 
-  it('signOut vuelve a login, detiene el feed y limpia los overlays transitorios', () => {
+  it('signOut returns to login, stops the feed and clears transient overlays', () => {
     const stopFeed = jest.spyOn(useStore.getState().marketActions, 'stopFeed');
     useStore.setState((s) => ({
       session: { ...s.session, screen: 'app' },
@@ -34,14 +34,14 @@ describe('session.slice', () => {
     useStore.getState().sessionActions.signOut();
     const s = useStore.getState();
     expect(s.session.screen).toBe('login');
-    expect(stopFeed).toHaveBeenCalledTimes(1); // libera timers/suscripción del feed
+    expect(stopFeed).toHaveBeenCalledTimes(1); // releases feed timers/subscription
     expect(s.ui.peekId).toBeNull();
     expect(s.ui.alertSheet).toBeNull();
     expect(s.ui.toast).toBeNull();
     stopFeed.mockRestore();
   });
 
-  it('setHydrated activa la bandera de rehidratación', () => {
+  it('setHydrated sets the rehydration flag', () => {
     useStore.getState().sessionActions.setHydrated();
     expect(useStore.getState().session.hydrated).toBe(true);
   });

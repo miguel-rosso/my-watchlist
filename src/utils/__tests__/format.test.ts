@@ -1,38 +1,38 @@
 import { buildInstruments } from '@/services/market/instruments-seed';
 import { changePct, fmtBig, fmtPct, monogram, sortIds } from '@/utils/format';
 
-// Capa: util puro. Sin entorno RN. Se prueba la matemática/formato verbatim del
-// prototipo, que alimenta toda la app.
+// Layer: pure util. No RN environment. Tests the verbatim math/formatting from the
+// prototype, which feeds the whole app.
 describe('format', () => {
-  it('changePct calcula el % vs base', () => {
+  it('changePct computes the % vs base', () => {
     expect(changePct({ price: 110, base: 100 })).toBeCloseTo(10);
     expect(changePct({ price: 90, base: 100 })).toBeCloseTo(-10);
   });
 
-  it('fmtPct antepone signo y fija 2 decimales', () => {
+  it('fmtPct prepends sign and fixes 2 decimals', () => {
     expect(fmtPct(2.41)).toBe('+2.41%');
     expect(fmtPct(-3.02)).toBe('-3.02%');
     expect(fmtPct(0)).toBe('+0.00%');
   });
 
-  it('fmtBig abrevia con sufijos B/M/K', () => {
+  it('fmtBig abbreviates with B/M/K suffixes', () => {
     expect(fmtBig(1.5e9)).toBe('1.50B');
     expect(fmtBig(2.5e6)).toBe('2.50M');
     expect(fmtBig(7800)).toBe('7.8K');
     expect(fmtBig(500)).toBe('500');
   });
 
-  it('monogram quita el lado /quote de un par y corta a 4', () => {
+  it('monogram strips the /quote side of a pair and truncates to 4', () => {
     expect(monogram({ symbol: 'BTC/USD' })).toBe('BTC');
     expect(monogram({ symbol: 'AAPL' })).toBe('AAPL');
     expect(monogram({ symbol: 'GOOGL' })).toBe('GOOG');
   });
 
-  it('sortIds ordena por nombre; desc=A→Z, asc lo invierte (semántica del prototipo)', () => {
+  it('sortIds sorts by name; desc=A→Z, asc reverses it (prototype semantics)', () => {
     const list = buildInstruments();
     const byId = (id: string) => list.find((x) => x.id === id);
     const ids = ['btc', 'eth', 'aapl'];
-    // El comparador base produce el orden "desc"; dir 'asc' lo invierte.
+    // The base comparator produces the "desc" order; dir 'asc' reverses it.
     const desc = sortIds(ids, byId, 'name', 'desc');
     const namesDesc = desc.map((id) => byId(id)!.name);
     expect(namesDesc).toEqual([...namesDesc].sort((a, b) => a.localeCompare(b)));
