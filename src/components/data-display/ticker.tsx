@@ -12,7 +12,7 @@ export function Ticker({ items, locale }: { items: Instrument[]; locale: string 
   const colors = useThemeColors();
   const fontSize = 11.5;
   return (
-    <Marquee durationMs={38000}>
+    <Marquee>
       {items.map((x) => {
         const chg = changePct(x);
         const col = chg >= 0 ? colors.success : colors.error;
