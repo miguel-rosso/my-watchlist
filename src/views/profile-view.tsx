@@ -1,17 +1,15 @@
 import { useRouter } from 'expo-router';
-import { Check, ChevronLeft, ChevronRight, Moon, Star, Sun } from 'lucide-react-native';
-import type { ReactNode } from 'react';
-import { InteractionManager, Platform, ScrollView, Text, View } from 'react-native';
+import { ChevronLeft, ChevronRight, Moon, Star, Sun } from 'lucide-react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Rect } from 'react-native-svg';
 
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { ProfileAvatar } from '@/components/data-display/profile-avatar';
 import { PressableScale } from '@/components/ui/pressable-scale';
-import type { Lang } from '@/i18n/strings';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { useProfileViewModel } from '@/viewmodels/use-profile-view-model';
+import { LanguagePicker } from '@/views/profile/language-picker';
 
 const NAME = 'Alex Morgan';
 const EMAIL = 'alex@mywatchlist.app';
@@ -48,10 +46,14 @@ export function ProfileView() {
         </View>
 
         <SectionLabel text={vm.t.language} />
-        <View style={{ borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>
-          <LanguageRow lang="en" active={vm.lang === 'en'} name={vm.t.langEnName} sub={vm.t.langEnSub} onPress={() => vm.setLang('en')} divider />
-          <LanguageRow lang="es" active={vm.lang === 'es'} name={vm.t.langEsName} sub={vm.t.langEsSub} onPress={() => vm.setLang('es')} />
-        </View>
+        <LanguagePicker
+          lang={vm.lang}
+          setLang={vm.setLang}
+          enName={vm.t.langEnName}
+          enSub={vm.t.langEnSub}
+          esName={vm.t.langEsName}
+          esSub={vm.t.langEsSub}
+        />
 
         <SectionLabel text={vm.t.preferences} top={24} />
         <PressableScale
@@ -89,15 +91,7 @@ export function ProfileView() {
         cancelLabel={vm.t.cancel}
         destructive
         onCancel={vm.dismissSignOut}
-        onConfirm={() => {
-          // Order matters on Android: pop Profile FIRST (the back-chevron transition), then sign
-          // out once settled so LoginView mounts over the tabs root (as on cold launch). Showing
-          // the overlay BEFORE popping crashes Android — react-native-screens recycles the popped
-          // screen's native views while the overlay sibling is mounted ("child already has a
-          // parent"). The dialog unmounts with the popped screen, so no explicit dismiss needed.
-          router.back();
-          InteractionManager.runAfterInteractions(() => vm.signOut());
-        }}
+        onConfirm={() => vm.confirmSignOut(() => router.back())}
       />
     </View>
   );
@@ -107,79 +101,5 @@ function SectionLabel({ text, top = 28 }: { text: string; top?: number }) {
   const colors = useThemeColors();
   return (
     <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 11, letterSpacing: 0.66, color: colors.onSurfaceFaint, marginTop: top, marginBottom: 10 }}>{text}</Text>
-  );
-}
-
-function LanguageRow({
-  lang,
-  active,
-  name,
-  sub,
-  onPress,
-  divider,
-}: {
-  lang: Lang;
-  active: boolean;
-  name: string;
-  sub: string;
-  onPress: () => void;
-  divider?: boolean;
-}) {
-  const colors = useThemeColors();
-  return (
-    <PressableScale
-      onPress={onPress}
-      scaleAmount={0.01}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: divider ? 1 : 0, borderBottomColor: colors.divider }}
-    >
-      {lang === 'en' ? <FlagUS /> : <FlagES />}
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 15, color: colors.onSurface }}>{name}</Text>
-        <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 12.5, color: colors.onSurfaceFaint }}>{sub}</Text>
-      </View>
-      {active ? <Check size={21} color={colors.primary} strokeWidth={2.6} /> : null}
-    </PressableScale>
-  );
-}
-
-// Rounded flag chip: outer carries the soft drop shadow, inner clips the SVG to the 4px radius.
-function FlagFrame({ children }: { children: ReactNode }) {
-  return (
-    <View
-      style={{
-        borderRadius: 4,
-        ...Platform.select({
-          ios: { shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 1.5, shadowOffset: { width: 0, height: 1 } },
-          android: { elevation: 2 },
-        }),
-      }}
-    >
-      <View style={{ width: 34, height: 23, borderRadius: 4, overflow: 'hidden' }}>{children}</View>
-    </View>
-  );
-}
-
-function FlagUS() {
-  return (
-    <FlagFrame>
-      <Svg width={34} height={23} viewBox="0 0 30 20">
-        <Rect width={30} height={20} fill="#ffffff" />
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-          <Rect key={i} y={i * 3.08} width={30} height={1.54} fill="#b22234" />
-        ))}
-        <Rect width={12.5} height={10.77} fill="#3c3b6e" />
-      </Svg>
-    </FlagFrame>
-  );
-}
-
-function FlagES() {
-  return (
-    <FlagFrame>
-      <Svg width={34} height={23} viewBox="0 0 30 20">
-        <Rect width={30} height={20} fill="#c60b1e" />
-        <Rect y={5} width={30} height={10} fill="#ffc400" />
-      </Svg>
-    </FlagFrame>
   );
 }
