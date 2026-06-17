@@ -83,9 +83,9 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
   };
 
   // Collapsed mini-ticker is PRE-MOUNTED (vs lazy near the collapse point): the lazy mount
-  // fired on frame 1-2 of a drag from the top, building a doubled ~108-Text marquee + its
-  // hardware texture in one frame — a hitch Android can't absorb but iOS can. Pre-mounting
-  // moves it to screen mount (behind the splash); at rest the wrapper is opacity 0, no cost.
+  // fired on frame 1-2 of a drag from the top, building a doubled ~108-Text marquee in one
+  // frame — a hitch Android can't absorb but iOS can. Pre-mounting moves it to screen mount
+  // (behind the splash); at rest the wrapper is opacity 0, no cost.
 
   // Collapsed bar fades in in TWO stages so the ticker never gaps out: mini-ticker EARLY (as
   // the in-flow ticker scrolls off), title + pill LATER (once the greeting has faded).

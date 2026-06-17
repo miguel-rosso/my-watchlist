@@ -28,9 +28,11 @@ export function Marquee({ durationMs = 38000, children }: { durationMs?: number;
 
   return (
     <View style={{ overflow: 'hidden' }}>
-      {/* renderToHardwareTextureAndroid: rasterize the (doubled) text strip once so the continuous
-          translateX moves a cached layer instead of re-compositing all the Text every frame. */}
-      <Animated.View style={[{ flexDirection: 'row' }, anim]} renderToHardwareTextureAndroid>
+      {/* No renderToHardwareTextureAndroid: it rasterizes this View + children into ONE GPU texture,
+          but the doubled strip (~18 items ≈ 5000px) overflows GL_MAX_TEXTURE_SIZE (4096px on many
+          devices) — the overflow goes undrawn and scrolls through as a blank gap. A translate-only
+          animation re-composites the static display list anyway, so the texture bought nothing. */}
+      <Animated.View style={[{ flexDirection: 'row' }, anim]}>
         <View style={{ flexDirection: 'row' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
           {children}
         </View>
