@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { assetGradient, fonts } from '@/theme/tokens';
 
@@ -9,7 +10,21 @@ import { assetGradient, fonts } from '@/theme/tokens';
 // `elevated` adds the drop shadow (iOS) / elevation (Android). OFF by default: a real shadow on every
 // list-row badge composites each frame on Android (×N rows) for a barely-visible 42px shadow. Focal
 // single-instance avatars (detail/peek) pass it.
-export function Avatar({ id, mono, size = 42, elevated = false }: { id: string; mono: string; size?: number; elevated?: boolean }) {
+export function Avatar({
+  id,
+  mono,
+  size = 42,
+  elevated = false,
+  logoUrl,
+}: {
+  id: string;
+  mono: string;
+  size?: number;
+  elevated?: boolean;
+  logoUrl?: string;
+}) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const showImage = Boolean(logoUrl) && !imgFailed;
   const g = assetGradient(id);
   // Prototype uses fixed (not proportional) values per instance: rows at 42 (mono 10.5px, shadow
   // 0 2px 7px .45), detail hero at 52 (mono 12px, 0 3px 9px .5).
@@ -71,18 +86,28 @@ export function Avatar({ id, mono, size = 42, elevated = false }: { id: string; 
           pointerEvents="none"
         />
 
-        <Text
-          style={{
-            fontFamily: fonts.grotesk.bold,
-            fontSize,
-            color: '#fff',
-            textShadowColor: 'rgba(0,0,0,0.4)',
-            textShadowOffset: { width: 0, height: 1 },
-            textShadowRadius: 2,
-          }}
-        >
-          {mono}
-        </Text>
+        {showImage ? (
+          <Image
+            testID="avatar-image"
+            source={{ uri: logoUrl }}
+            onError={() => setImgFailed(true)}
+            style={StyleSheet.absoluteFill}
+            resizeMode="cover"
+          />
+        ) : (
+          <Text
+            style={{
+              fontFamily: fonts.grotesk.bold,
+              fontSize,
+              color: '#fff',
+              textShadowColor: 'rgba(0,0,0,0.4)',
+              textShadowOffset: { width: 0, height: 1 },
+              textShadowRadius: 2,
+            }}
+          >
+            {mono}
+          </Text>
+        )}
       </View>
     </View>
   );

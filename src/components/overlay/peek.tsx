@@ -110,7 +110,7 @@ function PeekCard({ id, onClose }: { id: string; onClose: () => void }) {
 
       {/* header */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingTop: 18 }}>
-        <Avatar id={instrument.id} mono={monogram(instrument)} size={46} elevated />
+        <Avatar id={instrument.id} mono={monogram(instrument)} size={46} elevated logoUrl={instrument.logoUrl} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={{ fontFamily: fonts.grotesk.bold, fontSize: 17, color: colors.onSurface }}>{instrument.name}</Text>
           <Text style={{ fontFamily: fonts.grotesk.regular, fontSize: 12, color: colors.onSurfaceFaint, marginTop: 1 }}>{instrument.symbol}</Text>

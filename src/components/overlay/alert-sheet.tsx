@@ -120,7 +120,7 @@ function SheetBody({ id }: { id: string }) {
       </View>
 
       <View style={[styles.chip, { backgroundColor: colors.surfaceContainer }]}>
-        <Avatar id={instrument.id} mono={monogram(instrument)} size={38} elevated />
+        <Avatar id={instrument.id} mono={monogram(instrument)} size={38} elevated logoUrl={instrument.logoUrl} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ fontFamily: fonts.manrope.semibold, fontSize: 14.5, color: colors.onSurface }}>{instrument.name}</Text>
           <Text style={{ fontFamily: fonts.grotesk.regular, fontSize: 12, color: colors.onSurfaceFaint }}>{instrument.symbol}</Text>

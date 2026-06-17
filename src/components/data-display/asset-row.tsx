@@ -53,10 +53,10 @@ export function AssetRow({
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
       {onAvatarPress ? (
         <Pressable onPress={onAvatarPress} hitSlop={6}>
-          <Avatar id={item.id} mono={monogram(item)} />
+          <Avatar id={item.id} mono={monogram(item)} logoUrl={item.logoUrl} />
         </Pressable>
       ) : (
-        <Avatar id={item.id} mono={monogram(item)} />
+        <Avatar id={item.id} mono={monogram(item)} logoUrl={item.logoUrl} />
       )}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={{ fontFamily: fonts.manrope.semibold, fontSize: 15, color: colors.onSurface }}>

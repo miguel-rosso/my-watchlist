@@ -51,10 +51,37 @@ export const ASSET_GRADIENTS: Record<string, readonly [string, string]> = {
   brent: ['#3a3a3a', '#6a6a6a'],
   spx: ['#1f6feb', '#5a9bff'],
 };
-export const ASSET_GRADIENT_FALLBACK: readonly [string, string] = ['#3a4150', '#1b1f26'];
+// Hash-based fallback: deterministic gradient for ANY id not in the seed map. A 32-bit string hash
+// picks a hue; the second stop is a lighter, slightly hue-shifted variant. HSL→hex keeps it readable.
+function hashId(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function hslToHex(h: number, s: number, l: number): string {
+  const a = (s * Math.min(l, 1 - l)) / 100;
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(255 * c)
+      .toString(16)
+      .padStart(2, '0');
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+export function hashGradient(id: string): readonly [string, string] {
+  const hue = hashId(id) % 360;
+  // s/l as 0..1 for hslToHex; deep saturated base, lighter hue-shifted second stop.
+  return [hslToHex(hue, 62, 0.5), hslToHex((hue + 24) % 360, 70, 0.66)];
+}
 
 export function assetGradient(id: string): readonly [string, string] {
-  return ASSET_GRADIENTS[id] ?? ASSET_GRADIENT_FALLBACK;
+  return ASSET_GRADIENTS[id] ?? hashGradient(id);
 }
 
 /** Chart green/red are FIXED (the chart area reads dark in both themes). */

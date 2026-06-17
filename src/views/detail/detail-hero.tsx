@@ -24,7 +24,7 @@ export function DetailHero({ instrument, typeLabel, openLabel, locale, displayPr
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13, marginTop: 20 }}>
-        <Avatar id={instrument.id} mono={monogram(instrument)} size={52} elevated />
+        <Avatar id={instrument.id} mono={monogram(instrument)} size={52} elevated logoUrl={instrument.logoUrl} />
         <View style={{ flex: 1 }}>
           <Text numberOfLines={1} style={{ fontFamily: fonts.grotesk.bold, fontSize: 19, color: colors.onSurface }}>
             {instrument.name}
