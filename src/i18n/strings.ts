@@ -62,6 +62,20 @@ export interface Strings {
   wHigh: string;
   wLow: string;
   volume: string;
+  marketCap: string;
+  high24h: string;
+  low24h: string;
+  ath: string;
+  supply: string;
+  catLayer1: string;
+  catDefi: string;
+  catStablecoin: string;
+  catMeme: string;
+  aboutLayer1: string;
+  aboutDefi: string;
+  aboutStablecoin: string;
+  aboutMeme: string;
+  aboutOther: string;
   tWatchlist: string;
   tSearch: string;
   tFav: string;
@@ -163,6 +177,20 @@ export const T: Record<Lang, Strings> = {
     wHigh: '52W High',
     wLow: '52W Low',
     volume: 'Volume',
+    marketCap: 'Market Cap',
+    high24h: '24h High',
+    low24h: '24h Low',
+    ath: 'All-Time High',
+    supply: 'Circulating Supply',
+    catLayer1: 'Layer 1',
+    catDefi: 'DeFi',
+    catStablecoin: 'Stablecoins',
+    catMeme: 'Meme',
+    aboutLayer1: 'A layer-1 blockchain providing the base settlement layer for its own ecosystem of apps and tokens.',
+    aboutDefi: 'A decentralized-finance protocol offering on-chain lending, trading or yield without intermediaries.',
+    aboutStablecoin: 'A stablecoin designed to track a reference value, typically the US dollar, for low-volatility settlement.',
+    aboutMeme: 'A community-driven meme token whose value is largely social, with high volatility and speculative trading.',
+    aboutOther: 'A digital asset traded on global cryptocurrency markets, available to trade around the clock.',
     tWatchlist: 'Watchlist',
     tSearch: 'Search',
     tFav: 'Favorites',
@@ -262,6 +290,20 @@ export const T: Record<Lang, Strings> = {
     wHigh: 'Máx. 52s',
     wLow: 'Mín. 52s',
     volume: 'Volumen',
+    marketCap: 'Cap. de mercado',
+    high24h: 'Máx. 24h',
+    low24h: 'Mín. 24h',
+    ath: 'Máx. histórico',
+    supply: 'Suministro circulante',
+    catLayer1: 'Layer 1',
+    catDefi: 'DeFi',
+    catStablecoin: 'Estables',
+    catMeme: 'Meme',
+    aboutLayer1: 'Una blockchain de capa 1 que aporta la capa base de liquidación para su propio ecosistema de apps y tokens.',
+    aboutDefi: 'Un protocolo de finanzas descentralizadas con préstamos, intercambio o rendimiento on-chain sin intermediarios.',
+    aboutStablecoin: 'Una stablecoin diseñada para seguir un valor de referencia, normalmente el dólar, con baja volatilidad.',
+    aboutMeme: 'Un token meme impulsado por la comunidad cuyo valor es social, con alta volatilidad y operativa especulativa.',
+    aboutOther: 'Un activo digital negociado en los mercados cripto globales, disponible para operar las 24 horas.',
     tWatchlist: 'Lista',
     tSearch: 'Buscar',
     tFav: 'Favoritos',
