@@ -9,19 +9,22 @@ import { GlassBar } from '@/components/layout/glass-bar';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { useStrings } from '@/i18n/use-strings';
 import { useSettingsActions, useTheme } from '@/state/hooks/use-settings';
+import { useWatchlistSummary } from '@/state/hooks/use-watchlist-summary';
 import { fonts, layout } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
+import { fmtPct } from '@/utils/format';
 
 // Persistent top bar across the three tabs, mounted once in (tabs)/_layout.tsx as an absolute overlay.
-// Left: the active tab's name (Watchlist/Search/Favorites). Right: theme toggle + profile avatar.
-// `solid` paints it in the background colour so it blends in with no seam. Not shown on
-// Detail/Profile/Login (root-Stack siblings of the tabs group). Reads theme/lang/actions via atomic
-// hooks, like GlassBar — two controls don't warrant a VM.
+// Left: the active tab's name (Watchlist/Search/Favorites), plus the watchlist's avg-change pill on the
+// Watchlist tab. Right: theme toggle + profile avatar. `solid` paints it in the background colour so it
+// blends in with no seam. Not shown on Detail/Profile/Login (root-Stack siblings of the tabs group).
+// Reads theme/lang/summary/actions via atomic hooks, like GlassBar — these controls don't warrant a VM.
 export function AppHeader() {
   const colors = useThemeColors();
   const theme = useTheme();
   const { toggleTheme } = useSettingsActions();
   const { t } = useStrings();
+  const summary = useWatchlistSummary();
   const router = useRouter();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
@@ -39,6 +42,10 @@ export function AppHeader() {
           : t.tWatchlist;
   const [title, setTitle] = useState(tabTitle ?? '');
   if (tabTitle !== null && tabTitle !== title) setTitle(tabTitle);
+
+  // The avg pill rides with the Watchlist title (gated on the resolved title so it survives the same
+  // pushed-route transitions). It replaces the old collapse-on-scroll bar.
+  const showPill = title === t.tWatchlist && summary.n > 0;
 
   return (
     <GlassBar
@@ -60,12 +67,21 @@ export function AppHeader() {
           paddingHorizontal: 22,
         }}
       >
-        <Text
-          numberOfLines={1}
-          style={{ flex: 1, fontFamily: fonts.grotesk.bold, fontSize: 20, letterSpacing: -0.3, color: colors.onSurface }}
-        >
-          {title}
-        </Text>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9 }}>
+          <Text
+            numberOfLines={1}
+            style={{ flexShrink: 1, fontFamily: fonts.grotesk.bold, fontSize: 20, letterSpacing: -0.3, color: colors.onSurface }}
+          >
+            {title}
+          </Text>
+          {showPill ? (
+            <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: summary.up ? colors.successContainer : colors.errorContainer }}>
+              <Text style={{ fontFamily: fonts.grotesk.bold, fontSize: 12, color: summary.up ? colors.success : colors.error, fontVariant: ['tabular-nums'] }}>
+                {fmtPct(summary.avg)}
+              </Text>
+            </View>
+          ) : null}
+        </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <PressableScale
             testID="app-header-theme-toggle"
