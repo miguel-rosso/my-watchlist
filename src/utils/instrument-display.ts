@@ -4,7 +4,7 @@
  */
 import type { DecoratedInstrument, Instrument } from '@/models/domain/instrument';
 import { CHART_NEG, CHART_NEG_RGB, CHART_POS, CHART_POS_RGB } from '@/theme/tokens';
-import { changePct, fmtBig, fmtNum, fmtPct, monogram, volumeFor } from './format';
+import { changePct, fmtBig, fmtNum, fmtPct, monogram } from './format';
 
 /** Decorate ids → rows in their given order, dropping unknown ids; `isFav` flags each row. */
 export function decorateRows(
@@ -22,18 +22,16 @@ export function decorateRows(
     });
 }
 
-/** Detail "Stats" grid rows. `labels` keyed by open/dayHigh/dayLow/wHigh/wLow/volume. */
+/** Detail "Stats" grid rows for a crypto asset. `labels` keyed by
+ *  marketCap/volume/high24h/low24h/ath/supply. */
 export function statRows(x: Instrument, labels: Record<string, string>) {
-  const d1 = x.history['1D'];
-  const y1 = x.history['1Y'];
-  const f = (v: number) => fmtNum(v, x.dp);
   return [
-    { l: labels.open, v: f(x.base) },
-    { l: labels.dayHigh, v: f(Math.max(...d1)) },
-    { l: labels.dayLow, v: f(Math.min(...d1)) },
-    { l: labels.wHigh, v: f(Math.max(...y1)) },
-    { l: labels.wLow, v: f(Math.min(...y1)) },
-    { l: labels.volume, v: fmtBig(volumeFor(x)) },
+    { l: labels.marketCap, v: fmtBig(x.marketCap) },
+    { l: labels.volume, v: fmtBig(x.volume24h) },
+    { l: labels.high24h, v: fmtNum(x.high24h, x.dp) },
+    { l: labels.low24h, v: fmtNum(x.low24h, x.dp) },
+    { l: labels.ath, v: fmtNum(x.ath, x.dp) },
+    { l: labels.supply, v: fmtBig(x.circulatingSupply) },
   ];
 }
 
