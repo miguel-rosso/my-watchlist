@@ -1,9 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Bell, Minus, Plus, X } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedKeyboard, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useEffect, useMemo, useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { Easing, useAnimatedKeyboard, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStrings } from '@/i18n/use-strings';
@@ -16,64 +16,85 @@ import { Avatar } from '@/components/data-display/avatar';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { fmtNum, monogram } from '@/utils/format';
 
-// Over-estimate the sheet height so translateY fully hides it when closed (prototype's sheetUp is
-// translateY(100%); a too-small value would leave it peeking).
-const SHEET_H = 520;
-const DISMISS = 120;
+// Off-screen distance: bigger than any phone's sheet so translateY fully hides it when closed.
+const SHEET_H = 800;
+// Close by gesture on a fast downward flick OR a long-enough drag.
+const DISMISS_VELOCITY = 500;
+const DISMISS_DISTANCE = 120;
 
-// Price-alert bottom sheet — custom (no gorhom): a translateY slide + a Pan that follows the finger
-// and dismisses past 120px. Store-driven via `ui.alertSheet`.
+// Price-alert bottom sheet. Lives inside a native <Modal>: on iOS the modal is its own view
+// hierarchy, so its OWN GestureHandlerRootView is what lets the Pan receive touches — as a plain
+// overlay sibling of the Expo Router stack, iOS routed touches to the screens underneath and the
+// gesture only half-worked. Two shared values keep React Compiler happy and the close glitch-free:
+// `translateY` is animated ONLY by the open/close effect, `dragOffset` ONLY by the finger; on
+// dismiss dragOffset eases back to 0 in sync with translateY sliding out, so the path is continuous
+// from the drag point to off-screen (no snap).
 export function AlertSheet() {
   const id = useAlertSheet();
   const { closeAlertSheet } = useUiActions();
-  // Keep the last id while sliding closed (adjust-state-in-render, not an effect).
+  const open = !!id;
+  // Keep the last id mounted while sliding closed (adjust-state-in-render, not an effect).
   const [displayId, setDisplayId] = useState<string | null>(id);
   if (id && id !== displayId) setDisplayId(id);
-  const open = useSharedValue(0);
-  const dragY = useSharedValue(0);
+
+  const translateY = useSharedValue(SHEET_H);
+  const dragOffset = useSharedValue(0);
   // Lift the sheet above the keyboard. useAnimatedKeyboard reports the live height on BOTH platforms;
-  // the sheet is an absolute overlay outside the navigator, so neither iOS nor Android moves it for
-  // us — without this the keyboard covers the input + "Set alert" button.
+  // without this the keyboard covers the input + "Set alert" button.
   const keyboard = useAnimatedKeyboard();
 
   useEffect(() => {
-    dragY.set(0);
-    // Prototype sheetUp ~.32s. On close-complete, drop displayId so the live-subscribed SheetBody
-    // unmounts instead of re-rendering every market tick.
-    open.set(
-      withTiming(id ? 1 : 0, { duration: id ? 320 : 240 }, (finished) => {
+    // Only translateY is touched here. dragOffset is owned entirely by the gesture (set on drag,
+    // eased to 0 on release) — resetting it here would instantly cancel that ease on a gesture-close
+    // and snap the sheet up for a frame (the close "flash"). On close-complete, drop displayId so the
+    // live-subscribed SheetBody unmounts (and the Modal hides) instead of re-rendering every tick.
+    translateY.set(
+      withTiming(open ? 0 : SHEET_H, { duration: 250, easing: Easing.out(Easing.cubic) }, (finished) => {
         'worklet';
-        if (finished && !id) runOnJS(setDisplayId)(null);
+        if (finished && !open) runOnJS(setDisplayId)(null);
       }),
     );
-  }, [id, open, dragY]);
+  }, [open, translateY]);
 
-  const backdropStyle = useAnimatedStyle(() => ({ opacity: open.get() * 0.5 }));
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - open.get()) * SHEET_H + dragY.get() - keyboard.height.get() * open.get() }],
-  }));
+  // Openness 0..1 from translateY (1 = open) — drives backdrop fade and how much the keyboard lifts.
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: (1 - Math.min(translateY.get() / SHEET_H, 1)) * 0.5 }));
+  const sheetStyle = useAnimatedStyle(() => {
+    const openness = 1 - Math.min(translateY.get() / SHEET_H, 1);
+    return { transform: [{ translateY: translateY.get() + dragOffset.get() - keyboard.height.get() * openness }] };
+  });
 
-  const pan = Gesture.Pan()
-    // Only claim a downward drag; let horizontal moves / taps reach the input + buttons.
-    .activeOffsetY([8, 9999])
-    .failOffsetX([-12, 12])
-    .onUpdate((e) => dragY.set(Math.max(0, e.translationY)))
-    .onEnd(() => {
-      if (dragY.get() > DISMISS) runOnJS(closeAlertSheet)();
-      else dragY.set(withTiming(0, { duration: 180 }));
-    });
+  const pan = useMemo(
+    () =>
+      Gesture.Pan()
+        // Follow the finger downward only; upward does nothing.
+        .onUpdate((e) => dragOffset.set(Math.max(0, e.translationY)))
+        .onEnd((e) => {
+          if (e.velocityY > DISMISS_VELOCITY || e.translationY > DISMISS_DISTANCE) {
+            // Ease the drag back to 0 over the same 250ms as the effect's slide-out so the combined
+            // path stays continuous from here to off-screen.
+            dragOffset.set(withTiming(0, { duration: 250, easing: Easing.out(Easing.cubic) }));
+            runOnJS(closeAlertSheet)();
+          } else {
+            dragOffset.set(withTiming(0, { duration: 200, easing: Easing.out(Easing.cubic) }));
+          }
+        }),
+    [dragOffset, closeAlertSheet],
+  );
 
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents={id ? 'auto' : 'none'}>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#000' }, backdropStyle]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={closeAlertSheet} />
-      </Animated.View>
-      <Animated.View style={[styles.sheetWrap, sheetStyle]}>
+    <Modal visible={!!displayId} transparent animationType="none" onRequestClose={closeAlertSheet} statusBarTranslucent navigationBarTranslucent>
+      {/* The modal is a separate native hierarchy; without this inner root the gestures never reach the sheet. */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={closeAlertSheet}>
+          <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#000' }, backdropStyle]} />
+        </Pressable>
         <GestureDetector gesture={pan}>
-          <View collapsable={false}>{displayId ? <SheetBody key={displayId} id={displayId} /> : null}</View>
+          <Animated.View style={[styles.sheetWrap, sheetStyle]}>
+            {displayId ? <SheetBody key={displayId} id={displayId} /> : null}
+          </Animated.View>
         </GestureDetector>
-      </Animated.View>
-    </View>
+      </GestureHandlerRootView>
+    </Modal>
   );
 }
 
