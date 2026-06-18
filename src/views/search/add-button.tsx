@@ -1,12 +1,17 @@
 import { Check, Plus } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
 import type { Strings } from '@/i18n/strings';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { selectHaptic } from '@/utils/haptics';
+
+const labelStyle = { fontFamily: fonts.manrope.bold, fontSize: 12, letterSpacing: 0.24 } as const;
+// Richer, more saturated gold for the selected state — the `gold-light` token is a pale champagne
+// that reads washed-out here. Theme-agnostic (the gold language is the same in light/dark).
+const GOLD_ADDED = '#EAB54A';
 
 export function AddButton({ added, onPress, t }: { added: boolean; onPress: () => void; t: Strings }) {
   const colors = useThemeColors();
@@ -40,13 +45,24 @@ export function AddButton({ added, onPress, t }: { added: boolean; onPress: () =
         ]}
       >
         {added ? (
-          <Check size={13} color={colors.onSurfaceMuted} strokeWidth={2.8} />
+          <Check size={13} color={GOLD_ADDED} strokeWidth={2.8} />
         ) : (
           <Plus size={13} color={colors.primary} strokeWidth={2.6} />
         )}
-        <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 12, letterSpacing: 0.24, color: added ? colors.onSurfaceMuted : colors.primary }}>
-          {added ? t.added : t.add}
-        </Text>
+        {/* Reserve the width of the longest label ("Added"/"Añadido") so the pill keeps a fixed width
+            across states and never nudges the price next to it. The real label sits on top — absolute
+            with only left/top set (never right) so its width is unconstrained and it can't wrap. */}
+        <View>
+          <Text numberOfLines={1} style={[labelStyle, { opacity: 0 }]}>
+            {t.added}
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={[labelStyle, { position: 'absolute', left: 0, top: 0 }, { color: added ? GOLD_ADDED : colors.primary }]}
+          >
+            {added ? t.added : t.add}
+          </Text>
+        </View>
       </Animated.View>
     </Pressable>
   );
