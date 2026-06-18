@@ -190,9 +190,18 @@ export const createMarketSlice: SliceCreator = (set, get) => {
       loadData(force) {
         // Async action shape (no special middleware needed): set 'loading' now, then set 'ready'/'error' in
         // the promise's .then/.catch. Zustand actions can be plain async — just call set() when data arrives.
-        const api = getApi();
         const m = get().market;
         if (m.status === 'ready' && !force) return;
+        // resolveMarketApi() throws synchronously on a missing/blank key (e.g. a release build with no key
+        // inlined). Catch it here so a misconfig surfaces as the 'error' UX instead of an endless spinner.
+        let api: MarketApi;
+        try {
+          api = getApi();
+        } catch (e) {
+          devLog?.state('market/loadData: api unavailable', e);
+          set((s) => ({ market: { ...s.market, status: 'error' } }), false, 'market/error');
+          return;
+        }
         set((s) => ({ market: { ...s.market, status: 'loading' } }), false, 'market/loadData');
         const wl = get().watchlist;
 
