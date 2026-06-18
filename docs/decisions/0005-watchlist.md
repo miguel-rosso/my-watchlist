@@ -4,59 +4,38 @@ Status: accepted · Section: Watchlist
 
 ## Context
 
-The home tab is the densest screen: ticker, breathing glows, collapsing header,
-live summary, sortable + swipeable rows, news, pull-to-refresh, and skeleton/error
-states. Built MVVM: `use-watchlist-view-model` derives everything; `watchlist-view`
-is presentation.
+The home tab is the densest screen: ticker, breathing glows, live summary, sortable + swipeable + reorderable rows, news, pull-to-refresh, and skeleton/error states. Built MVVM: `use-watchlist-view-model` derives everything; `watchlist-view` is presentation.
 
 ## Decisions
 
 ### 1. ViewModel derives, View renders
 
-`useWatchlistViewModel` composes the atomic hooks and `useMemo`-derives the decorated
-rows (chg/up/isFav/flash) and the 24h summary (avg, gainers, decliners). No derived
-selectors live in the store (they'd allocate per tick and re-render everything). The
-View reads only the ViewModel.
+`useWatchlistViewModel` composes the atomic hooks and `useMemo`-derives the decorated rows (chg/up/isFav/flash) via `decorateRows` and the 24h summary (`useWatchlistSummary`: avg, gainers, decliners). No derived selectors live in the store (they'd allocate per tick and re-render everything). The View reads only the ViewModel.
 
-### 2. Scroll-driven header on one shared value
+### 2. Scroll only fades the greeting; the header is persistent
 
-A single `useAnimatedScrollHandler` writes `scrollY`; two `useAnimatedStyle`s read it:
-the big greeting fades out (`[0,64]→[1,0]`) and the collapsed header fades/translates
-in (`[44,90]`). The always-on ticker bar and the collapsed header are absolute,
-`pointerEvents="none"` overlays at the top; the collapsed header (mini ticker + title +
-avg pill) fades in over the ticker bar. Hooks are split so none run conditionally:
-`WatchlistView` branches on status → `WatchlistReady` owns the scroll hooks.
+The title + 24h avg pill live in the persistent `AppHeader` (rendered by the tabs layout), so there is **no collapse bar**. A single `useAnimatedScrollHandler` writes `scrollY`; one `useAnimatedStyle` fades the big greeting out (`[0,64]→[1,0]`). The ticker is a single permanently-pinned `GlassBar` below the AppHeader. Hooks are split so none run conditionally: `WatchlistView` branches on status → `WatchlistReady` owns the scroll handler.
 
 ### 3. Reusable row + shared pieces
 
-`asset-row` (avatar · name/symbol · sparkline · odometer price + % · trailing) is
-shared with favorites and search. The price flashes green/red on tick then eases back
-when the store clears `flash`. Other extracted pieces: `ticker`, `summary-card`,
-`news-list`, `live-dot`, `profile-avatar`.
+`asset-row` (avatar · name/symbol · sparkline · odometer price + % · trailing) is shared with favorites and search. The price flashes green/red on tick then eases back when the store clears `flash` (`scheduleFlashClear`, 750ms). Other extracted pieces: `ticker`, `summary-card`, `live-dot`, `profile-avatar`, and `news-list`.
 
-### 4. Pull-to-refresh uses RN RefreshControl
+### 4. News is sourced in the ViewModel, passed by prop
 
-Gold-tinted `RefreshControl` (the design sanctions this over a hand-rolled spinner),
-with `progressViewOffset` to clear the ticker bar.
+Market news is static content in `src/data/news.ts`. The ViewModel exposes `news: NEWS[lang]` and the View renders `<NewsList items={vm.news} count={3} />`; the component is purely presentational and never imports the data module itself.
 
-### 5. Summary count-up captured with useState, not a ref
+### 5. Pull-to-refresh uses RN RefreshControl
 
-The avg counts up from 0 on open then tracks live. The mount value is captured via
-`useState(avg)` lazy init — reading `useRef().current` during render is disallowed by
-the React Compiler.
+Gold-tinted `RefreshControl` (the design sanctions this over a hand-rolled spinner), with `progressViewOffset` to clear the ticker bar.
 
-### 6. Drag-to-reorder deferred (known limitation)
+### 6. Summary count-up captured with useState, not a ref
 
-Rows already carry swipe (fav/remove) + tap (detail) + long-press (peek). Long-press
-drag-to-reorder collides with the long-press peek and, composed with the swipe Pan,
-is gesture-fragile to land correctly without on-device testing. Rather than ship a
-janky reorder, it's deferred: the store already exposes `watchlistActions.reorder` /
-`favoritesActions.reorder`, so adding a custom GH+Reanimated reorder (or a maintained
-lib once it supports Reanimated 4) is a localized follow-up. Sorting via the sort pills
-fully covers the assignment's ordering requirement.
+The avg counts up from 0 on open then tracks live. The mount value is captured via lazy `useState` init — reading `useRef().current` during render is disallowed by the React Compiler.
+
+### 7. Drag-to-reorder via a "Custom" mode
+
+The gold **Custom** pill (in `SortRow`) toggles `reorderMode`: entering it commits the current order through `reorder` (which nulls `sort`) and enables a vertical-only reorder pan + grip; picking any sort pill exits it. Implemented with `react-native-reorderable-list` (`ReorderableList` / `reorderItems`), avoiding the long-press collision with the row's peek. Edit mode resets on blur (`useFocusEffect`) but the manual order persists in the store. Sorting via the sort pills (`setSort('change'|'price'|'name')`, asc/desc flip) covers the assignment's ordering requirement.
 
 ## Consequences
 
-- Watchlist renders skeleton → ready/error/empty; live ticks flash prices; sort pills
-  flip asc/desc with a rotating chevron; swipe favorites/removes; tap opens detail;
-  long-press fires peek (overlay added in 0009). Type-checks, lints, tests green.
+- Watchlist renders skeleton → ready/error/empty; live ticks flash prices; sort pills flip asc/desc with a rotating chevron; swipe favorites/removes; tap opens detail; long-press fires peek (overlay in 0009); Custom mode drag-reorders. Type-checks, lints, tests green.

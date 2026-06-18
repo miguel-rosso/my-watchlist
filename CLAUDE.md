@@ -16,7 +16,7 @@ MyWatchlist development.
 
 ## Docs
 
-Project documentation lives in [`docs/`](docs). There is no index file — this section is the map.
+Project documentation lives in [`docs/`](docs). There is no index file — this section is the map. You must update or create docs when needed
 
 - **Feature docs** (`docs/*.md`) — how each part of the app works *today* (current implementation). One file
   per area; keep the matching one in sync when you change that area:

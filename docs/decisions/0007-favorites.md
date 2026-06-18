@@ -4,16 +4,11 @@ Status: accepted · Section: Favorites
 
 ## Decisions
 
-- **MVVM:** `use-favorites-view-model` derives rows from `favIds` (always `isFav: true`);
-  `favorites-view` renders.
-- **Same row, no swipe.** Reuses `AssetRow` + the gold `StarButton`, but rows are a plain
-  `PressableScale` (tap → detail, `onLongPress` → peek via RN Pressable, no Gesture
-  Handler) — matching the prototype, where swipe is disabled on favorite rows.
+- **MVVM:** `use-favorites-view-model` derives rows from `favIds` (always `isFav: true`, via `decorateRows(favIds, instruments, () => true)`) and exposes market `status`/`conn`/`retry`; `favorites-view` renders.
+- **Same row, no swipe, with drag-to-reorder.** Reuses `AssetRow` + the gold `StarButton`. Rows live in a `ReorderableList`: tap → detail, **long-press → drag-to-reorder** (`useReorderableDrag`, gated `Gesture.Pan().activeOffsetY([-12,12])`), **avatar → peek** (`onAvatarPress`). No swipe (matching the prototype). `onReorder` persists order via `favoritesActions.reorder`.
 - Tapping the gold star removes the asset (`favoritesActions.toggleFav`, which toasts).
-- Title + "{n} pinned assets"; a star-icon **empty state** when there are no favorites.
-- Reorder is deferred for the same reason as the watchlist (see 0005); `reorder` is
-  wired in the slice and exposed by the ViewModel for a later drop-in.
+- **Gated on market status.** The view shows `WatchlistSkeleton`/`WatchlistError` before rows and a live/recon dot from `conn`. The "Favorites" title lives in the persistent `AppHeader`; the in-view header shows the status + an `interp(t.pinned, count)` line. A star-icon **empty state** (`FavoritesEmpty`) when there are no favorites.
 
 ## Consequences
 
-- Favorites persists across sessions (favIds in `partialize`). Type-checks, lints clean.
+- Favorites + their manual order persist across sessions (favIds in `partialize`). Type-checks, lints clean.
