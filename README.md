@@ -4,170 +4,171 @@
 
 **Markets, in sharp focus.**
 
-Una app móvil para **explorar, buscar y marcar como favoritos instrumentos financieros** (cripto, con precios reales) simulando una watchlist de trading con actualizaciones en tiempo real.
+A mobile app to **browse, search and favorite financial instruments** (crypto, with real prices), simulating a trading watchlist with real-time price updates.
 
-React Native · TypeScript · Zustand · arquitectura MVVM
+React Native · TypeScript · Zustand · MVVM architecture
 
 </div>
 
 ---
 
-> Prueba técnica de React Native. El enunciado completo (objetivo, requisitos y criterios de evaluación) está en **[`docs/assignment.md`](docs/assignment.md)**.
+> React Native technical assignment. The full brief (objective, requirements and evaluation criteria) lives in **[`docs/assignment.md`](docs/assignment.md)**.
 
-## 📸 Capturas
+## 📸 Screenshots
 
-| Login | Tema claro | Watchlist |
+| Login | Light theme | Watchlist |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/login.png" width="240"> | <img src="docs/screenshots/white-theme.png" width="240"> | <img src="docs/screenshots/watchlist-screen.png" width="240"> |
-| **Búsqueda** | **Favoritos** | **Perfil** |
+| **Search** | **Favorites** | **Profile** |
 | <img src="docs/screenshots/search-screen.PNG" width="240"> | <img src="docs/screenshots/favorites.PNG" width="240"> | <img src="docs/screenshots/profile-screen.PNG" width="240"> |
-| **Detalle · línea** | **Detalle · velas** | **Detalle · velas** |
+| **Detail · line** | **Detail · candles** | **Detail · candles** |
 | <img src="docs/screenshots/detail-chart.PNG" width="240"> | <img src="docs/screenshots/detail-market-chart.png" width="240"> | <img src="docs/screenshots/detail-market-chart-2.PNG" width="240"> |
 
 ---
 
-## ✨ Funcionalidades
+## ✨ Features
 
-### Lo que pide el enunciado
+### What the brief asks for
 
-- **Watchlist** — lista de instrumentos con precio, símbolo y **% de cambio coloreado** (verde sube / rojo baja), con sparkline de 7 días por fila.
-- **Precios en tiempo real** — actualización automática por *polling* (ver [Cómo funcionan los datos](#-cómo-funcionan-los-datos)).
-- **Ordenar** — por **% de cambio**, **precio** o **nombre**; tocar el mismo criterio alterna ascendente/descendente. Más un modo **Custom** (orden manual).
-- **Búsqueda** — por nombre o símbolo, con chips de categoría (Layer 1, DeFi, Stablecoins, Meme, Exchange…) y botón **Add** para añadir a la watchlist.
-- **Favoritos** — pantalla con solo los marcados; se desmarcan desde ahí con la estrella.
-- **Detalle** — nombre, símbolo, precio, % de cambio, **gráfica de líneas/velas** del histórico, estrella de favorito y quitar de la watchlist.
-- **Persistencia** — watchlist, favoritos, alertas y preferencias sobreviven a cerrar la app (AsyncStorage).
-- **Estados de carga, error y vacíos** — *skeletons*, reintentos, "sin resultados" y avisos de reconexión.
+- **Watchlist** — a list of instruments with price, symbol and a **colored % change** (green up / red down), with a 7-day sparkline per row.
+- **Real-time prices** — automatic updates via *polling* (see [How the data works](#-how-the-data-works)).
+- **Sorting** — by **% change**, **price** or **name**; tapping the same criterion toggles ascending/descending. Plus a **Custom** mode (manual order).
+- **Search** — by name or symbol, with category chips (Layer 1, DeFi, Stablecoins, Meme, Exchange…) and an **Add** button to add to the watchlist.
+- **Favorites** — a screen with only the starred ones; unstar them right there with the star.
+- **Detail** — name, symbol, price, % change, **line/candle chart** of the history, favorite star and remove-from-watchlist.
+- **Persistence** — watchlist, favorites, alerts and preferences survive closing the app (AsyncStorage).
+- **Loading, error and empty states** — *skeletons*, retries, "no results" and reconnection notices.
 
-### Extras (bonus y detalle de UX)
+### Extras (bonus and UX detail)
 
-- 🔐 **Login biométrico** — Face ID / Touch ID (iOS) y huella / Face Unlock (Android) vía `expo-local-authentication`, con *fallback* al código del dispositivo. El login con email/contraseña es simulado (**cualquier credencial vale**).
-- 🌗 **Tema claro / oscuro** — interruptor manual (por defecto oscuro), persistido y aplicado al instante a colores, navegación e iconos.
-- 🌍 **Cambio de idioma** — **Español / English**, i18n propia (sin librerías), persistido.
-- 👆 **Gestos**:
-  - **Swipe** en la watchlist: izquierda → quitar · derecha → favorito.
-  - **Arrastrar para reordenar**: en la watchlist con el pill **Custom**; en favoritos con *long-press* directo.
-  - **Crosshair** en la gráfica de detalle: arrastra el dedo para leer el valor (OHLC en velas) y la fecha real de cada punto.
-- 💳 **Modal al tocar el icono de la moneda** — un *tap* sobre el **icono redondo** de cualquier fila abre un **preview rápido** (precio, mini-gráfica, % de cambio y acciones: favorito, alerta, añadir/quitar y abrir detalle). Tocar el resto de la fila abre el detalle completo.
-- 🔔 **Alertas de precio** — desde la campana (en el preview o en el detalle) se abre una hoja inferior; se cierra tocando fuera, con la X o deslizándola hacia abajo.
-- ✨ **Detalle pulido** — alternar **línea ↔ velas**, rangos **1D / 1W / 1M / 1Y**, barras de volumen y rejilla de estadísticas (rank, market cap, volumen, máximos, ATH, supply).
-- 📳 Haptics, fondos desenfocados (*blur*) y animaciones con Reanimated.
+- 🔐 **Biometric login** — Face ID / Touch ID (iOS) and fingerprint / Face Unlock (Android) via `expo-local-authentication`, with a *fallback* to the device passcode. Email/password login is simulated (**any credentials work**).
+- 🌗 **Light / dark theme** — manual toggle (dark by default), persisted and applied instantly to colors, navigation and icons.
+- 🌍 **Language switch** — **Spanish / English**, custom i18n (no libraries), persisted.
+- 👆 **Gestures**:
+  - **Swipe** on the watchlist: left → remove · right → favorite.
+  - **Drag to reorder**: on the watchlist via the **Custom** pill; on favorites with a direct *long-press*.
+  - **Crosshair** on the detail chart: drag your finger to read the value (OHLC on candles) and the real date of each point.
+- 💳 **Modal on tapping the coin icon** — a *tap* on any row's **round icon** opens a **quick preview** (price, mini-chart, % change and actions: favorite, alert, add/remove and open detail). Tapping the rest of the row opens the full detail.
+- 🔔 **Price alerts** — from the bell (in the preview or in the detail) a bottom sheet opens; it closes by tapping outside, with the X, or by dragging it down.
+- ✨ **Polished detail** — toggle **line ↔ candles**, ranges **1D / 1W / 1M / 1Y**, volume bars and a stats grid (rank, market cap, volume, highs, ATH, supply).
+- 📳 Haptics, blurred backgrounds (*blur*) and Reanimated animations.
 
 ---
 
-## 🔌 Cómo funcionan los datos
+## 🔌 How the data works
 
-La fuente de datos es la **API pública de CoinGecko** (plan demo). La app **requiere una API key**: se lee de `EXPO_PUBLIC_COINGECKO_API_KEY` (variable de entorno, normalmente en un `.env`). **No hay datos mock de respaldo**: si falta la clave, la app falla con un error claro en vez de arrancar con datos falsos.
+The data source is the **public CoinGecko API** (demo plan). The app **requires an API key**: it is read from `EXPO_PUBLIC_COINGECKO_API_KEY` (an environment variable, usually in a `.env`). **There is no mock data fallback**: if the key is missing, the app fails with a clear error instead of booting with fake data.
 
-**Cómo conseguir la clave (gratis):** entra en **https://www.coingecko.com/en/api/pricing**, crea una cuenta y obtén una **Demo API key** (plan gratuito). Crea un fichero `.env` en la raíz del proyecto con `EXPO_PUBLIC_COINGECKO_API_KEY=tu_clave`. Sin esta clave la app **no arranca el feed** (no funciona ni en iOS ni en Android).
+**How to get the key (free):** go to **https://www.coingecko.com/en/api/pricing**, create an account and get a **Demo API key** (free plan). Create a `.env` file at the project root with `EXPO_PUBLIC_COINGECKO_API_KEY=your_key`. Without this key the app **does not start the feed** (it works on neither iOS nor Android).
 
-| Requisito | Comportamiento |
+| Requirement | Behavior |
 |---|---|
-| `EXPO_PUBLIC_COINGECKO_API_KEY` presente | Datos reales de CoinGecko |
-| Clave ausente o vacía | Error explícito al iniciar el feed |
+| `EXPO_PUBLIC_COINGECKO_API_KEY` present | Real CoinGecko data |
+| Key missing or empty | Explicit error when starting the feed |
 
-**Listas (watchlist / búsqueda / favoritos):**
+**Lists (watchlist / search / favorites):**
 
-- **Polling automático**: cada **30 s** (CoinGecko).
-- La actualización es **silenciosa** (sin spinner) y "parpadea" en verde/rojo (~750 ms) cuando un precio cambia.
-- **Pull-to-refresh**: tirar hacia abajo fuerza un refresco inmediato (pide solo precios, sin la sparkline pesada).
-- **Resiliencia**: si fallan llamadas, pasa a modo *reconnecting* con **backoff exponencial** (hasta 15 min) y respeta el `Retry-After` de CoinGecko (error 429).
-- La **sparkline** de cada fila usa precios **reales de 7 días** muestreados a 24 puntos.
+- **Automatic polling**: every **30 s** (CoinGecko).
+- The update is **silent** (no spinner) and "flashes" green/red (~750 ms) when a price changes.
+- **Pull-to-refresh**: pulling down forces an immediate refresh (requests prices only, without the heavy sparkline).
+- **Resilience**: if calls fail, it switches to *reconnecting* mode with **exponential backoff** (up to 15 min) and honors CoinGecko's `Retry-After` (error 429).
+- Each row's **sparkline** uses **real 7-day prices** sampled to 24 points.
 
 ---
 
-## 🧱 Stack y arquitectura
+## 🧱 Stack and architecture
 
-- **Expo SDK 56 + Expo Router** (rutas por ficheros, *typed routes*), **React Native 0.85**, **React 19** (New Architecture + React Compiler).
-- **Estado: Zustand 5** — store con *slices* (market, watchlist, favorites, alerts, session, settings, ui) + middleware `persist`.
-- **Estilos: Uniwind (Tailwind v4 para RN)** con `className` y tokens de color semánticos (Material Design 3) para los dos temas.
-- **Gráficas**: `react-native-svg` (sparklines + líneas/velas, hechas a medida).
-- **Gestos / animación**: `react-native-gesture-handler`, `react-native-reanimated`, `react-native-reorderable-list`.
-- **Otros**: `expo-local-authentication`, `expo-haptics`, `expo-blur`, `expo-linear-gradient`, iconos `lucide-react-native`, `AsyncStorage`.
+- **Expo SDK 56 + Expo Router** (file-based routes, *typed routes*), **React Native 0.85**, **React 19** (New Architecture + React Compiler).
+- **State: Zustand 5** — store with *slices* (market, watchlist, favorites, alerts, session, settings, ui) + `persist` middleware.
+- **Styling: Uniwind (Tailwind v4 for RN)** with `className` and semantic color tokens (Material Design 3) for both themes.
+- **Charts**: `react-native-svg` (sparklines + line/candles, hand-built).
+- **Gestures / animation**: `react-native-gesture-handler`, `react-native-reanimated`, `react-native-reorderable-list`.
+- **Navigation**: **Expo Router** — file-based routing built **on top of React Navigation** (the `Stack`, `ThemeProvider` and theming come from React Navigation, vendored inside Expo Router).
+- **Others**: `expo-local-authentication`, `expo-haptics`, `expo-blur`, `expo-linear-gradient`, `lucide-react-native` icons, `AsyncStorage`.
 
-**Patrón MVVM** sobre Expo Router:
+**MVVM pattern** over Expo Router:
 
 ```
-app/<ruta>  →  src/views/<feature>-view  →  src/viewmodels/use-<feature>-view-model
+app/<route>  →  src/views/<feature>-view  →  src/viewmodels/use-<feature>-view-model
             →  src/state/hooks/  →  src/state/store (Zustand)
 ```
 
-Las rutas son "pantallas finas" que solo renderizan su *view*; la lógica vive en el *viewmodel*. La documentación de la app está en **[`docs/`](docs)**:
+Routes are "thin screens" that only render their *view*; the logic lives in the *viewmodel*. The app documentation is in **[`docs/`](docs)**:
 
-- Cómo funciona cada parte: **[routing](docs/routing.md)** · **[estado y persistencia](docs/state-and-persistence.md)** · **[API/tiempo real](docs/api.md)** · **[tema e i18n](docs/theming-and-i18n.md)**.
-- **[`docs/decisions/`](docs/decisions)** — registros de decisiones de diseño (ADRs).
-- **[`CLAUDE.md`](CLAUDE.md)** — arquitectura y convenciones en detalle.
+- How each part works: **[routing](docs/routing.md)** · **[state and persistence](docs/state-and-persistence.md)** · **[API/real-time](docs/api.md)** · **[theming and i18n](docs/theming-and-i18n.md)**.
+- **[`docs/decisions/`](docs/decisions)** — design decision records (ADRs).
+- **[`CLAUDE.md`](CLAUDE.md)** — architecture and conventions in detail.
 
 ---
 
-## 🚀 Cómo usarla
+## 🚀 How to run it
 
-> **Antes de nada — API key (obligatoria):** consigue una clave gratuita en **https://www.coingecko.com/en/api/pricing** y crea un `.env` en la raíz con `EXPO_PUBLIC_COINGECKO_API_KEY=tu_clave`. Sin ella la app no arranca el feed en ningún dispositivo.
+> **First of all — API key (required):** get a free key at **https://www.coingecko.com/en/api/pricing** and create a `.env` at the root with `EXPO_PUBLIC_COINGECKO_API_KEY=your_key`. Without it the app does not start the feed on any device.
 
-### Android — instalar el APK
+### Android — install the APK
 
-1. Descarga el **APK** desde la pestaña [**Releases**](https://github.com/miguel-rosso/silicon-dali-my-watchlist/releases) del repositorio.
-2. Cópialo al dispositivo e instálalo (activa *"permitir apps de orígenes desconocidos"* si te lo pide). El APK de Releases ya lleva la clave incrustada, así que funciona sin configurar nada.
+1. Download the **APK** from the repository's [**Releases**](https://github.com/miguel-rosso/silicon-dali-my-watchlist/releases) tab.
+2. Copy it to the device and install it (enable *"allow apps from unknown sources"* if prompted). The Releases APK already ships with the key embedded, so it works without configuring anything.
 
 <details>
-<summary>¿Prefieres compilarlo tú mismo?</summary>
+<summary>Prefer to build it yourself?</summary>
 
 ```bash
 npm install
-# crea un .env con EXPO_PUBLIC_COINGECKO_API_KEY=tu_clave (obligatorio — ver enlace arriba)
-npx expo prebuild      # genera el proyecto nativo ios/
-npm run build:preview:android   # EAS local, perfil "preview" → APK
+# create a .env with EXPO_PUBLIC_COINGECKO_API_KEY=your_key (required — see link above)
+npx expo prebuild      # generates the native ios/ project
+npm run build:preview:android   # local EAS, "preview" profile → APK
 ```
 </details>
 
-### iOS — compilar y ejecutar en un iPhone
+### iOS — build and run on an iPhone
 
-La app usa **build nativo** (no funciona en Expo Go): hay que compilarla con Xcode e instalarla en el dispositivo. Necesitas **macOS + Xcode**, un **iPhone físico conectado por cable** (con la firma de Apple configurada en Xcode) y la **API key** en el `.env`. Sin el iPhone conectado el comando `expo run:ios --device` no tiene dónde instalar la app, y sin la clave la app arranca pero **el feed falla con un error claro**.
+The app uses a **native build** (it does not run on Expo Go): you have to compile it with Xcode and install it on the device. You need **macOS + Xcode**, a **physical iPhone connected by cable** (with Apple signing configured in Xcode) and the **API key** in the `.env`. Without the iPhone connected the `expo run:ios --device` command has nowhere to install the app, and without the key the app launches but **the feed fails with a clear error**.
 
 ```bash
 npm install
-# crea un .env con EXPO_PUBLIC_COINGECKO_API_KEY=tu_clave — consíguela en
-# https://www.coingecko.com/en/api/pricing (plan Demo gratuito) ANTES de compilar
-npx expo prebuild      # genera el proyecto nativo ios/
-npm run ios-release    # expo run:ios --device --configuration Release (requiere el iPhone conectado)
+# create a .env with EXPO_PUBLIC_COINGECKO_API_KEY=your_key — get it at
+# https://www.coingecko.com/en/api/pricing (free Demo plan) BEFORE building
+npx expo prebuild      # generates the native ios/ project
+npm run ios-release    # expo run:ios --device --configuration Release (requires the iPhone connected)
 ```
 
-> **Recuerda:** conecta el iPhone por cable antes de lanzar `npm run ios-release` y acepta el aviso de "Confiar en este ordenador" en el teléfono. La primera compilación nativa tarda unos minutos.
+> **Remember:** connect the iPhone by cable before running `npm run ios-release` and accept the "Trust This Computer" prompt on the phone. The first native build takes a few minutes.
 
 ---
 
 ## 🧪 Tests
 
-**Jest + jest-expo + Testing Library (RNTL)**: **28 archivos de test** (153 casos) que cubren utils, *slices* de Zustand, *hooks* atómicos, los 6 *viewmodels*, componentes y los servicios de mercado (incluido el resolutor de API que exige la clave).
+**Jest + jest-expo + Testing Library (RNTL)**: **28 test files** (154 cases) covering utils, Zustand *slices*, atomic *hooks*, the 6 *viewmodels*, components and the market services (including the API resolver that requires the key).
 
 ```bash
-npm run test            # suite completa
-npm run test:coverage   # con cobertura
+npm run test            # full suite
+npm run test:coverage   # with coverage
 ```
 
 ---
 
-## 🧭 Decisiones de diseño
+## 🧭 Design decisions
 
-- **MVVM estricto** para mantener las vistas tontas y testear la lógica sin UI.
-- **Polling silencioso + flash** en lugar de *spinners*, para que las listas no parpadeen en cada *tick*; el *pull-to-refresh* queda para el refresco manual explícito.
-- **Backoff y estado de conexión** para tratar con cariño el límite de la API gratuita.
-- **Zustand con hooks atómicos** (en vez de `useStore` directo) para evitar *re-renders* innecesarios — apoyado además en el React Compiler.
+- **Strict MVVM** to keep the views dumb and test the logic without UI.
+- **Silent polling + flash** instead of *spinners*, so the lists don't flicker on every *tick*; *pull-to-refresh* is left for the explicit manual refresh.
+- **Backoff and connection state** to treat the free API's limit kindly.
+- **Zustand with atomic hooks** (instead of `useStore` directly) to avoid unnecessary *re-renders* — further supported by the React Compiler.
 
-El razonamiento por área está documentado como ADRs en [`docs/decisions/`](docs/decisions) (`0001`…`0010`).
+The reasoning per area is documented as ADRs in [`docs/decisions/`](docs/decisions) (`0001`…`0010`).
 
-## ⚠️ Limitaciones conocidas
+## ⚠️ Known limitations
 
-- Requiere una **API key de CoinGecko** (gratuita, en https://www.coingecko.com/en/api/pricing); sin ella la app no arranca el feed.
-- Solo **cripto** (lo que expone CoinGecko); no hay acciones ni forex reales.
-- API **demo gratuita**: con muchas peticiones puede aparecer *rate-limit* (la app lo gestiona con backoff, pero los datos pueden tardar en refrescar).
-- Login **simulado**: no hay backend ni validación de credenciales.
-- Las **alertas de precio** se guardan, pero no hay notificaciones *push* en segundo plano.
-- Las **noticias de mercado** son contenido de ejemplo (placeholder bilingüe), no un feed real de un proveedor.
-- La **watchlist se guarda solo en el dispositivo** (AsyncStorage); no se sincroniza entre dispositivos ni en la nube.
+- Requires a **CoinGecko API key** (free, at https://www.coingecko.com/en/api/pricing); without it the app does not start the feed.
+- **Crypto only** (what CoinGecko exposes); there are no real stocks or forex.
+- **Free demo API**: with many requests a *rate-limit* may appear (the app handles it with backoff, but data may take a while to refresh).
+- **Simulated** login: there is no backend or credential validation.
+- **Price alerts** are saved, but there are no background *push* notifications.
+- **Market news** is sample content (bilingual placeholder), not a real provider feed.
+- The **watchlist is stored only on the device** (AsyncStorage); it does not sync across devices or to the cloud.
 
-## 💡 Qué mejoraría con más tiempo
+## 💡 What I'd improve with more time
 
-Conectaría un **WebSocket** para precios verdaderamente en *streaming* (en lugar de *polling* cada 30 s) y soportaría más clases de activo (acciones y forex) tras una capa de *adapters* por proveedor, de modo que la fuente de datos fuese intercambiable sin tocar las vistas. También cerraría el ciclo de las **alertas de precio** con notificaciones *push* reales (vía `expo-notifications`) evaluadas en segundo plano.
+I'd wire up a **WebSocket** for truly *streaming* prices (instead of *polling* every 30 s) and support more asset classes (stocks and forex) behind a per-provider *adapter* layer, so the data source would be swappable without touching the views. I'd also add **infinite scroll** (pagination) to the search/browse lists, loading more results as you scroll instead of capping at the top by market cap. And I'd close the loop on **price alerts** with real *push* notifications (via `expo-notifications`) evaluated in the background.
 
-Añadiría **autenticación real** (OAuth/biometría ligada a una sesión de servidor), **sincronización** de la watchlist entre dispositivos y más profundidad en el detalle (noticias, comparativas, conversión de divisas).
+I'd add **real authentication** (OAuth/biometrics tied to a server session), **syncing** the watchlist across devices, and more depth in the detail (news, comparisons, currency conversion).
