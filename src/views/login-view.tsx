@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Fingerprint, ScanFace } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PressableScale } from '@/components/ui/pressable-scale';
@@ -18,8 +18,20 @@ export function LoginView() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <View style={{ flex: 1, justifyContent: 'space-between', paddingTop: 30, paddingHorizontal: 30, paddingBottom: 36 }}>
+        {/* behavior must be set on BOTH platforms. Under Android edge-to-edge (default since Expo SDK 54),
+            windowSoftInputMode="adjustResize" no longer resizes the window, so KeyboardAvoidingView has to do the
+            avoidance itself off the keyboard events — with behavior=undefined it did nothing and the keyboard
+            overlapped the inputs. 'padding' shrinks the content region above the keyboard; the ScrollView scrolls. */}
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+          {/* ScrollView (not a rigid flex View): keeps the space-between spread when there's room, but lets the
+              content scroll once the keyboard shrinks the area below the content's natural height — otherwise the
+              lower inputs/buttons overflow under the keyboard with no way to reach them. */}
+          <ScrollView
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', paddingTop: 30, paddingHorizontal: 30, paddingBottom: 36 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            bounces={false}
+          >
             <View style={{ height: 8 }} />
 
             {/* Brand */}
@@ -88,7 +100,7 @@ export function LoginView() {
 
             {/* Demo hint */}
             <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 12, color: colors.onSurfaceFaint, textAlign: 'center' }}>{t.demo}</Text>
-          </View>
+          </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
     </View>
