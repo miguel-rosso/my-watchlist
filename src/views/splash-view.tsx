@@ -19,6 +19,8 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 //   splashCore  1.2s .25s  scale(0) → 1.3 (overshoot) → 1                     (glowing core pops)
 //   splashWord  .7s .55s   translateY(10) → 0                                 (wordmark rises)
 //   splashOut   2s         opacity 1 until 80% (1.6s) then → 0                (whole thing fades)
+// The first frame is just the background (everything starts at opacity 0); the native splash is a
+// blank background too (see app.config.ts), so the OS splash hands off here with no visible jump.
 const EASE = Easing.bezier(...EASE_BEZIER);
 
 export function SplashView({ onDone }: { onDone: () => void }) {

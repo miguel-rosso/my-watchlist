@@ -28,10 +28,13 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        image: './assets/images/splash-icon.png',
-        imageWidth: 200,
+        // Transparent image → the native splash shows ONLY the background color. SplashView's first
+        // frame is also just the background (mark/wordmark start at opacity 0), so the OS splash
+        // hands off seamlessly and the animated diamond owns the entrance (spin-in, no jump).
+        // Background colors mirror --color-background (light/dark).
+        image: './assets/images/splash-blank.png',
         resizeMode: 'contain',
-        backgroundColor: '#ffffff',
+        backgroundColor: '#eef1f4',
         dark: { backgroundColor: '#06070a' },
       },
     ],
