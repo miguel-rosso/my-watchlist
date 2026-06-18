@@ -22,7 +22,7 @@ React Native · TypeScript · Zustand · MVVM architecture
 | **Search** | **Favorites** | **Profile** |
 | <img src="docs/screenshots/search-screen.PNG" width="240"> | <img src="docs/screenshots/favorites.PNG" width="240"> | <img src="docs/screenshots/profile-screen.PNG" width="240"> |
 | **Detail · line** | **Detail · candles** | **Detail · candles** |
-| <img src="docs/screenshots/detail-chart.PNG" width="240"> | <img src="docs/screenshots/detail-market-chart.png" width="240"> | <img src="docs/screenshots/detail-market-chart-2.PNG" width="240"> |
+| <img src="docs/screenshots/detail-chart.PNG" width="240"> | <img src="docs/screenshots/detail-market-chart-2.PNG" width="240"> | <img src="docs/screenshots/detail-market-chart.png" width="240">|
 
 ---
 
