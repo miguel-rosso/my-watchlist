@@ -168,7 +168,7 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
       <View style={{ position: 'absolute', top: insets.top + layout.headerBar, left: 0, right: 0 }} pointerEvents="none">
         <GlassBar solid style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }}>
           <View style={{ height: 30, justifyContent: 'center' }}>
-            <Ticker items={vm.rows} locale={vm.locale} />
+            <Ticker items={vm.tickerItems} locale={vm.locale} />
           </View>
         </GlassBar>
       </View>

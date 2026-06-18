@@ -28,6 +28,14 @@ export function useWatchlistViewModel() {
 
   const rows = useMemo(() => decorateRows(ids, instruments, (id) => favIds.includes(id)), [ids, instruments, favIds]);
 
+  // Decorative marquee ticker: the watchlist instruments in the canonical `instruments` order (stable
+  // across price ticks; only changes on add/remove), NOT the sortable `rows` order. Feeding it the sorted
+  // rows reshuffled the infinite-scroll bar mid-animation on every re-sort, reading as a "jump".
+  const tickerItems = useMemo(() => {
+    const watched = new Set(ids);
+    return instruments.filter((x) => watched.has(x.id));
+  }, [ids, instruments]);
+
   const summary = useWatchlistSummary();
 
   return {
@@ -39,6 +47,7 @@ export function useWatchlistViewModel() {
     conn,
     refreshing,
     rows,
+    tickerItems,
     summary,
     sort,
     sortDir,
