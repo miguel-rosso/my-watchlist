@@ -9,7 +9,9 @@ import { uiInitialState } from './ui.slice';
 import { watchlistInitialState } from './watchlist.slice';
 import type { RootState } from '../types';
 
-// Root slice for actions that touch several slices at once (hard logout, tests…). Slice pattern: session.slice.ts.
+// Root slice: a slice with ONLY actions (no data of its own) for things that touch several slices at once,
+// like a hard reset. `resetAll` calls set() with every slice's initialState merged together.
+// Same shape as every slice (full walkthrough in session.slice.ts).
 export interface RootSlice {
   rootActions: {
     resetAll: () => void;

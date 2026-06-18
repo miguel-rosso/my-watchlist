@@ -10,7 +10,9 @@ import type { RootState } from '../types';
 
 // The feed: live instruments (ARRAY, deduped by id) + load/connection/search state. conn is DERIVED from
 // poll outcomes (consecutive failures -> 'recon', a success -> 'live'); there is NO synthetic recon timer.
-// The biggest slice — async actions (fetch then set) live here. Slice pattern: see session.slice.ts.
+// The biggest slice. This slice = DATA (`market`) + ACTIONS (`marketActions`), but here the actions are
+// ASYNC: they fetch from the API and then call set() with the result. Inside an action, set() writes state
+// and get() reads it. Same shape as every slice (full walkthrough in session.slice.ts).
 export type Status = 'idle' | 'loading' | 'ready' | 'error';
 export type Conn = 'live' | 'recon';
 

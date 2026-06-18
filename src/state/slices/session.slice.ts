@@ -3,8 +3,15 @@ import type { StateCreator } from 'zustand';
 import type { RootState } from '../types';
 
 // Slice anatomy (every slice in state/slices follows this shape — read this one first):
-//   1. interface XxxSlice  — the data (`session`) + the actions (`sessionActions`), kept SEPARATE so
-//      components can subscribe to just the data and get a stable actions object (no needless re-renders).
+//   1. interface XxxSlice — declares the two things this slice adds to the global state:
+//        · `session`        → the DATA (plain values: screen, hydrated...).
+//        · `sessionActions` → the FUNCTIONS that change that data (login, signOut...).
+//      The project convention is to ALWAYS keep these two apart (`xxx` vs `xxxActions`). Why: in Zustand a
+//      component subscribes via a selector, and re-renders whenever the selected value changes. Data changes
+//      a lot; the actions object never does. By splitting them, a component that only needs an action (e.g.
+//      a "Sign out" button) reads `sessionActions` once and NEVER re-renders, while a component showing data
+//      re-renders only when that data moves. (If data + actions lived together, touching data would also
+//      "change" the actions object and re-render the button for nothing.) Actions = methods that call set().
 //   2. xxxInitialState     — starting values; also spread by root.slice#resetAll to wipe the slice.
 //   3. createXxxSlice      — receives (set, get): `set(...)` writes state, `get()` reads it / calls other
 //      slices. The 3rd arg to set ('session/login') is just a label shown in devtools.

@@ -6,7 +6,8 @@ import type { RootState } from '../types';
 
 // Cross-cutting UI: overlays (peek / alert sheet), search filters, detail-chart settings and the global toast.
 // All transient (not persisted). The active tab is owned by the router (Expo Router), not the store.
-// Slice pattern: see session.slice.ts.
+// This slice = DATA (`ui`) + ACTIONS (`uiActions`). Inside an action, set() writes, get() reads.
+// Same shape as every slice (full walkthrough in session.slice.ts).
 export type ChartType = 'line' | 'candle';
 export type SearchView = 'list' | 'map';
 export type Cat = 'all' | 'layer1' | 'defi' | 'stablecoin' | 'meme' | 'exchange';

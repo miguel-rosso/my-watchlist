@@ -4,7 +4,9 @@ import { DEFAULT_FAVORITE_IDS } from '@/state/defaults';
 import { nameOf } from '@/state/selectors/instrument-name';
 import type { RootState } from '../types';
 
-// Favorites: pinned ids, reorderable. No swipe (unlike the watchlist). Slice pattern: see session.slice.ts.
+// Favorites: pinned ids, reorderable. No swipe (unlike the watchlist).
+// This slice = DATA (`favorites`) + ACTIONS (`favoritesActions`) that change it. Inside an action, set()
+// writes state and get() reads it. Same shape as every slice (full walkthrough in session.slice.ts).
 export interface FavoritesSlice {
   favorites: {
     ids: string[];

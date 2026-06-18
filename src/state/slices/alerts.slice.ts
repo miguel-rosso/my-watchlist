@@ -4,7 +4,9 @@ import type { PriceAlert } from '@/models/domain/alert';
 import { nameOf } from '@/state/selectors/instrument-name';
 import type { RootState } from '../types';
 
-// Price alerts: one optional target price per instrument. Slice pattern: see session.slice.ts.
+// Price alerts: one optional target price per instrument.
+// This slice = DATA (`alerts`) + ACTIONS (`alertsActions`). Inside an action, set() writes, get() reads.
+// Same shape as every slice (full walkthrough in session.slice.ts).
 export interface AlertsSlice {
   alerts: {
     items: PriceAlert[];

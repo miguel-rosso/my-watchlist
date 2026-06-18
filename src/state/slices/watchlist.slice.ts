@@ -6,7 +6,8 @@ import { nameOf } from '@/state/selectors/instrument-name';
 import type { RootState } from '../types';
 
 // The watchlist: sortable ids + sort criterion. Manual ordering (reorder) cancels the sort (sort = null).
-// Slice pattern (state + actions, set/get, initialState) is explained in session.slice.ts.
+// This slice = DATA (`watchlist`) + ACTIONS (`watchlistActions`). Inside an action, set() writes, get() reads.
+// Same shape as every slice (full walkthrough in session.slice.ts).
 export type SortField = 'change' | 'price' | 'name' | null;
 
 export interface WatchlistSlice {

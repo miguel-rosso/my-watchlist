@@ -2,7 +2,10 @@ import type { Instrument } from '@/models/domain/instrument';
 import type { SearchResult } from '@/services/market/market-api';
 import { useStore } from '../store';
 
-// Atomic hooks for the `market` slice.
+// Atomic hooks for the `market` slice: tiny selectors `(s) => s.something` so a component re-renders ONLY
+// when the value it picks changes. One per data value + one for the actions object (stable). Components use
+// these, never useStore directly (full explanation in use-watchlist.ts). The per-id hooks below subscribe to
+// just one instrument so a tick only re-renders that row, not the whole list.
 export const useInstruments = () => useStore((s) => s.market.instruments);
 export const useStatus = () => useStore((s) => s.market.status);
 export const useConn = () => useStore((s) => s.market.conn);
