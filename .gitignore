@@ -48,3 +48,6 @@ app-example
 
 # design
 design/
+
+# apk
+*.apk
