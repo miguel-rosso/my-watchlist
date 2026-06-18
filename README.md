@@ -1,126 +1,225 @@
+<div align="center">
+
 # MyWatchlist
 
-A dark-first markets/watchlist mobile app (iOS + Android) built with Expo Router,
-React Native and TypeScript. Login → live watchlist with a 24h summary, a search tab
-with list/heatmap views, favorites, a full asset detail with a scrubbable line/candle
-chart, a price-alert sheet, a long-press peek, profile with EN/ES + light/dark theming.
-Market data is **live from CoinGecko** (free Demo tier) with a bundled mock feed as the
-offline / no-key fallback. The catalog is crypto (the brief's "stocks/forex" are examples).
+**Markets, in sharp focus.**
 
-It implements the exported "Claude design" prototype (`design/`) on top of a personal
-MVVM template, recreating the look, motion and behavior in RN idioms.
+Una app móvil para **explorar, buscar y marcar como favoritos instrumentos financieros**
+(cripto, con precios reales) simulando una watchlist de trading con actualizaciones en
+tiempo real.
 
-## Stack
+React Native · Expo Router · TypeScript · arquitectura MVVM
 
-Expo SDK 56 · React Native 0.85 (New Architecture) · React 19 + React Compiler ·
-Expo Router · Zustand · Uniwind (Tailwind v4 for RN) · Reanimated 4 · Gesture Handler ·
-react-native-svg · expo-blur / expo-linear-gradient · lucide-react-native · Jest +
-React Native Testing Library.
+</div>
 
-## Setup
+---
+
+> Prueba técnica de React Native. El enunciado completo (objetivo, requisitos y criterios de
+> evaluación) está en **[`docs/assignment.md`](docs/assignment.md)**.
+
+## 📸 Capturas
+
+| Login | Face ID | Watchlist |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/login.png" width="240"> | <img src="docs/screenshots/faceid.PNG" width="240"> | <img src="docs/screenshots/watchlist-screen.png" width="240"> |
+| **Búsqueda** | **Favoritos** | **Perfil** |
+| <img src="docs/screenshots/search-screen.PNG" width="240"> | <img src="docs/screenshots/favorites.PNG" width="240"> | <img src="docs/screenshots/profile-screen.PNG" width="240"> |
+| **Detalle · línea** | **Detalle · velas (crosshair)** | **Detalle · velas + volumen** |
+| <img src="docs/screenshots/detail-chart.PNG" width="240"> | <img src="docs/screenshots/detail-market-chart.png" width="240"> | <img src="docs/screenshots/detail-market-chart-2.PNG" width="240"> |
+
+---
+
+## ✨ Funcionalidades
+
+### Lo que pide el enunciado
+
+- **Watchlist** — lista de instrumentos con precio, símbolo y **% de cambio coloreado**
+  (verde sube / rojo baja), con sparkline de 7 días por fila.
+- **Precios en tiempo real** — actualización automática por *polling* (ver
+  [Cómo funcionan los datos](#-cómo-funcionan-los-datos)).
+- **Ordenar** — por **% de cambio**, **precio** o **nombre**; tocar el mismo criterio
+  alterna ascendente/descendente. Más un modo **Custom** (orden manual).
+- **Búsqueda** — por nombre o símbolo, con chips de categoría (Layer 1, DeFi, Stablecoins,
+  Meme, Exchange…) y botón **Add** para añadir a la watchlist.
+- **Favoritos** — pantalla con solo los marcados; se desmarcan desde ahí con la estrella.
+- **Detalle** — nombre, símbolo, precio, % de cambio, **gráfica de líneas/velas** del
+  histórico, estrella de favorito y quitar de la watchlist.
+- **Persistencia** — watchlist, favoritos, alertas y preferencias sobreviven a cerrar la
+  app (AsyncStorage).
+- **Estados de carga, error y vacíos** — *skeletons*, reintentos, "sin resultados" y avisos
+  de reconexión.
+
+### Extras (bonus y detalle de UX)
+
+- 🔐 **Login biométrico** — Face ID / Touch ID (iOS) y huella / Face Unlock (Android) vía
+  `expo-local-authentication`, con *fallback* al código del dispositivo. El login con
+  email/contraseña es simulado (**cualquier credencial vale**).
+- 🌗 **Tema claro / oscuro** — interruptor manual (por defecto oscuro), persistido y aplicado
+  al instante a colores, navegación e iconos.
+- 🌍 **Cambio de idioma** — **Español / English**, i18n propia (sin librerías), persistido.
+- 👆 **Gestos**:
+  - **Swipe** en la watchlist: izquierda → quitar · derecha → favorito.
+  - **Arrastrar para reordenar**: en la watchlist con el pill **Custom**; en favoritos con
+    *long-press* directo.
+  - **Crosshair** en la gráfica de detalle: arrastra el dedo para leer el valor (OHLC en
+    velas) y la fecha real de cada punto.
+- 💳 **Modal al tocar el icono de la moneda** — un *tap* sobre el **icono redondo** de
+  cualquier fila abre un **preview rápido** (precio, mini-gráfica, % de cambio y acciones:
+  favorito, alerta, añadir/quitar y abrir detalle). Tocar el resto de la fila abre el
+  detalle completo.
+- 🔔 **Alertas de precio** — desde la campana (en el preview o en el detalle) se abre una
+  hoja inferior; se cierra tocando fuera, con la X o deslizándola hacia abajo.
+- ✨ **Detalle pulido** — alternar **línea ↔ velas**, rangos **1D / 1W / 1M / 1Y**, barras de
+  volumen y rejilla de estadísticas (rank, market cap, volumen, máximos, ATH, supply).
+- 📳 Haptics, fondos desenfocados (*blur*) y animaciones con Reanimated.
+
+---
+
+## 🔌 Cómo funcionan los datos
+
+La fuente de datos es la **API pública de CoinGecko** (plan demo). La app **requiere una API
+key**: se lee de `EXPO_PUBLIC_COINGECKO_API_KEY` (variable de entorno, normalmente en un
+`.env`). **No hay datos mock de respaldo**: si falta la clave, la app falla con un error
+claro en vez de arrancar con datos falsos.
+
+| Requisito | Comportamiento |
+|---|---|
+| `EXPO_PUBLIC_COINGECKO_API_KEY` presente | Datos reales de CoinGecko |
+| Clave ausente o vacía | Error explícito al iniciar el feed |
+
+**Listas (watchlist / búsqueda / favoritos):**
+
+- **Polling automático**: cada **30 s** (CoinGecko).
+- La actualización es **silenciosa** (sin spinner) y "parpadea" en verde/rojo (~750 ms)
+  cuando un precio cambia.
+- **Pull-to-refresh**: tirar hacia abajo fuerza un refresco inmediato (pide solo precios,
+  sin la sparkline pesada).
+- **Resiliencia**: si fallan llamadas, pasa a modo *reconnecting* con **backoff exponencial**
+  (hasta 15 min) y respeta el `Retry-After` de CoinGecko (error 429).
+- La **sparkline** de cada fila usa precios **reales de 7 días** muestreados a 24 puntos.
+
+**Gráfica de detalle (tiempo real):**
+
+- Datos reales de CoinGecko: **velas** (`/coins/{id}/ohlc`) e **histórico de precio + volumen**
+  (`/coins/{id}/market_chart`), por rango **1D / 1W / 1M / 1Y**.
+- Se puede ver como **línea** o **velas**; el *crosshair* muestra el valor y la fecha real
+  del punto tocado.
+- Cada rango se **cachea** por instrumento y las peticiones duplicadas se deduplican.
+
+---
+
+## 🧱 Stack y arquitectura
+
+- **Expo SDK 56 + Expo Router** (rutas por ficheros, *typed routes*), **React Native 0.85**,
+  **React 19** (New Architecture + React Compiler).
+- **Estado: Zustand 5** — store con *slices* (market, watchlist, favorites, alerts, session,
+  settings, ui) + middleware `persist`.
+- **Estilos: Uniwind (Tailwind v4 para RN)** con `className` y tokens de color semánticos
+  (Material Design 3) para los dos temas.
+- **Gráficas**: `react-native-svg` (sparklines + líneas/velas, hechas a medida).
+- **Gestos / animación**: `react-native-gesture-handler`, `react-native-reanimated`,
+  `react-native-reorderable-list`.
+- **Otros**: `expo-local-authentication`, `expo-haptics`, `expo-blur`,
+  `expo-linear-gradient`, iconos `lucide-react-native`, `AsyncStorage`.
+
+**Patrón MVVM** sobre Expo Router:
+
+```
+app/<ruta>  →  src/views/<feature>-view  →  src/viewmodels/use-<feature>-view-model
+            →  src/state/hooks/  →  src/state/store (Zustand)
+```
+
+Las rutas son "pantallas finas" que solo renderizan su *view*; la lógica vive en el
+*viewmodel*. La documentación de la app está en **[`docs/`](docs)**:
+
+- Cómo funciona cada parte: **[routing](docs/routing.md)** · **[estado y
+  persistencia](docs/state-and-persistence.md)** · **[API/tiempo real](docs/api.md)** ·
+  **[tema e i18n](docs/theming-and-i18n.md)**.
+- **[`docs/decisions/`](docs/decisions)** — registros de decisiones de diseño (ADRs).
+- **[`CLAUDE.md`](CLAUDE.md)** — arquitectura y convenciones en detalle.
+
+---
+
+## 🚀 Cómo usarla
+
+### Android — instalar el APK
+
+1. Descarga el **APK** desde la pestaña
+   [**Releases**](https://github.com/miguel-rosso/silicon-dali-my-watchlist/releases) del
+   repositorio.
+2. Cópialo al dispositivo e instálalo (activa *"permitir apps de orígenes desconocidos"* si
+   te lo pide).
+
+<details>
+<summary>¿Prefieres compilarlo tú mismo?</summary>
 
 ```bash
-npm install                 # install deps (fonts are bundled in assets/fonts)
-npm run ios                 # build + run on an iOS device/simulator
-npm run android             # build + run on Android
-npm run start               # Metro only
+npm install
+# crea un .env con EXPO_PUBLIC_COINGECKO_API_KEY=tu_clave (obligatorio)
+npm run build:preview:android   # EAS local, perfil "preview" → APK
+```
+</details>
 
-npm run typecheck           # tsc --noEmit
-npm run lint                # eslint (flat config)
-npm test                    # jest
+### iOS — compilar y ejecutar en un iPhone
+
+Necesitas **macOS + Xcode** y un **iPhone conectado** (con firma de Apple configurada).
+
+```bash
+npm install
+npx expo prebuild      # genera el proyecto nativo ios/
+npm run ios-release    # expo run:ios --device --configuration Release
 ```
 
-> The app needs a native build (`expo run:*`) because it uses native modules (blur,
-> svg, reanimated, gesture-handler). It is not an Expo-Go project.
+> **API key (obligatoria):** crea un `.env` en la raíz con
+> `EXPO_PUBLIC_COINGECKO_API_KEY=tu_clave` **antes de compilar**. Sin ella la app no arranca
+> el feed (falla con un error claro). El APK de Releases ya lleva la clave incrustada.
 
-### Market data API (CoinGecko)
+---
 
-Without a key the app runs on the **bundled mock feed** (fully functional offline). Set
-`EXPO_PUBLIC_COINGECKO_API_KEY` to a free CoinGecko Demo key for live data.
+## 🧪 Tests
 
-1. Create a free **Demo** key at https://www.coingecko.com/en/api/pricing.
-2. `cp .env.example .env` and set `EXPO_PUBLIC_COINGECKO_API_KEY=<your-key>`.
-3. Restart Metro (`npm run start`) so the env var is re-inlined.
+**Jest + jest-expo + Testing Library (RNTL)**: **28 archivos de test** (153 casos) que
+cubren utils, *slices* de Zustand, *hooks* atómicos, los 6 *viewmodels*, componentes y los
+servicios de mercado (incluido el resolutor de API que exige la clave).
 
-> **`EXPO_PUBLIC_` caveat:** these vars are inlined into the JS bundle at build time and are
-> **shipped to clients** — never put a secret/server key here. The CoinGecko Demo key is
-> client-safe (read-only, rate-limited); a Pro/secret key must live behind a backend proxy.
-
-**Login:** any email/password works (or "Use Face ID"). When the live feed can't be reached
-(no network, or a CoinGecko rate-limit), the watchlist shows an error screen with "Try again",
-search/browse/detail show inline retries, and the connection dot flips to RECONNECTING.
-
-## Architecture (MVVM over Expo Router)
-
-```
-app/            routes (thin screens that render a View)
-  _layout.tsx     providers + Stack + auth gate (Splash/Login) + overlays (Toast/Peek/AlertSheet)
-  (tabs)/         Watchlist · Search · Favorites + custom glass TabBar
-  detail.tsx · profile.tsx   native pushes
-src/
-  views/          pure UI; consume a ViewModel
-  viewmodels/     use<Feature>ViewModel() — compose atomic hooks + derive (useMemo)
-  state/          Zustand: slices (state/actions split) + atomic hooks + persist
-  services/market data layer (CoinGecko live impl + mock seam; dto→domain mapping)
-  utils/          pure formatters + chart math (verbatim from the prototype)
-  models/domain   stable app types
-  components/     reusable UI (avatar, glass-bar, sparkline, odometer, swipe-row, …)
-  theme/          tokens + apply-theme; colors are MD3 tokens in global.css
-  i18n/           EN/ES dictionary + useStrings
+```bash
+npm run test            # suite completa
+npm run test:coverage   # con cobertura
 ```
 
-Flow: `app/<route>` → `views/<feature>-view` → `viewmodels/use-<feature>-view-model`
-→ atomic hooks in `state/hooks` → slices in `state/`. Views never touch the store.
+---
 
-## Design decisions
+## 🧭 Decisiones de diseño
 
-Each build section has a decision record in [`docs/decisions/`](docs/decisions). The
-headline choices:
+- **MVVM estricto** para mantener las vistas tontas y testear la lógica sin UI.
 
-- **Colors as MD3 tokens.** The design palette is mapped onto the template's semantic
-  tokens (gold = `primary`, pos/neg = `success`/`error`, etc.) in `global.css`; theme
-  switching is one `Uniwind.setTheme()` call that drives className colors,
-  `useThemeColors()` and React Navigation together. (0001)
-- **Slices + atomic hooks.** The prototype's flat store is split into feature slices with
-  state/actions separated, persisted via the `persist` middleware with a per-slice merge.
-  Derived lists live in ViewModels, never as store selectors. (0002)
-- **Minimal native deps on a bleeding-edge stack.** `draggable-flatlist` and
-  `@gorhom/bottom-sheet` lag Reanimated 4 / RN 0.85, so drag and the alert sheet are
-  built directly on Gesture Handler + Reanimated. (0001, 0009)
-- **Routes vs overlays.** Detail/Profile are native pushes; Splash, Login, Toast, Peek
-  and the Alert sheet are store-driven overlays above the navigator. (0004)
-- **Reanimated `.get()/.set()`** everywhere (React Compiler is on). (0003)
-- **Provider-agnostic data layer.** `MarketApi` is the seam; `createCoinGeckoApi` is the live
-  impl and `createMockApi` the offline/test one, chosen at runtime by the presence of the key.
-  Only this layer touches `*DTO` types — DTO→domain mapping (snake_case/nullable → clean camelCase)
-  lives in `coingecko-api.ts`, so views/viewmodels never see backend noise.
-- **First-run "green" seed.** On a fresh install the watchlist is seeded with current top gainers
-  (top-by-cap, %24h > 0) with a couple of majors anchored, so the app opens mostly green; it's a
-  one-time cosmetic seed (a `seeded` flag), and the user's edits persist afterwards. Falls back to a
-  static major-coin list offline.
+- **Polling silencioso + flash** en lugar de *spinners*, para que las listas no parpadeen en
+  cada *tick*; el *pull-to-refresh* queda para el refresco manual explícito.
+- **Backoff y estado de conexión** para tratar con cariño el límite de la API gratuita.
+- **Zustand con hooks atómicos** (en vez de `useStore` directo) para evitar *re-renders*
+  innecesarios — apoyado además en el React Compiler.
 
-## Known limitations
+El razonamiento por área está documentado como ADRs en
+[`docs/decisions/`](docs/decisions) (`0001`…`0010`).
 
-- **Live updates poll every 30s, not the brief's 5s.** CoinGecko's free Demo tier is rate-limited
-  (~30 calls/min), so a 5s poll across the watchlist + browse views would trip 429s. The poll uses a
-  light payload (no sparkline), backs off on a 429 (honoring `Retry-After`), pauses while backgrounded
-  and fires an immediate catch-up tick on resume. The bundled mock feed keeps the 5s cadence for lively
-  offline/demo feedback (`POLL_MS` in `services/market/coingecko-api.ts`).
-- **No real-time WebSocket** — prices come from REST polling; a tick stream would be the next step.
-- **No push notifications** — price alerts are stored and surfaced in the UI (bell fills,
-  toast) but don't fire OS notifications.
-- Visual parity was validated against the HTML reference and via Metro bundling +
-  type/lint/test; final pixel polish is best confirmed on a device/simulator.
+## ⚠️ Limitaciones conocidas
 
-## If I had more time
+- Requiere una **API key de CoinGecko** (gratuita); sin ella la app no arranca el feed.
+- Solo **cripto** (lo que expone CoinGecko); no hay acciones ni forex reales.
+- API **demo gratuita**: con muchas peticiones puede aparecer *rate-limit* (la app lo
+  gestiona con backoff, pero los datos pueden tardar en refrescar).
+- Login **simulado**: no hay backend ni validación de credenciales.
+- Las **alertas de precio** se guardan, pero no hay notificaciones *push* en segundo plano.
+- Probado principalmente en iOS; en Android puede haber pequeños ajustes de *layout*.
 
-On the data side (live CoinGecko is already wired), I'd add a **WebSocket tick
-stream** for true real-time prices instead of the 30s REST poll, a **persisted cache** so
-the watchlist renders instantly on cold start while fresh data streams in, and a
-**self-healing prune** of persisted ids the API stops returning (delisted/renamed coins).
+## 💡 Qué mejoraría con más tiempo
 
-Beyond that, I'd invest in **performance and test depth**: virtualize the lists with
-`FlatList` + memoized rows so only ticking instruments re-render, add real OS
-notifications for alerts, expand coverage to the gesture-heavy screens (scrub, swipe,
-sheet) and add a lightweight visual-regression pass, and round out accessibility
-(labels, dynamic-type-aware sizing, reduced-motion variants of the signature animations).
+Conectaría un **WebSocket** para precios verdaderamente en *streaming* (en lugar de
+*polling* cada 30 s) y soportaría más clases de activo (acciones y forex) tras una capa de
+*adapters* por proveedor, de modo que la fuente de datos fuese intercambiable sin tocar las
+vistas. También cerraría el ciclo de las **alertas de precio** con notificaciones *push*
+reales (vía `expo-notifications`) evaluadas en segundo plano.
+
+Añadiría **autenticación real** (OAuth/biometría ligada a una sesión de
+servidor), **sincronización** de la watchlist entre dispositivos y más profundidad en el
+detalle (noticias, comparativas, conversión de divisas).

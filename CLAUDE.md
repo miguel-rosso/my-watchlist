@@ -14,6 +14,21 @@ The repo starts from a personal MVVM template on top of Expo Router (the `counte
 features). The architecture, state, styling, and testing guidance below applies as-is to
 MyWatchlist development.
 
+## Docs
+
+Project documentation lives in [`docs/`](docs). There is no index file — this section is the map.
+
+- **Feature docs** (`docs/*.md`) — how each part of the app works *today* (current implementation). One file
+  per area; keep the matching one in sync when you change that area:
+  - [`routing.md`](docs/routing.md) — Expo Router structure, the `Stack.Protected` auth gate, login + biometrics, and what each screen does.
+  - [`state-and-persistence.md`](docs/state-and-persistence.md) — the Zustand store, the slice pattern, atomic hooks, and what's persisted across restarts.
+  - [`api.md`](docs/api.md) — the `MarketApi` seam, the required CoinGecko key (no mock fallback), the 30s live feed, reconnect/backoff and charts.
+  - [`theming-and-i18n.md`](docs/theming-and-i18n.md) — Uniwind color tokens, the dark/light toggle, and the custom EN/ES strings.
+- [`docs/assignment.md`](docs/assignment.md) — the original brief (objective, requirements, evaluation criteria). Read-only reference.
+- [`docs/decisions/`](docs/decisions) — per-section decision records (ADRs, `0001`…): the *why* behind each area, in order.
+- [`docs/screenshots/`](docs/screenshots) — images used by the root [`README.md`](README.md).
+- `docs/superpowers/` — historical specs/plans generated during development; point-in-time records, **not** living docs (don't rely on them for current behavior).
+
 ## Rules
 
 1. Do not create barrel files.
