@@ -115,7 +115,7 @@ function DetailReady({ vm }: { vm: ReturnType<typeof useDetailViewModel> }) {
         <Text style={{ fontFamily: fonts.manrope.regular, fontSize: 14, lineHeight: 22, color: colors.onSurfaceMuted, marginTop: 8 }}>{vm.about}</Text>
 
         <View style={{ marginTop: 22 }}>
-          <NewsList title={vm.t.marketNews} count={2} lang={vm.lang} />
+          <NewsList title={vm.t.marketNews} count={2} items={vm.news} />
         </View>
 
         {/* Watch CTA — inline at the end of the scroll, not pinned */}

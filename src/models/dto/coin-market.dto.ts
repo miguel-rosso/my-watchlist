@@ -1,7 +1,7 @@
 /**
  * Raw shape of one row from GET /coins/markets (CoinGecko). snake_case +
  * nullables as the API returns them. Only the fields the app maps are declared.
- * Mapped to domain Instrument in services/market/coingecko-api.ts.
+ * Mapped to domain Instrument in services/market/providers/coingecko-api.ts.
  */
 export interface CoinMarketDTO {
   id: string;

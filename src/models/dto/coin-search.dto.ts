@@ -1,6 +1,6 @@
 /**
  * Raw shape of GET /search (CoinGecko). Only the `coins` array is consumed.
- * Mapped to domain SearchResult[] in services/market/coingecko-api.ts (search).
+ * Mapped to domain SearchResult[] in services/market/providers/coingecko-api.ts (search).
  */
 export interface CoinSearchDTO {
   coins: {

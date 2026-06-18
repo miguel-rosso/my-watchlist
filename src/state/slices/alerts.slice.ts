@@ -1,14 +1,10 @@
 import type { StateCreator } from 'zustand';
 
+import type { PriceAlert } from '@/models/domain/alert';
 import { nameOf } from '@/state/selectors/instrument-name';
 import type { RootState } from '../types';
 
-// Price alerts per instrument. `price === null` = alert with no threshold set.
-export interface PriceAlert {
-  id: string;
-  price: number | null;
-}
-
+// Price alerts: one optional target price per instrument. Slice pattern: see session.slice.ts.
 export interface AlertsSlice {
   alerts: {
     items: PriceAlert[];

@@ -6,6 +6,7 @@ import type { RootState } from '../types';
 
 // Cross-cutting UI: overlays (peek / alert sheet), search filters, detail-chart settings and the global toast.
 // All transient (not persisted). The active tab is owned by the router (Expo Router), not the store.
+// Slice pattern: see session.slice.ts.
 export type ChartType = 'line' | 'candle';
 export type SearchView = 'list' | 'map';
 export type Cat = 'all' | 'layer1' | 'defi' | 'stablecoin' | 'meme' | 'exchange';
@@ -66,6 +67,7 @@ export const uiInitialState: Pick<UiSlice, 'ui'> = {
 
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
+// Helper: most ui actions just merge a few fields into `ui`, so this wraps the repetitive set(...) spread.
 const patch = (set: Parameters<SliceCreator>[0], part: Partial<UiSlice['ui']>, name: string) =>
   set((s) => ({ ui: { ...s.ui, ...part } }), false, name);
 

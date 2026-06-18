@@ -78,6 +78,7 @@ src/
   components/           ← reusable components, grouped by role: ui/ layout/ chart/
                           data-display/ feedback/ overlay/ decoration/
   hooks/                ← shared non-component hooks (use-count-up, use-reorderable-list-intro)
+  data/                 ← static app content / fixtures (e.g. placeholder market news)
   utils/cn.ts           ← clsx + tailwind-merge
 ```
 

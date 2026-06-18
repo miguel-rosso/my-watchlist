@@ -1,11 +1,12 @@
 import type { StateCreator } from 'zustand';
 
-import { DEFAULT_WATCHLIST_IDS } from '@/services/market/defaults';
+import { DEFAULT_WATCHLIST_IDS } from '@/state/defaults';
 import { sortIds } from '@/utils/format';
 import { nameOf } from '@/state/selectors/instrument-name';
 import type { RootState } from '../types';
 
 // The watchlist: sortable ids + sort criterion. Manual ordering (reorder) cancels the sort (sort = null).
+// Slice pattern (state + actions, set/get, initialState) is explained in session.slice.ts.
 export type SortField = 'change' | 'price' | 'name' | null;
 
 export interface WatchlistSlice {
@@ -61,10 +62,11 @@ export const createWatchlistSlice: SliceCreator = (set, get) => ({
     },
 
     addWatch(id) {
-      if (get().watchlist.ids.includes(id)) return;
+      if (get().watchlist.ids.includes(id)) return; // guard: read current state with get() before writing
       const nm = nameOf(get(), id);
+      // Immutable update: build a NEW array ([id, ...old]) instead of mutating; Zustand diffs by reference.
       set((s) => ({ watchlist: { ...s.watchlist, ids: [id, ...s.watchlist.ids] } }), false, 'watchlist/add');
-      get().uiActions.showToast({ kind: 'add', titleKey: 'tAddedWl', sub: nm });
+      get().uiActions.showToast({ kind: 'add', titleKey: 'tAddedWl', sub: nm }); // side effect after the write
     },
 
     removeWatch(id) {

@@ -1,4 +1,4 @@
-import { DEFAULT_FAVORITE_IDS, DEFAULT_WATCHLIST_IDS } from '@/services/market/defaults';
+import { DEFAULT_FAVORITE_IDS, DEFAULT_WATCHLIST_IDS } from '@/state/defaults';
 import { mergePersisted, migrate, partialize, useStore } from '@/state/store';
 import type { RootState } from '@/state/types';
 

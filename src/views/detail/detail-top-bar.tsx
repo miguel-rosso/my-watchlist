@@ -5,8 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassBar } from '@/components/layout/glass-bar';
 import { PressableScale } from '@/components/ui/pressable-scale';
+import type { PriceAlert } from '@/models/domain/alert';
 import type { Instrument } from '@/models/domain/instrument';
-import type { PriceAlert } from '@/state/slices/alerts.slice';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { selectHaptic } from '@/utils/haptics';

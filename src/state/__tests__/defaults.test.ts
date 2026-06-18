@@ -1,4 +1,4 @@
-import { DEFAULT_FAVORITE_IDS, DEFAULT_WATCHLIST_IDS } from '@/services/market/defaults';
+import { DEFAULT_FAVORITE_IDS, DEFAULT_WATCHLIST_IDS } from '@/state/defaults';
 
 describe('market defaults', () => {
   it('watchlist defaults are non-empty and unique', () => {

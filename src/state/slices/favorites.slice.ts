@@ -1,10 +1,10 @@
 import type { StateCreator } from 'zustand';
 
-import { DEFAULT_FAVORITE_IDS } from '@/services/market/defaults';
+import { DEFAULT_FAVORITE_IDS } from '@/state/defaults';
 import { nameOf } from '@/state/selectors/instrument-name';
 import type { RootState } from '../types';
 
-// Favorites: pinned ids, reorderable. No swipe (unlike the watchlist).
+// Favorites: pinned ids, reorderable. No swipe (unlike the watchlist). Slice pattern: see session.slice.ts.
 export interface FavoritesSlice {
   favorites: {
     ids: string[];
@@ -32,6 +32,7 @@ export const createFavoritesSlice: SliceCreator = (set, get) => ({
     toggleFav(id) {
       const has = get().favorites.ids.includes(id);
       const nm = nameOf(get(), id);
+      // Immutable toggle: filter out to remove, or prepend to add — always a new array.
       set(
         (s) => ({
           favorites: { ids: has ? s.favorites.ids.filter((x) => x !== id) : [id, ...s.favorites.ids] },

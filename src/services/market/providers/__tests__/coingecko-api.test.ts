@@ -10,7 +10,7 @@ import {
   POLL_MS,
   rangeToDays,
   sampleSpark,
-} from '@/services/market/coingecko-api';
+} from '@/services/market/providers/coingecko-api';
 import type { CoinMarketDTO } from '@/models/dto/coin-market.dto';
 
 const btcDto: CoinMarketDTO = {
@@ -191,6 +191,15 @@ describe('coingecko-api fetching', () => {
     // demo key header is sent
     const init = fetchSpy.mock.calls[0][1] as RequestInit;
     expect((init.headers as Record<string, string>)['x-cg-demo-api-key']).toBe('demo-key');
+  });
+
+  it('getMarkets({category}) translates the domain key to the CoinGecko slug', async () => {
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(() => okJson([btcDto]));
+    const api = createCoinGeckoApi();
+    await api.getMarkets({ category: 'defi' });
+    const url = fetchSpy.mock.calls[0][0] as string;
+    expect(url).toContain('category=decentralized-finance-defi');
+    expect(url).not.toContain('category=defi&');
   });
 
   it('getCandles maps the ohlc rows to OhlcBar', async () => {

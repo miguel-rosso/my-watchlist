@@ -48,7 +48,8 @@ swap to MMKV if write throughput ever matters). Two rules keep it correct:
   - `settings` → `theme`, `lang`
   - `market` and `ui` are **transient** — live prices and overlay state are intentionally not persisted.
 - **`version` + `migrate` handle schema changes** — the store is `version: 2`; on upgrade from v1 the migration resets
-  the saved watchlist/favorites ids to the CoinGecko defaults (the old ids weren't valid CoinGecko ids), while
+  the saved watchlist/favorites ids to the CoinGecko defaults (`DEFAULT_WATCHLIST_IDS` / `DEFAULT_FAVORITE_IDS` in
+  `src/state/defaults.ts`; the old ids weren't valid CoinGecko ids), while
   preserving sort, theme, language, alerts and session. A custom per-slice `merge` deep-merges saved data onto the
   current defaults so adding a new field never wipes existing state.
 

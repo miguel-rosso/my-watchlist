@@ -1,4 +1,4 @@
-import { createMockApi } from '@/services/market/market-api';
+import { createMockApi } from '@/test-utils/mock-market-api';
 import { marketInitialState, __setMarketApi } from '@/state/slices/market.slice';
 import { uiInitialState } from '@/state/slices/ui.slice';
 import { watchlistInitialState } from '@/state/slices/watchlist.slice';

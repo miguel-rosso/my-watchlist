@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { NEWS } from '@/data/news';
 import { useStrings } from '@/i18n/use-strings';
 import { useFavoritesActions, useFavIds } from '@/state/hooks/use-favorites';
 import { useConn, useInstruments, useMarketActions, useRefreshing, useStatus } from '@/state/hooks/use-market';
@@ -33,6 +34,7 @@ export function useWatchlistViewModel() {
     t,
     lang,
     locale,
+    news: NEWS[lang],
     status,
     conn,
     refreshing,

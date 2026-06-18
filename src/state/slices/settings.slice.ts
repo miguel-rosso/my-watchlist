@@ -5,7 +5,7 @@ import { applyTheme, type Theme } from '@/theme/apply-theme';
 import type { RootState } from '../types';
 
 // Persisted preferences: theme (dark-first) and language. setTheme delegates to applyTheme → Uniwind.setTheme,
-// which syncs className + useThemeColors + nav.
+// which syncs className + useThemeColors + nav. Slice pattern: see session.slice.ts.
 export interface SettingsSlice {
   settings: {
     theme: Theme;

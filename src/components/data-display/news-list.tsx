@@ -1,7 +1,6 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import type { Lang } from '@/i18n/strings';
-import { NEWS } from '@/services/market/news';
+import type { NewsItem } from '@/data/news';
 import { fonts } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
@@ -17,12 +16,14 @@ function NewsThumb({ tint, uri }: { tint: string; uri: string }) {
   );
 }
 
-export function NewsList({ title, count = 3, lang }: { title: string; count?: number; lang: Lang }) {
+// Pure presentation: receives the already-resolved (per-language) news items from the ViewModel; it does
+// not reach into any data/service module itself. `count` caps how many of the passed items to render.
+export function NewsList({ title, count = 3, items }: { title: string; count?: number; items: NewsItem[] }) {
   const colors = useThemeColors();
   return (
     <View>
       <Text style={{ fontFamily: fonts.manrope.bold, fontSize: 12, letterSpacing: 0.72, color: colors.onSurfaceFaint, marginBottom: 2 }}>{title}</Text>
-      {NEWS[lang].slice(0, count).map((n, i) => (
+      {items.slice(0, count).map((n, i) => (
         <View
           key={i}
           style={{

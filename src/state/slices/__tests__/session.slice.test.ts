@@ -1,7 +1,8 @@
-import { marketInitialState } from '@/state/slices/market.slice';
+import { __setMarketApi, marketInitialState } from '@/state/slices/market.slice';
 import { sessionInitialState } from '@/state/slices/session.slice';
 import { uiInitialState } from '@/state/slices/ui.slice';
 import { useStore } from '@/state/store';
+import { createMockApi } from '@/test-utils/mock-market-api';
 
 // Fake timers: login() starts the feed (subscribe + reconnect via setTimeout) that
 // would otherwise stay pending between tests.
@@ -9,6 +10,8 @@ describe('session.slice', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     useStore.setState({ ...sessionInitialState, ...marketInitialState, ...uiInitialState });
+    // login() → loadData() now requires a real key (no mock fallback); inject the test double.
+    __setMarketApi(createMockApi());
   });
   afterEach(() => {
     jest.clearAllTimers();

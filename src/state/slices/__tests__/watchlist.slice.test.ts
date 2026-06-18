@@ -1,4 +1,4 @@
-import { DEFAULT_WATCHLIST_IDS } from '@/services/market/defaults';
+import { DEFAULT_WATCHLIST_IDS } from '@/state/defaults';
 import { alertsInitialState } from '@/state/slices/alerts.slice';
 import { favoritesInitialState } from '@/state/slices/favorites.slice';
 import { uiInitialState } from '@/state/slices/ui.slice';

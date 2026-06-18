@@ -1,7 +1,7 @@
-import { createMockApi } from '@/services/market/market-api';
+import { createMockApi } from '@/test-utils/mock-market-api';
 
-// Layer: service (mock impl). No RN environment. We assert the mock satisfies the
-// FULL MarketApi surface, returns coherent fixture data, and drifts prices on tick.
+// Layer: test double. No RN environment. We assert the mock satisfies the FULL MarketApi
+// surface, returns coherent fixture data, and drifts prices on tick (it backs the slice/VM tests).
 describe('createMockApi', () => {
   const api = createMockApi();
 
@@ -28,7 +28,7 @@ describe('createMockApi', () => {
   });
 
   it('getMarkets({category}) and ({perPage}) both return a non-empty slice', async () => {
-    expect((await api.getMarkets({ category: 'layer-1' })).length).toBeGreaterThan(0);
+    expect((await api.getMarkets({ category: 'layer1' })).length).toBeGreaterThan(0);
     expect((await api.getMarkets({ perPage: 50 })).length).toBeGreaterThan(0);
   });
 

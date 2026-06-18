@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
-import { createMockApi } from '@/services/market/market-api';
+import { createMockApi } from '@/test-utils/mock-market-api';
 import { __setMarketApi, marketInitialState } from '@/state/slices/market.slice';
 import { useStore } from '@/state/store';
 import { uiInitialState } from '@/state/slices/ui.slice';

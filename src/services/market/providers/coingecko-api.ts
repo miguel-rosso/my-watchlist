@@ -1,7 +1,8 @@
 /**
- * Live market data from CoinGecko (free demo tier). The MarketApi seam; createMockApi() in market-api.ts is the
- * offline/test impl. dto -> domain mapping lives here (only this layer touches *DTO types).
- * Base: https://api.coingecko.com/api/v3 ; demo key sent via the 'x-cg-demo-api-key' header when provided.
+ * Live market data from CoinGecko (free demo tier) — the production MarketApi implementation. dto -> domain
+ * mapping lives here (only this layer touches *DTO types). The test/offline double is createMockApi in
+ * src/test-utils/mock-market-api.ts. Base: https://api.coingecko.com/api/v3 ; demo key sent via the
+ * 'x-cg-demo-api-key' header when provided.
  */
 import type { CoinDetailDTO } from '@/models/dto/coin-detail.dto';
 import type { CoinMarketDTO } from '@/models/dto/coin-market.dto';
@@ -10,14 +11,17 @@ import type { CoinSearchDTO } from '@/models/dto/coin-search.dto';
 import { RANGE_DAYS, type CryptoCategory, type Instrument, type OhlcBar, type Range } from '@/models/domain/instrument';
 import { decimalsFor } from '@/utils/format';
 import { devLog } from '@/utils/dev-log';
-import type { CoinDetail, HistorySeries, MarketApi, SearchResult } from './market-api';
+import { RateLimitError } from '../market-api';
+import type { CoinDetail, HistorySeries, MarketApi, SearchResult } from '../market-api';
 
 const BASE = 'https://api.coingecko.com/api/v3';
 
-/** Background poll interval for the live CoinGecko api. The mock stays at 5s for lively offline/test feedback. */
+/** Background poll interval for the live CoinGecko api. The test double (mock-market-api) ticks at 5s. */
 export const POLL_MS = 30_000;
 
-/** Browse-filter slugs for /coins/markets?category=. Verify against /coins/categories/list (see task brief). */
+// Map our DOMAIN category keys to CoinGecko's /coins/markets?category= slugs. This vocabulary is
+// CoinGecko-specific and stays confined to this adapter; the slice passes the domain key, getMarkets
+// translates it here. Verify slugs against /coins/categories/list (see task brief).
 export const CATEGORY_SLUGS: Record<string, string> = {
   layer1: 'layer-1',
   defi: 'decentralized-finance-defi',
@@ -25,14 +29,6 @@ export const CATEGORY_SLUGS: Record<string, string> = {
   meme: 'meme-token',
   exchange: 'centralized-exchange-token-cex',
 };
-
-/** Thrown on a 429 so the slice can back off instead of hammering. retryAfterMs from the Retry-After header. */
-export class RateLimitError extends Error {
-  constructor(public retryAfterMs?: number) {
-    super('CoinGecko 429');
-    this.name = 'RateLimitError';
-  }
-}
 
 /** GET helper: builds the demo-key header, throws on !ok so the slice can flip conn/status to the error UX. */
 async function cgFetch<T>(path: string, apiKey?: string): Promise<T> {
@@ -168,7 +164,8 @@ export function createCoinGeckoApi(apiKey?: string): MarketApi {
         q.set('ids', ids.join(','));
         q.set('per_page', String(ids.length));
       } else if (category) {
-        q.set('category', category);
+        // `category` is a domain key ('layer1'|'defi'|...); translate to CoinGecko's slug here.
+        q.set('category', CATEGORY_SLUGS[category] ?? category);
         q.set('per_page', String(perPage));
       } else {
         q.set('per_page', String(perPage));

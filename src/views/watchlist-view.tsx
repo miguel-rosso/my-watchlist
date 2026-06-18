@@ -134,7 +134,7 @@ function WatchlistReady({ vm }: { vm: ReturnType<typeof useWatchlistViewModel> }
         ListHeaderComponent={header}
         ListFooterComponent={
           <View style={{ paddingHorizontal: 22, marginTop: 28 }}>
-            <NewsList title={vm.t.marketNews} count={3} lang={vm.lang} />
+            <NewsList title={vm.t.marketNews} count={3} items={vm.news} />
           </View>
         }
         ListEmptyComponent={

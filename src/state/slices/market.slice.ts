@@ -2,8 +2,7 @@ import type { StateCreator } from 'zustand';
 
 import { AppState } from 'react-native';
 import type { CryptoCategory, Instrument, Range } from '@/models/domain/instrument';
-import { CATEGORY_SLUGS, POLL_MS, RateLimitError } from '@/services/market/coingecko-api';
-import { type MarketApi, type SearchResult } from '@/services/market/market-api';
+import { RateLimitError, type MarketApi, type SearchResult } from '@/services/market/market-api';
 import { resolveMarketApi } from '@/services/market/resolve-api';
 import { changePct } from '@/utils/format';
 import { devLog } from '@/utils/dev-log';
@@ -11,6 +10,7 @@ import type { RootState } from '../types';
 
 // The feed: live instruments (ARRAY, deduped by id) + load/connection/search state. conn is DERIVED from
 // poll outcomes (consecutive failures -> 'recon', a success -> 'live'); there is NO synthetic recon timer.
+// The biggest slice — async actions (fetch then set) live here. Slice pattern: see session.slice.ts.
 export type Status = 'idle' | 'loading' | 'ready' | 'error';
 export type Conn = 'live' | 'recon';
 
@@ -73,7 +73,12 @@ export const marketInitialState: Pick<MarketSlice, 'market'> = {
 };
 
 // Feed plumbing OUTSIDE the store: timers/handles aren't serializable and must not trigger re-renders.
-let api: MarketApi = resolveMarketApi();
+// The api is resolved LAZILY (not at module load): resolveMarketApi() now REQUIRES a key and throws
+// without one, so eager resolution would crash any importer (incl. tests). Tests inject a double first.
+let injectedApi: MarketApi | null = null;
+function getApi(): MarketApi {
+  return (injectedApi ??= resolveMarketApi());
+}
 let unsub: (() => void) | null = null;
 let appStateSub: { remove: () => void } | null = null;
 let flashTimer: ReturnType<typeof setTimeout> | null = null;
@@ -84,7 +89,7 @@ let searchSeq = 0; // generation token so a slow earlier /search can't clobber a
 const inflightDetail = new Set<string>(); // `${id}:${range}` keys with a loadDetail in flight (dedup)
 const browsingCats = new Set<string>(); // category keys with a browse in flight (dedup)
 
-/** Test seam: swap the api before each test (inject createMockApi). Tears down any live feed/timers first. */
+/** Test seam: swap the api before each test (inject a MarketApi double). Tears down any live feed/timers first. */
 export function __setMarketApi(next: MarketApi): void {
   unsub?.();
   unsub = null;
@@ -94,7 +99,7 @@ export function __setMarketApi(next: MarketApi): void {
     clearTimeout(flashTimer);
     flashTimer = null;
   }
-  api = next;
+  injectedApi = next;
   resetBackoff();
   searchSeq = 0;
   inflightDetail.clear();
@@ -181,6 +186,9 @@ export const createMarketSlice: SliceCreator = (set, get) => {
     ...marketInitialState,
     marketActions: {
       loadData(force) {
+        // Async action shape (no special middleware needed): set 'loading' now, then set 'ready'/'error' in
+        // the promise's .then/.catch. Zustand actions can be plain async — just call set() when data arrives.
+        const api = getApi();
         const m = get().market;
         if (m.status === 'ready' && !force) return;
         set((s) => ({ market: { ...s.market, status: 'loading' } }), false, 'market/loadData');
@@ -239,6 +247,7 @@ export const createMarketSlice: SliceCreator = (set, get) => {
       },
 
       refresh() {
+        const api = getApi();
         const m = get().market;
         if (m.refreshing) return;
         const ids = feedIds();
@@ -277,6 +286,7 @@ export const createMarketSlice: SliceCreator = (set, get) => {
       },
 
       pollPrices() {
+        const api = getApi();
         // Silent background tick: merges new prices/base/stats/flash WITHOUT touching refreshing.
         const ids = feedIds();
         if (ids.length === 0) return; // empty watchlist+favorites → nothing to poll
@@ -312,6 +322,7 @@ export const createMarketSlice: SliceCreator = (set, get) => {
       },
 
       startFeed() {
+        const api = getApi();
         unsub?.();
         appStateSub?.remove?.();
         // The api drives the cadence; on each tick we silently merge prices via pollPrices (no spinner).
@@ -341,11 +352,13 @@ export const createMarketSlice: SliceCreator = (set, get) => {
       },
 
       browseCategory(cat) {
+        const api = getApi();
         // Session cache + in-flight dedup: don't refetch a category already loaded, and don't stack
         // concurrent requests for the same tab (rapid pill taps). Browse prices are an intentional
         // per-session snapshot (the live poll only tracks watchlist∪favorites); category data isn't persisted.
         if (get().market.categoryIds[cat] || browsingCats.has(cat)) return;
-        const opts = cat === 'all' ? { perPage: 50 } : { category: CATEGORY_SLUGS[cat as keyof typeof CATEGORY_SLUGS] };
+        // Pass the domain category key straight through; the provider maps it to its own slug vocabulary.
+        const opts = cat === 'all' ? { perPage: 50 } : { category: cat };
         browsingCats.add(cat);
         set((s) => ({ market: { ...s.market, browsing: true, browseError: false } }), false, 'market/browsing');
         api
@@ -380,6 +393,7 @@ export const createMarketSlice: SliceCreator = (set, get) => {
           set((s) => ({ market: { ...s.market, searchResults: [], searching: false, searchError: false } }), false, 'market/searchClear');
           return;
         }
+        const api = getApi();
         const seq = ++searchSeq; // newest wins; a stale resolution is dropped
         set((s) => ({ market: { ...s.market, searching: true, searchError: false } }), false, 'market/searching');
         api
@@ -396,6 +410,7 @@ export const createMarketSlice: SliceCreator = (set, get) => {
       },
 
       addSearched(id) {
+        const api = getApi();
         api
           .getMarkets({ ids: [id] })
           .then((list) => {
@@ -429,6 +444,7 @@ export const createMarketSlice: SliceCreator = (set, get) => {
         );
 
         const run = async () => {
+          const api = getApi();
           // Self-sufficient: a coin opened from Search may not be in instruments yet — hydrate its row first
           // (does NOT add it to the watchlist) so the detail screen can render.
           if (!get().market.instruments.find((x) => x.id === id)) {
@@ -484,10 +500,14 @@ export const createMarketSlice: SliceCreator = (set, get) => {
   };
 };
 
+// Base unit for the exponential poll backoff (~one feed cycle). Kept here, not coupled to any provider's
+// poll cadence, so the slice stays provider-agnostic; the first retry waits this long, then doubles.
+const BACKOFF_BASE_MS = 30_000;
+
 // Back off the poll after a failure: honor a 429's Retry-After, else exponential on the streak (cap 15 min).
 function applyBackoff(e: unknown): void {
   const ra = e instanceof RateLimitError ? e.retryAfterMs : undefined;
-  pollPausedUntil = Date.now() + (ra ?? Math.min(POLL_MS * 2 ** failStreak, 15 * 60_000));
+  pollPausedUntil = Date.now() + (ra ?? Math.min(BACKOFF_BASE_MS * 2 ** failStreak, 15 * 60_000));
 }
 
 // Inverse of applyBackoff: clear both failure streaks + pause window after any successful fetch/swap

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo } from 'react';
 
+import { NEWS } from '@/data/news';
 import { useStrings } from '@/i18n/use-strings';
 import type { Strings } from '@/i18n/strings';
 import type { CryptoCategory } from '@/models/domain/instrument';
-import { aboutFor } from '@/services/market/about-copy';
+import { aboutFor } from '@/utils/about-copy';
 import { useAlertFor } from '@/state/hooks/use-alerts';
 import { useFavoritesActions, useIsFav } from '@/state/hooks/use-favorites';
 import { useDetailError, useFlashDir, useInstrument, useMarketActions } from '@/state/hooks/use-market';
@@ -80,6 +81,7 @@ export function useDetailViewModel(id: string) {
     t,
     locale,
     lang,
+    news: NEWS[lang],
     instrument,
     chg,
     up: chg >= 0,

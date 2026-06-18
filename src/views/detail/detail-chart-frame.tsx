@@ -1,7 +1,6 @@
 import { CandlestickChart, LineChart } from 'lucide-react-native';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-
 import { CandleChart } from '@/components/chart/candle-chart';
 import { DetailChart } from '@/components/chart/detail-chart';
 import { GlowBlob } from '@/components/decoration/glow-backdrop';
