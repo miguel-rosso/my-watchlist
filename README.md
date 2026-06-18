@@ -80,7 +80,6 @@ The data source is the **public CoinGecko API** (demo plan). The app **requires 
 
 - **Expo SDK 56 + Expo Router** (file-based routes, *typed routes*), **React Native 0.85**, **React 19** (New Architecture + React Compiler).
 - **State: Zustand 5** — store with *slices* (market, watchlist, favorites, alerts, session, settings, ui) + `persist` middleware.
-- **Styling: Uniwind (Tailwind v4 for RN)** with `className` and semantic color tokens (Material Design 3) for both themes.
 - **Charts**: `react-native-svg` (sparklines + line/candles, hand-built).
 - **Gestures / animation**: `react-native-gesture-handler`, `react-native-reanimated`, `react-native-reorderable-list`.
 - **Navigation**: **Expo Router** — file-based routing built **on top of React Navigation** (the `Stack`, `ThemeProvider` and theming come from React Navigation, vendored inside Expo Router).
