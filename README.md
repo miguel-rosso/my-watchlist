@@ -2,8 +2,6 @@
 
 # MyWatchlist
 
-**Markets, in sharp focus.**
-
 A mobile app to **browse, search and favorite financial instruments** (crypto, with real prices), simulating a trading watchlist with real-time price updates.
 
 React Native · TypeScript · Zustand · MVVM architecture
