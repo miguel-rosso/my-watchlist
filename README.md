@@ -122,7 +122,7 @@ npm run build:preview:android   # local EAS, "preview" profile → APK
 
 ### iOS — build and run on an iPhone
 
-The app uses a **native build** (it does not run on Expo Go): you have to compile it with Xcode and install it on the device. You need **macOS + Xcode**, a **physical iPhone connected by cable** (with Apple signing configured in Xcode) and the **API key** in the `.env`. Without the iPhone connected the `expo run:ios --device` command has nowhere to install the app, and without the key the app launches but **the feed fails with a clear error**.
+I always prefer to develop against a **native build**. The app *can* run on Expo Go, but there are sometimes UI differences between Expo Go and a native build, and it hasn't been tested on Expo Go. So compile it with Xcode and install it on the device. You need **macOS + Xcode**, a **physical iPhone connected by cable or ios simulator** (with Apple signing configured in Xcode) and the **API key** in the `.env`.
 
 ```bash
 npm install
